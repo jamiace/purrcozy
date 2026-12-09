@@ -1,0 +1,55 @@
+# 呼嚕小窩部署（UAT：jamiace/purrcozy-uat、正式：jamiace/purrcozy）
+# 原始檔在 jamiace/html 的 game/Purr_Cozy/deploy/deploy.yml，兩個部署 repo 放的是同一份。
+# deploy.json 的 ref 指定要上線的 jamiace/html commit；改 deploy.json 推上去就會部署。
+name: Deploy
+on:
+  push:
+    branches: [main]
+    paths: [deploy.json, .github/workflows/deploy.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: cfg
+        run: |
+          echo "ref=$(jq -r .ref deploy.json)" >> "$GITHUB_OUTPUT"
+          echo "domain=$(jq -r .domain deploy.json)" >> "$GITHUB_OUTPUT"
+          echo "env=$(jq -r .env deploy.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: jamiace/html
+          ref: ${{ steps.cfg.outputs.ref }}
+          path: src
+          sparse-checkout: game/Purr_Cozy
+          fetch-depth: 1
+      - name: Build site
+        run: |
+          S=src/game/Purr_Cozy
+          mkdir site
+          rsync -a --exclude '.git*' --exclude node_modules --exclude docs --exclude godot --exclude tests \
+            --exclude tools --exclude deploy --exclude vocab_audit.csv --exclude 'package*.json' \
+            --exclude firebase.json --exclude firestore.rules --exclude '*.cmd' "$S/" site/
+          mkdir -p site/tools && cp "$S"/tools/*.html site/tools/
+          echo "${{ steps.cfg.outputs.domain }}" > site/CNAME
+          touch site/.nojekyll
+          printf '{"env":"%s","ref":"%s","deployed":"%s"}\n' "${{ steps.cfg.outputs.env }}" "${{ steps.cfg.outputs.ref }}" "$(date -u +%FT%TZ)" > site/deploy-info.json
+          echo "### ${{ steps.cfg.outputs.env }} ← jamiace/html@${{ steps.cfg.outputs.ref }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "version: $(jq -r .version site/version.json)  size: $(du -sh site | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: pages
+        uses: actions/deploy-pages@v4
