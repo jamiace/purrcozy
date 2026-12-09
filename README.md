@@ -1,8 +1,7 @@
 # 呼嚕小窩 Purr Cozy
 
-- UAT：https://purrcozy-uat.ltrust.tw（repo jamiace/purrcozy-uat）
-- 正式：https://purrcozy.ltrust.tw（repo jamiace/purrcozy）
-- 改版流程：[docs/改版步驟.md](docs/改版步驟.md)。先改 UAT，測完把同一個 commit 推到正式。
+- 網址：https://purrcozy.ltrust.tw（後台 https://purrcozy.ltrust.tw/tools/admin.html）
+- 改版流程：[docs/改版步驟.md](docs/改版步驟.md)。在分支上改、本機測試，合併到 main 就上線。
 
 ---
 

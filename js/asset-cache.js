@@ -7,9 +7,8 @@ window.PurrAssets={
  /* 0.93.6: GitHub Pages answers HTTP 429 when a whole class loads from one school IP. Waits follow Retry-After (or grow
     with random jitter so 30 computers do not retry in step), and files that are named by their CRC (manifest, packs) can
     also come from the jsDelivr copy of the same GitHub repo. Every byte is still checked against its CRC32 afterwards. */
- /* 0.93.18: the game has its own repos (jamiace/purrcozy-uat = UAT, jamiace/purrcozy = 正式); the mirror is that repo at cdnRef.
-    UAT is promoted by pushing the same commits to the 正式 repo, so cdnRef exists in both. */
- REPOS:{'purrcozy-uat.ltrust.tw':'jamiace/purrcozy-uat','purrcozy.ltrust.tw':'jamiace/purrcozy'},
+ /* 0.93.19: the game lives in jamiace/purrcozy (https://purrcozy.ltrust.tw); the mirror is that repo at cdnRef. */
+ REPOS:{'purrcozy.ltrust.tw':'jamiace/purrcozy'},
  mirror(url){try{const u0=new URL(url,this.base),repo=this.REPOS[u0.hostname.toLowerCase()];if(repo){if(u0.origin!==this.base.origin||!u0.pathname.startsWith(this.base.pathname))return null;return 'https://cdn.jsdelivr.net/gh/'+repo+'@'+(this.ref||'main')+'/'+u0.pathname.slice(this.base.pathname.length)}}catch{return null}
  try{const u=new URL(url,this.base),m=/^([a-z0-9-]+)\.github\.io$/i.exec(u.hostname),p=u.pathname.split('/').filter(Boolean);if(!m||u.origin!==this.base.origin||p.length<2)return null;return 'https://cdn.jsdelivr.net/gh/'+m[1]+'/'+p[0]+'@'+(this.ref||'main')+'/'+p.slice(1).join('/')}catch{return null}},
  async network(url,ms=15000,alt=null){const sleep=t=>new Promise(r=>setTimeout(r,t)),get=async u=>{const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),ms);try{const r=await fetch(u,{cache:'no-store',signal:ctrl.signal});if(!r.ok){const ra=Number(r.headers.get('Retry-After'));throw Object.assign(Error(PurrBoot.text('bootResourceHTTP',[r.status])),{status:r.status,retryAfter:ra>0?ra:0,permanent:r.status<500&&r.status!==429&&r.status!==408})}return await r.arrayBuffer()}finally{clearTimeout(timer)}};

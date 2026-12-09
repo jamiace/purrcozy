@@ -29,8 +29,8 @@ window.NOOK_SAVE_POLICY = {
 };
 
 /* 0.93.16 環境：UAT 與正式版共用同一個 Firebase 專案，資料分開放。
- *   正式版  purrcozy.ltrust.tw（也包含舊網址 jamiace.github.io）→ Firestore 根目錄（和以前一樣）
- *   UAT     purrcozy-uat.ltrust.tw、localhost               → Firestore env/uat/ 底下
+ *   正式版  purrcozy.ltrust.tw（以及其他網址）               → Firestore 根目錄（和以前一樣）
+ *   測試    localhost、127.0.0.1（本機開分支測試時）          → Firestore env/uat/ 底下，不會動到正式資料
  * 帳號（Firebase Auth）和後台權限（admins、staff、roles）兩邊共用。
  * lsess、bday 會被「全部玩家一起查」（collection group），UAT 改名為 uat_lsess、uat_bday，正式版的查詢才不會混到 UAT。
  * 後台（tools/admin.html）登入後可以切換環境，選擇存在 localStorage 'purr-admin.env'。 */

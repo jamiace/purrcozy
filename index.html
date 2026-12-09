@@ -17,7 +17,7 @@
   'zh-CN':{h:'请用浏览器打开',p:'LINE 内置的浏览器没办法好好保存你的小窝，也不能用 Google 登录。请改用手机的浏览器打开，例如 Chrome、Safari、Edge 或 Firefox。',s:ios?['点右下角的「⋯」或「分享」','选「用默认浏览器打开」或「在 Safari 中打开」']:['点右上角的「⋮」','选「用其他应用打开」或「在浏览器中打开」'],o:'改用浏览器打开',c:'复制链接',d:'已复制，请粘贴到浏览器的地址栏',m:'或复制链接，粘贴到浏览器的地址栏：'},
   ja:{h:'ブラウザで開いてください',p:'LINE のアプリ内ブラウザでは、おうちのデータをきちんと保存できず、Google でログインすることもできません。Chrome、Safari、Edge、Firefox などスマホのブラウザで開いてください。',s:ios?['右下の「⋯」または「共有」をタップ','「デフォルトのブラウザで開く」または「Safari で開く」を選ぶ']:['右上の「⋮」をタップ','「他のアプリで開く」または「ブラウザで開く」を選ぶ'],o:'ブラウザで開く',c:'リンクをコピー',d:'コピーしました。ブラウザのアドレス欄に貼り付けてください',m:'または、リンクをコピーしてブラウザのアドレス欄に貼り付けてください：'}},T=TT[L]||TT['zh-TW'];
  var show=function(){var t=T,box=document.getElementById('loading');if(!box)return;var clean=new URL(location.href);clean.searchParams.delete('openExternalBrowser');var link=clean.href,ext=location.href;
-  /* the official short link is easier to type into another browser */if(clean.hostname==='jamiace.github.io'&&/\/game\/Purr_Cozy\/(index\.html)?$/.test(clean.pathname)&&!clean.search&&!clean.hash)link='https://tinyurl.com/purrcozy';
+  /* the official short link is easier to type into another browser */if(clean.hostname==='purrcozy.ltrust.tw'&&/^\/(index\.html)?$/.test(clean.pathname)&&!clean.search&&!clean.hash)link='https://purrcozy.ltrust.tw';
   var esc=function(x){return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
   box.innerHTML='<div class="purr-splash purr-inapp"><h1>'+esc(t.h)+'</h1><p class="purr-inapp-p">'+esc(t.p)+'</p><ol class="purr-inapp-s">'+t.s.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol><p><a class="purr-inapp-btn" href="'+esc(ext)+'">'+esc(t.o)+'</a></p><p class="purr-inapp-m">'+esc(t.m)+'</p><input class="purr-inapp-u" readonly value="'+esc(link)+'" aria-label="URL"><p><button type="button" class="purr-inapp-btn purr-inapp-copy">'+esc(t.c)+'</button></p><p class="purr-inapp-done" hidden>'+esc(t.d)+'</p></div>';
   var inp=box.querySelector('.purr-inapp-u'),done=box.querySelector('.purr-inapp-done');
@@ -31,7 +31,7 @@
    gtm: the container gets the same events as dataLayer pushes { event, ...params } for any other tags (ads pixels, heatmaps, ...).
    Game events go through PurrGA (js/ga-track.js). Add ?ga_debug=1 to the address to see them in GA4 DebugView (also on localhost).
    hosts: only these sites send data (the UAT site and local copies do not, unless ?ga_debug=1). */
-window.PURR_GA_CFG={gtm:'GTM-MGG6LSBZ',ga:'G-97GJT04V9Q',hosts:['purrcozy.ltrust.tw','jamiace.github.io']};
+window.PURR_GA_CFG={gtm:'GTM-MGG6LSBZ',ga:'G-97GJT04V9Q',hosts:['purrcozy.ltrust.tw']};
 (function(){var w=window,d=document,C=w.PURR_GA_CFG,dl=w.dataLayer=w.dataLayer||[],u,q,ls,ss;w.gtag=w.gtag||function(){dl.push(arguments)};
  try{u=new URL(location.href);q=u.searchParams}catch(e){return}
  try{ls=localStorage;ss=sessionStorage}catch(e){}

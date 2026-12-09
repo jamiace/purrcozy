@@ -1,7 +1,5 @@
 # 呼嚕小窩部署：push 到 main 就把這個 repo 發布到 GitHub Pages。
-# jamiace/purrcozy-uat → purrcozy-uat.ltrust.tw（UAT）
-# jamiace/purrcozy     → purrcozy.ltrust.tw（正式）
-# 兩個 repo 的內容完全一樣：UAT 測完，把同一個 commit 推到正式 repo（見 docs/改版步驟.md）。
+# jamiace/purrcozy → https://purrcozy.ltrust.tw（改版流程見 docs/改版步驟.md）
 name: Deploy
 on:
   push:
@@ -25,7 +23,6 @@ jobs:
       - name: Build site
         run: |
           case "${{ github.repository }}" in
-            jamiace/purrcozy-uat) DOMAIN=purrcozy-uat.ltrust.tw; ENV=uat ;;
             jamiace/purrcozy)     DOMAIN=purrcozy.ltrust.tw;     ENV=prod ;;
             *) echo "unknown repo ${{ github.repository }}"; exit 1 ;;
           esac
