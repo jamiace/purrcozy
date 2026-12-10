@@ -104,7 +104,9 @@ const Report = {
  },
 
  // ---------- window ----------
+ lineUrl() { const v = String(window.PURR_LINE_OA || '').trim(); if (!v) return ''; if (/^https?:\/\//i.test(v)) return v; return 'https://line.me/R/ti/p/' + encodeURIComponent(v.startsWith('@') ? v : '@' + v); },
  open(cat) {
+  const line = this.lineUrl(); if (line) { try { if (typeof PurrGA !== 'undefined' && PurrGA.track) PurrGA.track('report_line', { source: cat || 'menu' }); } catch (e) { } const w = window.open(line, '_blank'); if (w) { try { w.opener = null; } catch (e) { } } else location.href = line; return; }
   this.ctx = this.snapshot();   // before the report window covers anything
   this.view = { step: cat ? 'form' : 'pick', cat: cat || '', ans: {}, text: '', img: '', shot: true, msg: '', res: null };
   if (cat === 'quiz' && this.ctx.word) this.view.ans.item = this.ctx.word;
