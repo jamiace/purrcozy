@@ -1,6 +1,9 @@
 /* All game artwork is now preloaded from assets/png. SpeechSynthesis remains the word voice. */
 window.NOOK_ENV = 'web';
 window.NOOK_USE_PNG_SPRITES = true;
+
+/* 回報問題：設定 → 回報問題 改為開啟 LINE 官方帳號。填 @ID（例如 '@purrcozy'）或完整網址；留空則用遊戲內的回報表單。 */
+window.PURR_LINE_OA = 'https://lin.ee/rnel1Wq';
 window.NOOK_AUDIO_BASE = '';
 
 /* 內建音樂：Google 雲端硬碟資料夾（含子資料夾）
