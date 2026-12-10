@@ -18,7 +18,7 @@
  await PurrAssets.decode();
  // Load the verified copy next to the original and drop the original only afterwards: re-pointing href would
  // unstyle the page (and the loading screen) until the new copy is parsed.
- for(const link of [...document.querySelectorAll('link[rel="stylesheet"]')]){const u=new URL(link.href),path=u.pathname.slice(PurrAssets.base.pathname.length);const href=await PurrAssets.css(path);await new Promise((ok,fail)=>{const copy=document.createElement('link');copy.rel='stylesheet';copy.onload=ok;copy.onerror=()=>fail(Error(PurrBoot.text('bootResourceCss',[path])));copy.href=href;link.after(copy)});link.remove()}
+ for(const link of [...document.querySelectorAll('link[rel="stylesheet"]')]){const u=new URL(link.href);if(!u.href.startsWith(new URL(PurrAssets.base).href))continue;/* 0.93.21: skip stylesheets a browser extension injects (chrome-extension://…/css/content-shared.css stopped loading at 85%) */const path=u.pathname.slice(PurrAssets.base.pathname.length);const href=await PurrAssets.css(path);await new Promise((ok,fail)=>{const copy=document.createElement('link');copy.rel='stylesheet';copy.onload=ok;copy.onerror=()=>fail(Error(PurrBoot.text('bootResourceCss',[path])));copy.href=href;link.after(copy)});link.remove()}
 
  await script(await PurrAssets.url('js/i18n.js'));await I18n.init(build);I18n.attach();
  const languageStyle=document.createElement('link');languageStyle.rel='stylesheet';languageStyle.href=await PurrAssets.css('css/i18n.css');document.head.append(languageStyle);

@@ -1,9 +1,9 @@
 {
-  "version": "0.93.20",
+  "version": "0.93.21",
   "date": "2026/12/10",
-  "cdnRef": "387ee357fbe5c59bdccf86306697d96a384e1a79",
+  "cdnRef": "46a8b7c2ea43274115d93e15dcd85b0c57252ac5",
   "resources": {
-    "manifest": "build-manifests/3cdfeb16.json",
-    "checksum": "3cdfeb16"
+    "manifest": "build-manifests/76f9a5e3.json",
+    "checksum": "76f9a5e3"
   }
 }
