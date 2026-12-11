@@ -109,7 +109,8 @@ class Bot {
   constructor(n) { this.n = n; this.rev = 0; this.dirty = false; this.due = 0; this.sessAt = 0; this.pullAt = 0; this.dayAt = 0; this.pubAt = 0; this.boardAt = 0; this.helpAt = 0; this.lvl = 1; this.coins = 50; this.xp = 0; this.online = false; this.sid = ''; this.dev = 'test-stress-' + crypto.randomBytes(4).toString('hex'); this.name = '壓測' + String(n + 1).padStart(4, '0'); this.skill = rnd(.5, .9); this.mins = 0; this.sess = 0; this.contest = { l: 0, a: 0, n: 0, tries: 0 }; }
   async T() { return token(this); }
   mark(soon) { this.dirty = true; const at = Date.now() + (soon ? 10e3 : 90e3); if (!this.due || at < this.due) this.due = at; }
-  async save(force) {
+  save(force) { const p = (this.saving || Promise.resolve()).then(() => this._save(force)); this.saving = p.catch(() => {}); return p; }   // one save at a time, or two saves pick the same rev and the second is refused
+  async _save(force) {
     if (!this.dirty && !force) return; this.dirty = false; this.due = 0;
     if (Date.now() - this.sessAt > 5 * 60e3) { this.sessAt = Date.now(); await fsGet('sess.get', await this.T(), 'sess/' + this.uid); }
     const rev = this.rev + 1, d = { v: 1, schema: 5, rev, savedAt: Date.now(), device: this.dev, lvl: this.lvl, coins: this.coins, email: this.email || '', dev: false, sync: { stress: RUN }, data: SAVE_BODY };
