@@ -9,4 +9,3 @@ firestore-debug.log
 # simulated students (tools/sim) — local state only
 .sim/
 .stress/
-tools/stress/bot-key.txt
