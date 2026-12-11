@@ -1,9 +1,8 @@
-# 呼嚕小窩部署：push 到 main 就把這個 repo 發布到 GitHub Pages。
-# jamiace/purrcozy → https://purrcozy.ltrust.tw（改版流程見 docs/改版步驟.md）
+# 呼嚕小窩：發布到 GitHub Pages（目前停用自動執行）。
+# 2026/12/11 起正式站 https://purrcozy.ltrust.tw 由 Lung-Teng/purrcozy 的 uat 分支部署到 Cloud Run，
+# 這個 repo 的 Pages 已關閉，push 到 main 自動跑只會失敗並寄通知，所以只保留手動執行。
 name: Deploy
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
