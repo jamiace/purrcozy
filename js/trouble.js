@@ -61,11 +61,12 @@ const Trouble = {
  if (typeof Cloud !== 'undefined') {
   const write = Cloud.writeRemote.bind(Cloud);
   Cloud.writeRemote = async function (S) {
-   try { const r = await write(S); T.saveFails = 0; return r; }
+   try { const r = await write(S); T.saveFails = 0; T.permFails = 0; clearTimeout(T.permTimer); T.permTimer = 0; return r; }
    catch (e) {
     const code = e && e.code || 'unknown';
     if (code === 'too-big') T.note('toobig', { code, msg: 'save > 880000 chars' });
-    else if (code === 'permission-denied') T.note('perm', { code, msg: 'players save write refused' });
+    // a single refusal that the next save fixes is not worth an alert: report only when no save has gone through 2 minutes later
+    else if (code === 'permission-denied') { T.permFails = (T.permFails || 0) + 1; if (!T.permTimer) T.permTimer = setTimeout(() => { T.permTimer = 0; if (T.permFails) T.note('perm', { code, msg: 'players save write refused, not recovered after 2 min', n: T.permFails }); }, 120e3); }
     else if (code !== 'conflict' && navigator.onLine !== false && ++T.saveFails >= 3) T.note('save', { code: String(code).slice(0, 60), msg: e && e.message || '', n: T.saveFails });
     throw e;
    }
