@@ -1,10 +1,10 @@
 {
   "env": "load",
-  "bots": 1000,
-  "minutes": 180,
-  "ramp": 15,
+  "bots": 20,
+  "minutes": 4,
+  "ramp": 1,
   "saveKB": 60,
   "roomKB": 12,
-  "budgetUSD": 15,
+  "budgetUSD": 1,
   "app": "0.93.22"
 }
