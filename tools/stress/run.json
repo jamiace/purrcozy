@@ -1,10 +1,1 @@
-{
-  "env": "load",
-  "bots": 1000,
-  "minutes": 180,
-  "ramp": 15,
-  "saveKB": 60,
-  "roomKB": 12,
-  "budgetUSD": 15,
-  "app": "0.93.22"
-}
+{ "env": "uat", "bots": 20, "minutes": 3, "ramp": 1, "saveKB": 60, "roomKB": 12, "budgetUSD": 1, "app": "0.93.22" }
