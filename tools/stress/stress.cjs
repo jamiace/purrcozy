@@ -211,7 +211,7 @@ class Bot {
 // ---------- the run ----------
 async function main() {
   const per = Math.ceil(CFG.bots / SHARDS), mine = Math.max(0, Math.min(per, CFG.bots - SHARD * per));
-  console.log(`壓測 ${RUN}｜環境 env/${CFG.env}｜這一組 ${mine} 個 bot（第 ${SHARD + 1}/${SHARDS} 組，共 ${CFG.bots}）｜${CFG.minutes} 分鐘，${CFG.ramp} 分鐘內陸續上線`);
+  console.log(`壓測 ${RUN}｜環境 env/${CFG.env}｜這一組 ${mine} 個 bot（第 ${SHARD + 1}/${SHARDS} 組，共 ${CFG.bots}）｜${CFG.minutes} 分鐘，${CFG.ramp ? `前 ${CFG.ramp} 分鐘內陸續上線` : "全部同時上線"}`);
   const bots = Array.from({ length: mine }, (_, i) => new Bot(SHARD * per + i));
   // controller: the first bot's account creates the run document and reads the stop flag every minute
   const ctl = new Bot(ACCOUNTS.length ? ACCOUNTS.length - 1 : -1); if (!await signIn(ctl)) throw new Error('登入失敗');
