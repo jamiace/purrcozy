@@ -78,7 +78,10 @@ const hm = () => tw().toISOString().slice(11, 16);
 const KINDS = ['daily', 'practice', 'practice', 'grade', 'need', 'train', 'chal'], QT = ['en2zh', 'zh2en', 'listen', 'spell', 'cloze'];
 
 // ---------- accounts ----------
-const ACCOUNTS = CFG.accounts && fs.existsSync(CFG.accounts) ? Object.values(JSON.parse(fs.readFileSync(CFG.accounts, 'utf8')).accounts || {}).filter(a => a.uid) : [];
+// 帳號：預設用事先建好的 stress0001@purrcozy.test …（"accounts": "emails"，密碼由 botpass.cjs 推導）；也可以給 accounts.json；"anon" = 每次建立匿名帳號
+const BP = require('./botpass.cjs');
+const ACCOUNTS = CFG.accounts === 'anon' ? [] : !CFG.accounts || CFG.accounts === 'emails' ? Array.from({ length: Math.max(CFG.bots, 1) + 1 }, (_, i) => ({ email: BP.email(i + 1), password: BP.pass(BP.email(i + 1)) }))
+  : fs.existsSync(CFG.accounts) ? Object.values(JSON.parse(fs.readFileSync(CFG.accounts, 'utf8')).accounts || {}).filter(a => a.uid) : [];
 async function signIn(b) {
   for (let i = 0; !stopping; i++) {
     const a = ACCOUNTS[b.n];

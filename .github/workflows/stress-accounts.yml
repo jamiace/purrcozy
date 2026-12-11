@@ -1,0 +1,32 @@
+name: stress-accounts
+# 推 stress-accounts/<名稱> 分支：20 台機器並行建立 bot 帳號 stress0001..stress1020（每台 51 個）。
+# 密碼由 tools/stress/botpass.cjs 推導，不上傳；只把建立數量的紀錄推回 stress-log/accounts-<名稱>-<shard>。
+on:
+  push:
+    branches: ['stress-accounts/**']
+permissions:
+  contents: write
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: 建立帳號
+        run: |
+          mkdir -p .stress/logs
+          node tools/stress/accounts.cjs --from $(( ${{ matrix.shard }} * 51 + 1 )) --n 51 --conc 3 --file .stress/acc.json | tee .stress/logs/accounts-${{ matrix.shard }}.txt
+      - name: 推回紀錄
+        if: always()
+        run: |
+          NAME="${GITHUB_REF_NAME#stress-accounts/}"
+          git config user.name stress-bot && git config user.email stress-bot@users.noreply.github.com
+          git checkout --orphan "stress-log/accounts-$NAME-${{ matrix.shard }}"
+          git rm -rq --cached . && git add -f .stress/logs && git commit -qm "accounts log ${{ matrix.shard }}"
+          git push -f origin HEAD
