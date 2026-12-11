@@ -1,9 +1,9 @@
 {
-  "version": "0.93.22",
+  "version": "0.93.23",
   "date": "2026/12/11",
   "cdnRef": "ab0e550caddcf985bd52bf34eeb30e92fa4c8803",
   "resources": {
-    "manifest": "build-manifests/960877ee.json",
-    "checksum": "960877ee"
+    "manifest": "build-manifests/6026a002.json",
+    "checksum": "6026a002"
   }
 }

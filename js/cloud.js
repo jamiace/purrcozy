@@ -587,7 +587,15 @@ const Cloud = {
     S.seeded = { at: Date.now(), from: 'players' };
     return S;
   },
-  async writeRemote(S) {
+  // one cloud write at a time (0.93.23): two writes sent together pick the same rev and the rules refuse the later one.
+  // A write that was queued for the live save writes whatever the live save is when its turn comes (a merge may have replaced it).
+  writeRemote(S) {
+    const live = S === Game.S, run = () => this.writeRemoteNow(live && Game.S && Game.S !== S && Game.S.owner === S.owner ? Game.S : S);
+    const p = (this.writeQ || Promise.resolve()).then(run, run);
+    this.writeQ = p.catch(() => { });
+    return p;
+  },
+  async writeRemoteNow(S) {
     const rev = (this.rev || 0) + 1, pv = makeStamp(S, rev), data = JSON.stringify(Object.assign({}, S, { pv }));
     if (data.length > 880000) throw { code: 'too-big' };
     if (this.mode === 'firebase') {
