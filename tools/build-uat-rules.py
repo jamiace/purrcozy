@@ -12,13 +12,18 @@ UAT 規則和正式規則一模一樣，只差在：
   - lsess、bday 在 UAT 叫 uat_lsess、uat_bday（全部玩家一起查時，正式與 UAT 不會混在一起）
   - 函式名稱後面加 U（get()/exists() 查的路徑也換成 env/uat/）
 請不要手動修改「UAT（自動產生）」標記之間的內容。
+
+0.93.22：同樣的方式再產生一份「壓測」區 env/load/（函式字尾 L、lsess／bday 叫 load_lsess／load_bday），
+給 tools/stress/ 的壓力測試 bot 用，和正式、UAT 資料都分開。
 """
 import re, sys, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RULES = ROOT / 'firestore.rules'
-BEGIN = '    // ===== UAT（自動產生：tools/build-uat-rules.py，請勿手動修改）====='
-END = '    // ===== UAT 結束 ====='
+ENVS = [  # (環境, 函式字尾, 開始標記, 結束標記)
+    ('uat', 'U', '    // ===== UAT（自動產生：tools/build-uat-rules.py，請勿手動修改）=====', '    // ===== UAT 結束 ====='),
+    ('load', 'L', '    // ===== 壓測 env/load（自動產生：tools/build-uat-rules.py，請勿手動修改）=====', '    // ===== 壓測 結束 ====='),
+]
 SHARED = ('admins', 'staff', 'roles')
 GROUPS = ('lsess', 'bday')
 
@@ -43,44 +48,46 @@ def blocks(body):
     return out
 
 
-def group_rename(t):
+def group_rename(t, env):
     for g in GROUPS:
-        t = re.sub(r'/' + g + r'/', '/uat_' + g + '/', t)
+        t = re.sub(r'/' + g + r'/', '/' + env + '_' + g + '/', t)
     return t
 
 
 def build(src):
     head, sep, rest = src.partition('  match /databases/{database}/documents {\n')
     assert sep, 'documents block not found'
-    # strip the old generated section
-    rest = re.sub(re.escape(BEGIN) + r'.*?' + re.escape(END) + r'\n', '', rest, flags=re.S)
+    # strip the old generated sections
+    for _, _, BEGIN, END in ENVS:
+        rest = re.sub(re.escape(BEGIN) + r'.*?' + re.escape(END) + r'\n', '', rest, flags=re.S)
     body, tail = rest.rsplit('\n  }\n}', 1)
+    body = body.rstrip('\n')
     items = blocks(body)
     funcs = [re.match(r'    function (\w+)\(', t).group(1) for k, t in items if k == 'function']
     fre = re.compile(r'(?<![\w.])(' + '|'.join(map(re.escape, funcs)) + r')\(')
-
-    def fix(t):
-        t = fre.sub(lambda m: m.group(1) + 'U(', t)
-        t = re.sub(r'/databases/\$\(database\)/documents/(?!(?:' + '|'.join(SHARED) + r')/)',
-                   '/databases/$(database)/documents/env/uat/', t)
-        return group_rename(t)
-
-    out = [BEGIN]
-    for kind, t in items:
-        if kind == 'function':
-            out.append(fix(t))
-        elif kind == 'match':
-            hdr = t.split('\n', 1)[0]
-            p = re.match(r'    match (\S+) \{', hdr).group(1)
-            if p == '/{document=**}' or p.startswith('/alert') or any(p.startswith('/' + s + '/') for s in SHARED):
-                continue
-            t = fix(t)
-            if not p.startswith('/{path=**}'):
-                t = t.replace('    match /', '    match /env/uat/', 1)
-            out.append(t)
-    out.append(END)
-    gen = '\n'.join(out)
-    return head + sep + body.rstrip('\n') + '\n\n' + gen + '\n  }\n}' + tail
+    gens = []
+    for env, suf, BEGIN, END in ENVS:
+        def fix(t):
+            t = fre.sub(lambda m: m.group(1) + suf + '(', t)
+            t = re.sub(r'/databases/\$\(database\)/documents/(?!(?:' + '|'.join(SHARED) + r')/)',
+                       '/databases/$(database)/documents/env/' + env + '/', t)
+            return group_rename(t, env)
+        out = [BEGIN]
+        for kind, t in items:
+            if kind == 'function':
+                out.append(fix(t))
+            elif kind == 'match':
+                hdr = t.split('\n', 1)[0]
+                p = re.match(r'    match (\S+) \{', hdr).group(1)
+                if p == '/{document=**}' or p.startswith('/alert') or any(p.startswith('/' + s + '/') for s in SHARED):
+                    continue
+                t = fix(t)
+                if not p.startswith('/{path=**}'):
+                    t = t.replace('    match /', '    match /env/' + env + '/', 1)
+                out.append(t)
+        out.append(END)
+        gens.append('\n'.join(out))
+    return head + sep + body + '\n\n' + '\n\n'.join(gens) + '\n  }\n}' + tail
 
 
 if __name__ == '__main__':
@@ -88,9 +95,9 @@ if __name__ == '__main__':
     new = build(src)
     if '--check' in sys.argv:
         if new != src:
-            print('firestore.rules 的 UAT 區不是最新：請執行 python3 tools/build-uat-rules.py'); sys.exit(1)
+            print('firestore.rules 的 UAT／壓測區不是最新：請執行 python3 tools/build-uat-rules.py'); sys.exit(1)
         print('UAT rules up to date'); sys.exit(0)
     if new != src:
-        RULES.write_text(new, encoding='utf-8'); print('firestore.rules：UAT 區已更新')
+        RULES.write_text(new, encoding='utf-8'); print('firestore.rules：UAT／壓測區已更新')
     else:
-        print('firestore.rules：UAT 區已是最新')
+        print('firestore.rules：UAT／壓測區已是最新')

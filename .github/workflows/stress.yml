@@ -1,10 +1,12 @@
-# 壓力測試：推送 stress-run/* 分支就開跑（tools/stress/stress.cjs，設定在 tools/stress/run.json）
+# 0.93.22 壓力測試：推送 stress-run/<名稱> 分支就開跑（設定在 tools/stress/run.json，名稱就是這次壓測的代號）
+# 10 台機器各跑 1/10 的 bot（每台各自建立匿名帳號，避開 Firebase 每個 IP 每小時 100 個帳號的上限）。
+# 每台的文字紀錄在結束時推到 stress-log/<名稱>-<組別> 分支；即時數據看後台「壓力測試」頁。
 name: stress
 on:
   push:
     branches: ['stress-run/**']
 permissions:
-  contents: read
+  contents: write
 jobs:
   bots:
     runs-on: ubuntu-latest
@@ -18,4 +20,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node tools/stress/stress.cjs run --config tools/stress/run.json --shard ${{ matrix.shard }} --shards 10
+      - name: run bots
+        run: |
+          mkdir -p .stress/logs
+          node tools/stress/stress.cjs run --config tools/stress/run.json --run "${GITHUB_REF_NAME#stress-run/}" --shard ${{ matrix.shard }} --shards 10 2>&1 | tee ".stress/logs/console-${{ matrix.shard }}.txt"
+      - name: push log
+        if: always()
+        run: |
+          git config user.name "stress-bot"
+          git config user.email "stress-bot@users.noreply.github.com"
+          git checkout -b "stress-log/${GITHUB_REF_NAME#stress-run/}-${{ matrix.shard }}"
+          git add -f .stress/logs
+          git commit -qm "壓測紀錄 ${GITHUB_REF_NAME#stress-run/} 第 ${{ matrix.shard }} 組" || true
+          git push -q origin HEAD
