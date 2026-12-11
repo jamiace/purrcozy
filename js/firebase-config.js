@@ -40,20 +40,21 @@ window.PurrEnv = (() => {
   const SHARED = new Set(['admins', 'staff', 'roles']), GROUPS = new Set(['lsess', 'bday']);
   const E = {
     hostEnv, env: hostEnv,
-    label(env = E.env) { return env === 'uat' ? 'UAT' : '正式'; },
+    label(env = E.env) { return env === 'uat' ? 'UAT' : env === 'load' ? '壓測' : '正式'; },
     /* 回傳一個 Firestore 模組的替身：doc()、collection()、collectionGroup() 依環境換路徑，其他照舊。 */
+    /* 0.93.22：也支援壓測區 env/load/（lsess、bday 叫 load_lsess、load_bday），給後台和 tools/stress/ 的壓力測試用；遊戲本身只會是正式或 UAT。 */
     wrap(F, db, env = E.env) {
-      if (env !== 'uat') return F;
-      const seg = p => GROUPS.has(p) ? 'uat_' + p : p;
+      if (env !== 'uat' && env !== 'load') return F;
+      const seg = p => GROUPS.has(p) ? env + '_' + p : p;
       const fix = (a, rest) => {
         const parts = rest.flatMap(p => typeof p === 'string' ? p.split('/').filter(Boolean) : [p]).map(seg);
-        return a === db && parts.length && !SHARED.has(parts[0]) ? [a, 'env', 'uat', ...parts] : [a, ...parts];
+        return a === db && parts.length && !SHARED.has(parts[0]) ? [a, 'env', env, ...parts] : [a, ...parts];
       };
       return Object.assign({}, F, {
         doc: (a, ...r) => r.length ? F.doc(...fix(a, r)) : F.doc(a),
         collection: (a, ...r) => F.collection(...fix(a, r)),
         collectionGroup: (a, id) => F.collectionGroup(a, seg(id)),
-        __purrEnv: 'uat',
+        __purrEnv: env,
       });
     },
   };

@@ -262,6 +262,34 @@ service cloud.firestore {
       allow delete: if pe('reports') && pe('data');
     }
 
+    // 0.93.22 壓力測試（tools/stress/，資料在壓測區 env/load/）：每次壓測一份 stress/{runId}，後台可以按「停止」（stop = true），
+    // 壓測程式每分鐘寫一筆數據 stress/{runId}/m/{id}（只能新增）。登入的人都能讀（只有數字，沒有個資）。
+    match /stress/{runId} {
+      allow get, list: if signedIn();
+      allow create: if signedIn() && runId.matches('^[A-Za-z0-9_-]{1,40}$')
+        && request.resource.data.keys().hasOnly(['cfg', 'by', 't0', 'stop', 'at'])
+        && request.resource.data.cfg is map && request.resource.data.cfg.size() <= 30
+        && request.resource.data.stop == false && request.resource.data.t0 is int && request.resource.data.at == request.time;
+      allow update: if (isSuper() || pe('alerts'))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stop', 'stopBy', 'stopAt'])
+        && request.resource.data.stop is bool && request.resource.data.stopBy == myEmail();
+      allow delete: if pe('data');
+
+      match /m/{id} {
+        allow get, list: if signedIn();
+        allow create: if signedIn() && id.size() <= 40
+          && request.resource.data.keys().hasOnly(['v', 'shard', 't', 'bots', 'want', 'ops', 'err', 'codes', 'lat', 'note', 'at'])
+          && request.resource.data.t is int && request.resource.data.shard is int
+          && request.resource.data.ops is map && request.resource.data.ops.size() <= 40
+          && request.resource.data.err is map && request.resource.data.err.size() <= 40
+          && request.resource.data.codes is map && request.resource.data.codes.size() <= 40
+          && request.resource.data.lat is map && request.resource.data.lat.size() <= 40
+          && request.resource.data.at == request.time;
+        allow update: if false;
+        allow delete: if pe('data');
+      }
+    }
+
     // ---------- 自動警報（後台 0.5.17）----------
     // trouble：遊戲用學習紀錄的匿名帳號寫入「玩家卡住」事件（js/trouble.js），只能新增。
     // 監控（0.5.20）：最高管理者在一台不關機的電腦上開著數據後台執行，用自己的登入身分讀寫下面這些資料（不用服務帳戶金鑰）。
@@ -882,6 +910,31 @@ service cloud.firestore {
         && request.resource.data.by2 == myEmailU() && request.resource.data.at2 == request.time;
       allow delete: if peU('reports') && peU('data');
     }
+    match /env/uat/stress/{runId} {
+      allow get, list: if signedInU();
+      allow create: if signedInU() && runId.matches('^[A-Za-z0-9_-]{1,40}$')
+        && request.resource.data.keys().hasOnly(['cfg', 'by', 't0', 'stop', 'at'])
+        && request.resource.data.cfg is map && request.resource.data.cfg.size() <= 30
+        && request.resource.data.stop == false && request.resource.data.t0 is int && request.resource.data.at == request.time;
+      allow update: if (isSuperU() || peU('alerts'))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stop', 'stopBy', 'stopAt'])
+        && request.resource.data.stop is bool && request.resource.data.stopBy == myEmailU();
+      allow delete: if peU('data');
+
+      match /m/{id} {
+        allow get, list: if signedInU();
+        allow create: if signedInU() && id.size() <= 40
+          && request.resource.data.keys().hasOnly(['v', 'shard', 't', 'bots', 'want', 'ops', 'err', 'codes', 'lat', 'note', 'at'])
+          && request.resource.data.t is int && request.resource.data.shard is int
+          && request.resource.data.ops is map && request.resource.data.ops.size() <= 40
+          && request.resource.data.err is map && request.resource.data.err.size() <= 40
+          && request.resource.data.codes is map && request.resource.data.codes.size() <= 40
+          && request.resource.data.lat is map && request.resource.data.lat.size() <= 40
+          && request.resource.data.at == request.time;
+        allow update: if false;
+        allow delete: if peU('data');
+      }
+    }
     match /env/uat/trouble/{id} {
       allow create: if signedInU() && id.size() <= 40 && validTroubleU(request.resource.data)
         && request.resource.data.by == request.auth.uid && request.resource.data.at == request.time;
@@ -1217,5 +1270,540 @@ service cloud.firestore {
         && d.updated == request.time;
     }
     // ===== UAT 結束 =====
+
+    // ===== 壓測 env/load（自動產生：tools/build-uat-rules.py，請勿手動修改）=====
+    match /env/load/saves/{userId} {
+      allow get: if isOwnerL(userId) || pvL('players');
+      allow list: if pvL('players');
+      allow create: if isOwnerL(userId) && notBannedL() && validSaveL(request.resource.data)
+        && request.resource.data.rev == 1;
+      allow update: if isOwnerL(userId) && notBannedL() && validSaveL(request.resource.data)
+        && request.resource.data.rev == resource.data.get('rev', 0) + 1
+        && (resource.data.get('dev', false) == false || request.resource.data.dev == true);
+      allow update: if peL('players') && validSaveL(request.resource.data)
+        && request.resource.data.rev == resource.data.get('rev', 0) + 1
+        && (resource.data.get('dev', false) == false || request.resource.data.dev == true)
+        && request.resource.data.sync.get('admin', '') == myEmailL();
+      allow delete: if isOwnerL(userId);
+
+      match /backups/{backupId} {
+        allow get, list: if isOwnerL(userId) || pvL('players');
+        allow create: if (isOwnerL(userId) || peL('players')) && validBackupL(request.resource.data);
+        allow update: if false;
+        allow delete: if isOwnerL(userId);
+      }
+    }
+    match /env/load/players/{userId} {
+      allow get: if isOwnerL(userId) || pvL('players');
+      allow list: if pvL('players');
+      allow create: if peL('players') && validPlayerL(request.resource.data)
+        && request.resource.data.createdBy == myEmailL() && request.resource.data.createdAt == request.time;
+      allow update: if peL('players') && validPlayerL(request.resource.data)
+        && request.resource.data.createdBy == resource.data.createdBy && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if peL('players');
+    }
+    match /env/load/ctrl/{userId} {
+      allow get: if isOwnerL(userId) || pvL('pctl');
+      allow list: if pvL('pctl');
+      allow create, update: if peL('pctl') && validCtrlL(request.resource.data);
+      allow delete: if peL('pctl');
+    }
+    match /env/load/profiles/{userId} {
+      allow get: if signedInL();
+      allow list: if false;
+      allow create, update: if isOwnerL(userId) && notBannedL() && validProfileL(request.resource.data);
+      allow delete: if isOwnerL(userId);
+    }
+    match /env/load/codes/{code} {
+      allow get: if signedInL();
+      allow list: if false;
+      allow create: if signedInL() && code.matches('^[A-Z0-9]{6}$')
+        && request.resource.data.keys().hasOnly(['uid', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.at == request.time;
+      allow update: if false;
+      allow delete: if signedInL() && resource.data.uid == request.auth.uid;
+    }
+    match /env/load/board/{userId} {
+      allow get: if signedInL();
+      allow list: if signedInL() && request.query.limit <= 30;
+      allow create, update: if isOwnerL(userId) && notBannedL() && validBoardL(request.resource.data);
+      allow delete: if isOwnerL(userId);
+    }
+    match /env/load/contest/{week}/{board}/{userId} {
+      allow get: if signedInL() && board in ['rows', 'test'];
+      allow list: if (signedInL() && board in ['rows', 'test'] && request.query.limit <= 50) || pvL('contest');
+      allow create, update: if isOwnerL(userId) && notBannedL() && board in ['rows', 'test'] && week.matches('w[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && validContestL(request.resource.data);
+      allow delete: if isOwnerL(userId) || peL('contest');
+    }
+    match /env/load/users/{userId}/friends/{friendId} {
+      allow get, list: if isOwnerL(userId);
+      // 本人整理自己的名單：送出邀請（out）、接受邀請（in → ok）
+      allow create: if isOwnerL(userId) && friendId != userId && validFriendL(request.resource.data) && request.resource.data.s == 'out';
+      allow update: if isOwnerL(userId) && resource.data.s == 'in' && request.resource.data.s == 'ok' && validFriendL(request.resource.data);
+      // 對方：送邀請時在我的名單留一筆 in；我接受時把對方名單裡的 out 改成 ok
+      allow create: if isOwnerL(friendId) && friendId != userId && validFriendL(request.resource.data) && request.resource.data.s == 'in';
+      allow update: if isOwnerL(friendId) && resource.data.s == 'out' && request.resource.data.s == 'ok' && validFriendL(request.resource.data);
+      // 任何一方都能解除或拒絕
+      allow delete: if isOwnerL(userId) || isOwnerL(friendId);
+      // 0.5.10 後台：最高管理者可以直接讓兩個帳號成為好友（和測試帳號互加），也能讀名單來略過已經是好友的
+      allow get, list: if isSuperL();
+      allow create, update: if isSuperL() && friendId != userId && validFriendL(request.resource.data) && request.resource.data.s == 'ok';
+    }
+    match /env/load/rooms/{userId} {
+      allow get: if isOwnerL(userId) || isFriendOfL(userId);
+      allow list: if false;
+      allow create, update: if isOwnerL(userId) && notBannedL() && validRoomL(request.resource.data);
+      allow delete: if isOwnerL(userId);
+
+      match /help/{helpId} {
+        allow get, list, delete: if isOwnerL(userId);
+        allow create: if isFriendOfL(userId) && helpId.size() <= 64 && validHelpL(request.resource.data) && request.resource.data.need == helpId;
+        allow update: if false;
+      }
+    }
+    match /env/load/teams/{teamId} {
+      allow get: if signedInL();
+      allow list: if signedInL() && request.query.limit <= 20;
+      allow create: if signedInL() && notBannedL() && validTeamL(request.resource.data)
+        && request.resource.data.members == [request.auth.uid] && request.resource.data.by == request.auth.uid
+        && request.resource.data.doneAt == 0 && request.resource.data.roster.size() == 0;
+      allow update: if signedInL() && notBannedL() && validTeamL(request.resource.data) && sameTeamL()
+        && (teamJoinL(teamId) || teamProgressL() || teamLeaveL() || teamSettingsL() || teamCompleteL());
+      allow delete: if false;
+
+      // 領獎紀錄：每位完成名單上的成員一筆，只能建立一次（不會重複領）
+      match /claims/{userId} {
+        allow get: if isOwnerL(userId);
+        allow create: if isOwnerL(userId)
+          && request.auth.uid in get(/databases/$(database)/documents/env/load/teams/$(teamId)).data.roster
+          && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time;
+        allow update, delete: if false;
+      }
+    }
+    match /env/load/tm/{userId} {
+      allow get: if signedInL();
+      allow create, update: if isOwnerL(userId) && request.resource.data.keys().hasOnly(['d', 'w', 'at']) && request.resource.data.at == request.time;
+      allow delete: if isOwnerL(userId);
+    }
+    match /env/load/tinv/{userId}/list/{teamId} {
+      allow get, list: if isOwnerL(userId);
+      allow create, update: if isFriendOfL(userId) && inviteFromTeamL(teamId)
+        && request.resource.data.keys().hasOnly(['from', 'name', 'type', 'period', 'task', 'at'])
+        && request.resource.data.from == request.auth.uid && shortTextL(request.resource.data.name, 40)
+        && request.resource.data.type in ['d', 'w'] && shortTextL(request.resource.data.period, 16)
+        && request.resource.data.at == request.time;
+      allow delete: if isOwnerL(userId) || (signedInL() && resource.data.from == request.auth.uid);
+    }
+    match /env/load/sess/{userId} {
+      allow get: if isOwnerL(userId);
+      allow create, update: if isOwnerL(userId)
+        && request.resource.data.keys().hasOnly(['sid', 'device', 'at'])
+        && shortTextL(request.resource.data.sid, 40) && shortTextL(request.resource.data.device, 64)
+        && request.resource.data.at == request.time;
+      allow delete: if false;
+    }
+    match /env/load/learnlog/{logId}/load_lsess/{sessionId} {
+      allow create: if isOwnerL(logId) && validLearnLogL(request.resource.data, logId, sessionId);
+      allow get, list: if isOwnerL(logId) || learnViewL();
+      allow update: if false;
+      allow delete: if isOwnerL(logId) || peL('data');
+    }
+    match /{path=**}/load_lsess/{sessionId} {
+      allow read: if learnViewL();
+    }
+    match /env/load/learnlog/{logId}/load_bday/{day} {
+      allow create, update: if isOwnerL(logId) && validDayL(request.resource.data, logId, day);
+      allow get, list: if isOwnerL(logId) || dayViewL();
+      allow delete: if isOwnerL(logId) || peL('data');
+    }
+    match /{path=**}/load_bday/{day} {
+      allow read: if dayViewL();
+    }
+    match /env/load/adminlog/{logId} {
+      allow create: if isStaffL()
+        && request.resource.data.keys().hasOnly(['by', 'role', 'act', 'target', 'detail', 'at'])
+        && request.resource.data.by == myEmailL()
+        && shortTextL(request.resource.data.role, 40) && shortTextL(request.resource.data.act, 40)
+        && shortTextL(request.resource.data.target, 120) && shortTextL(request.resource.data.detail, 400)
+        && request.resource.data.at == request.time;
+      allow get, list: if pvL('audit');
+      allow update, delete: if false;
+    }
+    match /env/load/reports/{reportId} {
+      allow create: if signedInL() && reportId.size() <= 40 && validReportL(request.resource.data)
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.status == 'new' && request.resource.data.note == ''
+        && request.resource.data.at == request.time;
+      allow get: if (signedInL() && resource.data.by == request.auth.uid) || pvL('reports');
+      allow list: if pvL('reports');
+      allow update: if peL('reports')
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'note', 'by2', 'at2'])
+        && request.resource.data.status in ['new', 'doing', 'done', 'wontfix']
+        && shortTextL(request.resource.data.note, 1000)
+        && request.resource.data.by2 == myEmailL() && request.resource.data.at2 == request.time;
+      allow delete: if peL('reports') && peL('data');
+    }
+    match /env/load/stress/{runId} {
+      allow get, list: if signedInL();
+      allow create: if signedInL() && runId.matches('^[A-Za-z0-9_-]{1,40}$')
+        && request.resource.data.keys().hasOnly(['cfg', 'by', 't0', 'stop', 'at'])
+        && request.resource.data.cfg is map && request.resource.data.cfg.size() <= 30
+        && request.resource.data.stop == false && request.resource.data.t0 is int && request.resource.data.at == request.time;
+      allow update: if (isSuperL() || peL('alerts'))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stop', 'stopBy', 'stopAt'])
+        && request.resource.data.stop is bool && request.resource.data.stopBy == myEmailL();
+      allow delete: if peL('data');
+
+      match /m/{id} {
+        allow get, list: if signedInL();
+        allow create: if signedInL() && id.size() <= 40
+          && request.resource.data.keys().hasOnly(['v', 'shard', 't', 'bots', 'want', 'ops', 'err', 'codes', 'lat', 'note', 'at'])
+          && request.resource.data.t is int && request.resource.data.shard is int
+          && request.resource.data.ops is map && request.resource.data.ops.size() <= 40
+          && request.resource.data.err is map && request.resource.data.err.size() <= 40
+          && request.resource.data.codes is map && request.resource.data.codes.size() <= 40
+          && request.resource.data.lat is map && request.resource.data.lat.size() <= 40
+          && request.resource.data.at == request.time;
+        allow update: if false;
+        allow delete: if peL('data');
+      }
+    }
+    match /env/load/trouble/{id} {
+      allow create: if signedInL() && id.size() <= 40 && validTroubleL(request.resource.data)
+        && request.resource.data.by == request.auth.uid && request.resource.data.at == request.time;
+      allow get, list: if pvL('alerts');
+      allow update: if false;
+      allow delete: if peL('alerts') && peL('data');
+    }
+    function validAlertL(d) {
+      return d.keys().hasOnly(['key', 'level', 'kind', 'title', 'body', 'count', 'suppressed', 'first', 'last', 'status', 'note', 'by2', 'at2', 'sent'])
+        && d.level in ['urgent', 'warn', 'info'] && shortTextL(d.key, 300) && shortTextL(d.kind, 20)
+        && shortTextL(d.title, 200) && shortTextL(d.body, 3000) && d.status == 'new' && d.note == '' && d.by2 == '';
+    }
+    function validTroubleL(d) {
+      return d.keys().hasOnly(['v', 'by', 'acct', 'test', 'kind', 'code', 'msg', 'ms', 'n', 'active', 'ver', 'dev', 't', 'at'])
+        && d.v == 1 && shortTextL(d.acct, 128) && d.test is bool
+        && d.kind in ['load', 'enter', 'save', 'perm', 'conflict', 'toobig', 'auth', 'jserr', 'net']
+        && shortTextL(d.code, 60) && shortTextL(d.msg, 300)
+        && d.ms is int && d.ms >= 0 && d.n is int && d.n >= 0 && d.n <= 100000
+        && d.active is bool && shortTextL(d.ver, 16) && d.dev is map && d.dev.size() <= 12 && d.t is int;
+    }
+    function validAlertSubL(d) {
+      return d.keys().hasOnly(['on', 'min', 'mail', 'mailOn', 'tgOn', 'lineOn', 'lineWarn', 'digest', 'quiet', 'at'])
+        && d.on is bool && d.min in ['urgent', 'warn', 'info']
+        && shortTextL(d.mail, 320) && (d.mail == '' || d.mail.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$'))
+        && d.mailOn is bool && d.tgOn is bool && d.lineOn is bool && d.lineWarn is bool && d.digest is bool
+        && d.quiet is map && d.quiet.keys().hasOnly(['from', 'to'])
+        && shortTextL(d.quiet.get('from', ''), 5) && shortTextL(d.quiet.get('to', ''), 5)
+        && d.at == request.time;
+    }
+    function validAlertCfgL(d) {
+      return d.keys().hasOnly(['adminUrl', 'cooldownMin', 'loadPeople', 'loadWinMin', 'authSelfN', 'authSelfWinMin', 'authPeople', 'jserrPeople',
+          'jserrWinMin', 'netPeople', 'samePeople', 'enterMedianSec', 'enterMinSamples', 'sessZeroBaseline', 'sessSpikeX', 'sessSpikeMin',
+          'floodPer15', 'maxSessQ', 'maxSessCoins', 'maxSessXp', 'reportsPerHour', 'learnDropPts', 'learnMinQ', 'onlineMax', 'readsDay',
+          'writesDay', 'dayWarnPct', 'dayUrgentPct', 'burstX', 'burstMin',
+          // 0.5.21 新門檻（上面的舊欄位留著，舊版後台存的設定還能讀）
+          'fallbackPeople', 'cloudPeople', 'quizRepPeople', 'nolearnPeople', 'quizLowPct', 'quizLowMin', 'monFailMin',
+          'updatedBy', 'updatedAt'])
+        && shortTextL(d.get('adminUrl', ''), 300)
+        && d.updatedBy == myEmailL() && d.updatedAt == request.time;
+    }
+    function isOwnerL(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+    function verifiedL() {
+      return request.auth != null && request.auth.token.email_verified == true && request.auth.token.email is string;
+    }
+    function myEmailL() {
+      return request.auth.token.email.lower();
+    }
+    function isSuperL() {
+      return verifiedL() && exists(/databases/$(database)/documents/admins/$(myEmailL()));
+    }
+    function staffActiveL() {
+      return verifiedL() && exists(/databases/$(database)/documents/staff/$(myEmailL()))
+        && get(/databases/$(database)/documents/staff/$(myEmailL())).data.active == true;
+    }
+    function isStaffL() {
+      return isSuperL() || staffActiveL();
+    }
+    function myRoleL() {
+      return get(/databases/$(database)/documents/staff/$(myEmailL())).data.role;
+    }
+    function builtinPermsL(role) {
+      return role == 'manager' ? ['dashboard.v', 'oprep.v', 'analysis.v', 'behavior.v', 'contest.v', 'contest.e', 'reports.v', 'reports.e', 'ai.v',
+                                  'data.v', 'data.e', 'players.v', 'players.e', 'pctl.v', 'pctl.e', 'accounts.v', 'accounts.e', 'roles.v', 'audit.v', 'alerts.v', 'alerts.e']
+        : role == 'analyst' ? ['dashboard.v', 'oprep.v', 'analysis.v', 'behavior.v', 'contest.v', 'reports.v', 'reports.e', 'ai.v', 'data.v', 'alerts.v']
+        : [];
+    }
+    function rolePermsL(role) {
+      return exists(/databases/$(database)/documents/roles/$(role)) ? get(/databases/$(database)/documents/roles/$(role)).data.p : builtinPermsL(role);
+    }
+    function myPermsL() {
+      return rolePermsL(myRoleL());
+    }
+    function pvL(page) {
+      return isSuperL() || (staffActiveL() && (page + '.v') in myPermsL());
+    }
+    function peL(page) {
+      return isSuperL() || (staffActiveL() && (page + '.e') in myPermsL());
+    }
+    function learnViewL() {
+      return pvL('dashboard') || pvL('oprep') || pvL('analysis') || pvL('ai') || pvL('data');
+    }
+    function dayViewL() {
+      return pvL('behavior') || pvL('oprep');
+    }
+    function subsetOfL(a, b) {
+      return b.hasAll(a);
+    }
+    function roleFitsL(newP, oldP) {
+      let mine = myPermsL();
+      return 'roles.e' in mine && subsetOfL(newP, mine) && subsetOfL(oldP, mine);
+    }
+    function manageableRoleL(roleId) {
+      return !(roleId in ['manager', 'analyst']) && roleId != myRoleL();
+    }
+    function canAssignL(oldRole, newRole) {
+      let mr = myRoleL();
+      let mine = rolePermsL(mr);
+      return staffActiveL() && 'accounts.e' in mine && oldRole != mr && newRole != mr
+        && subsetOfL(rolePermsL(oldRole), mine) && subsetOfL(rolePermsL(newRole), mine);
+    }
+    function validRoleL(roleId) {
+      let d = request.resource.data;
+      return roleId.matches('^[a-z0-9_-]{1,32}$')
+        && d.keys().hasOnly(['name', 'desc', 'p', 'updatedBy', 'updatedAt'])
+        && shortTextL(d.name, 40) && d.name.size() >= 1 && shortTextL(d.desc, 200)
+        && d.p is list && d.p.size() <= 40
+        && d.updatedBy == myEmailL() && d.updatedAt == request.time;
+    }
+    function validStaffL(email) {
+      let d = request.resource.data;
+      return email.matches('^[a-z0-9._%+-]+@[a-z0-9.-]+[.][a-z]{2,}$')
+        && d.keys().hasOnly(['role', 'active', 'name', 'note', 'createdBy', 'createdAt', 'updatedBy', 'updatedAt'])
+        && d.role is string && d.role.matches('^[a-z0-9_-]{1,32}$')
+        && (d.role in ['analyst', 'manager'] || exists(/databases/$(database)/documents/roles/$(d.role)))
+        && d.active is bool
+        && shortTextL(d.name, 40) && shortTextL(d.note, 200)
+        && d.updatedBy == myEmailL() && d.updatedAt == request.time;
+    }
+    function notBannedL() {
+      return !exists(/databases/$(database)/documents/env/load/ctrl/$(request.auth.uid))
+        || get(/databases/$(database)/documents/env/load/ctrl/$(request.auth.uid)).data.get('ban', false) != true
+        || (get(/databases/$(database)/documents/env/load/ctrl/$(request.auth.uid)).data.get('until', 0) > 0
+            && get(/databases/$(database)/documents/env/load/ctrl/$(request.auth.uid)).data.get('until', 0) < request.time.toMillis());
+    }
+    function validCtrlL(d) {
+      return d.keys().hasOnly(['ban', 'until', 'reason', 'kick', 'hist', 'by', 'at'])
+        && d.ban is bool && d.until is int && d.until >= 0 && shortTextL(d.reason, 200)
+        && d.kick is int && d.kick >= 0 && d.hist is list && d.hist.size() <= 20
+        && d.by == myEmailL() && d.at == request.time;
+    }
+    function staffCreateStampL() {
+      return request.resource.data.createdBy == myEmailL() && request.resource.data.createdAt == request.time;
+    }
+    function staffKeepsOriginL() {
+      return request.resource.data.createdBy == resource.data.createdBy && request.resource.data.createdAt == resource.data.createdAt;
+    }
+    function validPlayerL(d) {
+      return d.keys().hasOnly(['email', 'name', 'test', 'group', 'note', 'seed', 'disabled', 'createdBy', 'createdAt', 'updatedBy', 'updatedAt'])
+        && shortTextL(d.email, 320) && shortTextL(d.name, 40) && d.test is bool
+        && shortTextL(d.get('group', ''), 40) && shortTextL(d.get('note', ''), 200)
+        && (!('seed' in d) || (d.seed is map && d.seed.size() <= 12))
+        && d.get('disabled', false) is bool
+        && shortTextL(d.createdBy, 320) && d.updatedBy == myEmailL() && d.updatedAt == request.time;
+    }
+    function smallMapL(m, n) {
+      return m is map && m.size() <= n;
+    }
+    function validDayL(d, logId, day) {
+      return d.keys().hasOnly(['v', 'd', 'lid', 'acct', 'dev', 'app', 'tester', 'min', 'vis', 'sess', 'h', 'win', 'wt', 'mini', 'fp', 'mus', 'songs',
+                               'pet', 'furn', 'edit', 'focus', 'soc', 'first', 'last', 'at'])
+        && d.v in [1, 2] && d.lid == logId
+        && (!('vis' in d) || (d.vis is number && d.vis <= 1440)) && d.d == day && day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && shortTextL(d.acct, 128) && shortTextL(d.dev, 40) && shortTextL(d.app, 16) && d.tester is bool
+        && d.min is number && d.min <= 1440 && d.sess is int && d.sess <= 500
+        && smallMapL(d.h, 24) && smallMapL(d.win, 41) && smallMapL(d.wt, 41) && smallMapL(d.mini, 41) && smallMapL(d.fp, 41)
+        && smallMapL(d.pet, 41) && smallMapL(d.furn, 41) && smallMapL(d.soc, 41)
+        && d.mus is number && d.songs is int && d.edit is number && d.focus is number
+        && shortTextL(d.first, 5) && shortTextL(d.last, 5)
+        && d.at == request.time;
+    }
+    function validLearnLogL(d, logId, sessionId) {
+      return d.keys().hasOnly(['v', 'id', 'lid', 'acct', 'dev', 'app', 'lang', 'kind', 'sub', 't0', 't1', 'dur', 'done', 'stop',
+                               'n', 'right', 'coins', 'xp', 'streak', 'lv', 'ans', 'rev', 'typo', 'pl', 'at'])
+        && d.v == 1 && d.id == sessionId && d.lid == logId
+        && (!('pl' in d) || (d.pl is map && d.pl.size() <= 12))
+        && d.kind is string && d.kind.size() <= 16
+        && d.sub is string && d.sub.size() <= 40
+        && d.t0 is int && d.t1 is int && d.dur is int
+        && d.ans is list && d.ans.size() <= 300
+        && d.rev is list && d.rev.size() <= 300
+        && d.typo is list && d.typo.size() <= 100
+        && d.acct is string && d.acct.size() <= 128
+        && d.at == request.time;
+    }
+    function signedInL() {
+      return request.auth != null;
+    }
+    function isFriendOfL(userId) {
+      return signedInL() && request.auth.uid != userId
+        && exists(/databases/$(database)/documents/env/load/users/$(userId)/friends/$(request.auth.uid))
+        && get(/databases/$(database)/documents/env/load/users/$(userId)/friends/$(request.auth.uid)).data.s == 'ok';
+    }
+    function shortTextL(t, n) {
+      return t is string && t.size() <= n;
+    }
+    function validReportL(d) {
+      return d.keys().hasOnly(['v', 'by', 'acct', 'name', 'test', 'cat', 'ans', 'text', 'ver', 'build', 'lang', 'dev', 'win', 'winText',
+          'learn', 'errs', 'shot', 'img', 'lvl', 'status', 'note', 't', 'at'])
+        && d.v == 1 && shortTextL(d.acct, 128) && shortTextL(d.name, 40) && d.test is bool
+        && d.cat in ['stuck', 'display', 'text', 'quiz', 'level', 'money', 'idea', 'other']
+        && d.ans is map && d.ans.size() <= 8 && shortTextL(d.text, 2000)
+        && shortTextL(d.ver, 16) && shortTextL(d.build, 16) && shortTextL(d.lang, 8) && d.dev is map && d.dev.size() <= 12
+        && shortTextL(d.win, 40) && shortTextL(d.winText, 800) && shortTextL(d.learn, 400)
+        && d.errs is list && d.errs.size() <= 10
+        && shortTextL(d.shot, 220000) && shortTextL(d.img, 620000)
+        && d.lvl is int && d.t is int;
+    }
+    function validProfileL(d) {
+      return d.keys().hasOnly(['name', 'code', 'status', 'ava', 'lvl', 'pets', 'wk', 'wm', 'tm', 'room', 'dev', 'grade', 'at'])
+        && shortTextL(d.name, 40) && d.name.size() >= 1
+        && (!('grade' in d) || shortTextL(d.grade, 12))
+        && shortTextL(d.code, 8) && shortTextL(d.status, 60) && shortTextL(d.wk, 16)
+        && d.ava is map && d.pets is list && d.pets.size() <= 10
+        && d.lvl is int && d.wm is int && d.tm is int && d.dev is bool
+        && d.room is string && d.room.size() < 120000
+        && d.at == request.time;
+    }
+    function validBoardL(d) {
+      return d.keys().hasOnly(['name', 'ava', 'lvl', 'lv', 'coins', 'tm', 'w', 'dev', 'grade', 'at'])
+        && d.get('dev', false) is bool
+        && (!('grade' in d) || shortTextL(d.grade, 12))
+        && shortTextL(d.name, 40) && d.ava is map
+        && d.lvl is int && d.lv is int && d.coins is int && d.coins >= 0 && d.tm is int
+        && d.w is map && d.w.size() <= 1
+        && d.at == request.time;
+    }
+    function validContestL(d) {
+      return d.keys().hasOnly(['name', 'ava', 'grade', 'l', 'a', 'n', 's', 'tries', 'at'])
+        && shortTextL(d.name, 40) && d.ava is map && (!('grade' in d) || shortTextL(d.grade, 12))
+        && d.l is int && d.l >= 0 && d.l <= 6 && d.a is int && d.a >= 0 && d.a <= 1000
+        && d.n is int && d.n >= 0 && d.n <= 2000 && d.tries is int && d.tries >= 0 && d.tries <= 500
+        && d.s == d.l * 1000 + d.a && d.at == request.time;
+    }
+    function validFriendL(d) {
+      return d.keys().hasOnly(['s', 'name', 'at'])
+        && d.s in ['out', 'in', 'ok'] && shortTextL(d.name, 40)
+        && d.at == request.time;
+    }
+    function validRoomL(d) {
+      return d.keys().hasOnly(['name', 'data', 'at'])
+        && shortTextL(d.name, 40) && d.data is string && d.data.size() < 400000
+        && d.at == request.time;
+    }
+    function validHelpL(d) {
+      return d.keys().hasOnly(['from', 'name', 'kind', 'need', 'target', 'tname', 'day', 'at'])
+        && d.from == request.auth.uid
+        && d.kind in ['feed', 'water', 'dust']
+        && shortTextL(d.name, 40) && shortTextL(d.need, 64) && shortTextL(d.target, 32) && shortTextL(d.tname, 60) && shortTextL(d.day, 16)
+        && d.at == request.time;
+    }
+    function validTeamL(d) {
+      return d.keys().hasOnly(['type', 'period', 'task', 'goal', 'max', 'members', 'names', 'prog', 'open', 'full', 'mAt', 'doneAt', 'roster', 'by', 'at'])
+        && d.get('mAt', 0) is int
+        && d.type in ['d', 'w'] && shortTextL(d.period, 16) && d.task in ['focus', 'quiz', 'care', 'eng']
+        && d.goal is int && d.max is int && d.max >= 1 && d.max <= 5
+        && d.members is list && d.members.size() <= d.max
+        && d.names is map && d.prog is map && d.open is bool && d.full is bool
+        && d.roster is list && d.by is string
+        && d.at == request.time;
+    }
+    function sameTeamL() {
+      return request.resource.data.type == resource.data.type && request.resource.data.period == resource.data.period
+        && request.resource.data.task == resource.data.task && request.resource.data.goal == resource.data.goal
+        && request.resource.data.max == resource.data.max && request.resource.data.by == resource.data.by;
+    }
+    function teamChangedL() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+    function inviteFromTeamL(teamId) {
+      let t = get(/databases/$(database)/documents/env/load/teams/$(teamId)).data;
+      return request.auth.uid in t.members && t.doneAt == 0
+        && t.type == request.resource.data.type && t.period == request.resource.data.period;
+    }
+    function seatL(d, i) {
+      return d.members.size() > i ? d.prog.get(d.members[i], 0) : 0;
+    }
+    function teamTotalL(d) {
+      return seatL(d, 0) + seatL(d, 1) + seatL(d, 2) + seatL(d, 3) + seatL(d, 4);
+    }
+    function teamJoinL(teamId) {
+      return !(request.auth.uid in resource.data.members) && request.auth.uid in request.resource.data.members
+        && request.resource.data.members.size() == resource.data.members.size() + 1
+        && request.resource.data.members.size() <= resource.data.max
+        && resource.data.doneAt == 0
+        && (resource.data.open == true || exists(/databases/$(database)/documents/env/load/tinv/$(request.auth.uid)/list/$(teamId)))
+        && teamChangedL().hasOnly(['members', 'names', 'prog', 'full', 'at'])
+        && request.resource.data.prog.diff(resource.data.prog).affectedKeys().hasOnly([request.auth.uid])
+        && request.resource.data.names.diff(resource.data.names).affectedKeys().hasOnly([request.auth.uid])
+        && request.resource.data.prog[request.auth.uid] == 0;
+    }
+    function teamProgressL() {
+      return request.auth.uid in resource.data.members
+        && teamChangedL().hasOnly(['prog', 'at'])
+        && request.resource.data.prog.diff(resource.data.prog).affectedKeys().hasOnly([request.auth.uid])
+        && request.resource.data.prog[request.auth.uid] is int
+        && request.resource.data.prog[request.auth.uid] >= resource.data.prog.get(request.auth.uid, 0);
+    }
+    function teamLeaveL() {
+      return request.auth.uid in resource.data.members && !(request.auth.uid in request.resource.data.members)
+        && request.resource.data.members.size() == resource.data.members.size() - 1
+        && resource.data.doneAt == 0
+        && teamChangedL().hasOnly(['members', 'names', 'prog', 'full', 'open', 'at'])
+        // 只能帶走自己的那一筆：自己的貢獻和名字刪掉，別人的不能動
+        && request.resource.data.prog.diff(resource.data.prog).affectedKeys().hasOnly([request.auth.uid])
+        && request.resource.data.names.diff(resource.data.names).affectedKeys().hasOnly([request.auth.uid])
+        && !(request.auth.uid in request.resource.data.prog) && !(request.auth.uid in request.resource.data.names)
+        && request.resource.data.full == false
+        && (request.resource.data.open == resource.data.open || request.resource.data.members.size() == 0);
+    }
+    function teamSettingsL() {
+      return request.auth.uid in resource.data.members && resource.data.doneAt == 0 && teamChangedL().hasOnly(['open', 'mAt', 'at'])
+        && (request.resource.data.get('mAt', 0) == 0 || request.resource.data.get('mAt', 0) == resource.data.get('mAt', 0));
+    }
+    function teamCompleteL() {
+      return request.auth.uid in resource.data.members && resource.data.doneAt == 0
+        && request.resource.data.doneAt == request.time
+        && request.resource.data.roster == resource.data.members
+        && teamTotalL(resource.data) >= resource.data.goal
+        && teamChangedL().hasOnly(['doneAt', 'roster', 'open', 'full', 'at']);
+    }
+    function validSaveL(d) {
+      return d.keys().hasOnly(['v', 'schema', 'rev', 'savedAt', 'device', 'lvl', 'coins', 'email', 'dev', 'sync', 'data', 'updated'])
+        && d.v == 1
+        && d.schema is int && d.schema >= 1
+        && d.rev is int
+        && d.data is string && d.data.size() < 900000
+        && d.savedAt is int
+        && d.device is string && d.device.size() < 64
+        && d.lvl is int && d.coins is int
+        && d.email is string && d.email.size() < 320
+        && d.dev is bool
+        && d.sync is map
+        && d.updated == request.time;
+    }
+    function validBackupL(d) {
+      return d.keys().hasOnly(['v', 'at', 'reason', 'device', 'savedAt', 'lvl', 'coins', 'data', 'updated'])
+        && d.v == 1
+        && d.data is string && d.data.size() < 900000
+        && d.reason is string && d.reason.size() < 200
+        && d.at is int && d.savedAt is int
+        && d.updated == request.time;
+    }
+    // ===== 壓測 結束 =====
   }
 }
