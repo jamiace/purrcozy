@@ -48,7 +48,8 @@ const DT={users:new Map(),days:new Map(),conf:{},ms:[],loaded:false,busy:null,at
  async make(day,save){const b=SC.build(day,this.src(day,await this.evts(day)));if(save)await this.save(day,b);return Object.assign({day,at:Date.now(),got:1,parts:1},b)},
  async load(full){if(Admin.me.offline)return;if(this.busy)return this.busy;return this.busy=(async()=>{try{await this.sync(full);this.index();const t=this.today(),lo=this.first();this.days=new Map();let made=0;const miss=[];
    for(let d=lo;d<t;d=SC.addDay(d,1))if(this.good(d))this.days.set(d,this.stored.get(d));else miss.push(d);
-   for(const d of miss){this.say(`計算 ${mmdd(d)} 的彙總…（${++made}／${miss.length}）`);this.days.set(d,await this.make(d,this.canSave()))}
+   for(let i=0;i<miss.length;i+=6){this.say(`計算 ${mmdd(miss[i])} 起的彙總…（${made}／${miss.length}）`);await Promise.all(miss.slice(i,i+6).map(async d=>{this.days.set(d,await this.make(d,this.canSave()));made++}))}
+   this.days=new Map([...this.days].sort((x,y)=>x[0]<y[0]?-1:1));
    this.say('讀取今天的紀錄…');this.days.set(t,Object.assign({day:t},SC.build(t,this.src(t,await this.liveEvts(t)))));
    this.loaded=true;this.at=Date.now();this.model=null;this.say('');if(!this.range)this.initRange()}
   catch(e){console.error(e);this.fail=e.code==='permission-denied'?'讀取被拒：這個帳號沒有權限，或 firestore.rules 還沒發布最新版。':'讀取失敗：'+(e.message||e);this.say(this.fail)}finally{this.busy=null}})()},
@@ -131,7 +132,7 @@ DT.PAGES.ov=function(M,a,b){const d=this.day,t=this.today(),R=x=>M.newOn(x),S1=x
   +K('註冊後進到房間',this.rt(rk,regIn.length),regIn.length?`${rk}／${regIn.length}・目標 95%`:'當天沒有新註冊',{c:regIn.length>=30?this.judge(rk/regIn.length,.95,.9):'',tip:'當天註冊的人裡，進到房間的比例'})
   +K('進房間秒數（中位數）',enter==null?'–':fmt(enter,1),`${lm.length} 人・目標 15 秒內`,{c:enter==null?'':this.judge(enter,15,20,false),tip:'從打開網頁到房間可以操作'})
   +K('DAU 當天上線',fmt(dau.v),dau.txt(),{c:dr==null||dau.a<10?'':dr>=0?'good':dr<=-.2?'bad':'warn',tip:'當天進過房間的不重複人數。比上週同一天少 20% 以上要查'})
-  +K('有做英文 ÷ DAU',this.rt(ae.dau,act.dau),`${fmt(ae.dau)}／${fmt(act.dau)}・${eng.v==null?'':eng.txt(true)}`,{c:act.dau>=30?this.judge(ae.dau/act.dau,.6,.45):'',tip:'當天完成至少一回合英文的人 ÷ 當天上線的人。目標 60%，低於 45% 要查'})
+  +K('有做英文 ÷ DAU',this.rt(ae.dau,act.dau),act.dau?`${fmt(ae.dau)}／${fmt(act.dau)}・${eng.txt(true)}`:'當天沒有人上線',{c:act.dau>=30?this.judge(ae.dau/act.dau,.6,.45):'',tip:'當天完成至少一回合英文的人 ÷ 當天上線的人。目標 60%，低於 45% 要查'})
   +K('每人主動分鐘（中位數）',min==null?'–':fmt(min,1),'畫面開著而且有在操作的時間')+K('同時在線：最高／平均',S0.pcu?`${fmt(S0.pcu)}／${fmt(S0.acu,1)}`:'–',S0.pcu?'':'新版上線後開始有')
   +K('遇到錯誤的人',fmt(errU.u),act.dau?`占上線 ${this.rt(errU.u,act.dau)}`:'',{c:errU.u?'warn':'good'})+'</div>';
  const now=(this.days.get(t)||{rows:[]}),cut=Date.now()-5*6e4;let on=new Set();for(const x of this.live.evts.values())if(x.t1>cut&&x.uid&&!x.test)on.add(x.uid);
