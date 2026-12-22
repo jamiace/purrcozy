@@ -441,7 +441,14 @@ const Album = {
     if (!id) return null; if (this.urls[id]) return this.urls[id];
     const local = await AlbumDB.get('photos', id); if (local) return (this.urls[id] = local);
     if (!this.owner()) return null;
-    try { const { ST, s } = await this.sdk(); const u = await ST.getDownloadURL(ST.ref(s, this.spath(id))); return (this.urls[id] = u); } catch (e) { return null; }
+    // from the cloud: keep a copy on this device (also keeps share cards drawable: a data URL never taints a canvas)
+    try {
+      const { ST, s } = await this.sdk(), r = ST.ref(s, this.spath(id));
+      try {
+        const blob = await ST.getBlob(r), data = await new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = no; f.readAsDataURL(blob); });
+        AlbumDB.put('photos', id, data).catch(() => { }); return (this.urls[id] = data);
+      } catch (e) { return (this.urls[id] = await ST.getDownloadURL(r)); }
+    } catch (e) { return null; }
   },
 
   // ---------- picks (weekly), cover (monthly), cross-month picks ----------

@@ -477,10 +477,10 @@ const AlbumUI = {
     }).catch(e => { console.warn('[album] card', e); holder.replaceChildren(h('p', { class: 'hint center', text: at('cardErr') })); });
     return out;
   },
-  async img(src) { return new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; }); },
+  async img(src) { return new Promise(ok => { const im = new Image(); if (/^https?:/.test(src)) im.crossOrigin = 'anonymous'; im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; }); },
   async roomImage(d, which = 'end') {
     const p = (d.ph || []).find(x => x.role === which) || (d.ph || [])[0];
-    const src = p ? await Album.src(p.id) : null; if (src) return this.img(src);
+    const src = p ? await Album.src(p.id) : null; const im = src ? await this.img(src) : null; if (im) return im;
     if (d.room) try { return roomCanvas(d.room, 2, {}); } catch (e) { }
     return null;
   },
@@ -498,7 +498,7 @@ const AlbumUI = {
     const [y, m] = AlbumDate.ymd(AlbumDate.period(d.key).from);
     c.fillStyle = '#3b2a37'; c.textAlign = 'center'; c.font = '700 64px ' + getComputedStyle(document.body).fontFamily; c.fillText(d.kind === 'm' ? at('cardMonth', [y, m]) : this.title(d), W / 2, 170);
     const cov = d.cover && d.cover.ph ? await Album.src(d.cover.ph) : null;
-    const im = cov ? await this.img(cov) : await this.roomImage(d); const pw = 860, ph = 645, px = (W - pw) / 2, py = 230;
+    const im = (cov && await this.img(cov)) || await this.roomImage(d); const pw = 860, ph = 645, px = (W - pw) / 2, py = 230;
     c.fillStyle = '#ffffff'; c.fillRect(px - 20, py - 20, pw + 40, ph + 110); c.fillStyle = 'rgba(46,34,48,.18)'; c.fillRect(px - 20, py + ph + 90, pw + 40, 10);
     if (im) c.drawImage(im, px, py, pw, ph); else { c.fillStyle = '#f5e8d3'; c.fillRect(px, py, pw, ph); }
     // pets of the issue drawn in front (no names)
