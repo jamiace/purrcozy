@@ -49,7 +49,7 @@ const CozyDevice={uid:null,button:null,
   this.button.hidden=!visible;if(!visible)return;this.button.textContent=Cozy.t('powerOff');const r=Room.cv.getBoundingClientRect(),cv=Room.itemCanvas(it);this.button.style.left=Math.max(6,Math.min(innerWidth-100,r.left+(it.x+cv.width/2)/RW*r.width))+'px';this.button.style.top=Math.max(6,r.top+it.y/RH*r.height-32)+'px';},
  render(){const it=this.selected();if(!it)return[h('p',{text:Cozy.t('missing')})];const d=ITEMS[it.k];const out=[h('b',{text:d.n}),sprPreview(Room.itemCanvas(it),120,4,100)];
   if(!it.on)return[...out,h('button',{class:'chip primary',onclick:()=>this.power(it,true)},Cozy.t('open'))];
-  if(d.deviceKind==='computer')out.push(h('div',{class:'row wrap'},h('button',{class:'chip',onclick:()=>{UI.closeWin('device');UI.openWin('learn')}},Cozy.t('learn')),h('button',{class:'chip',onclick:()=>{UI.closeWin('device');UI.openWin('timer')}},Cozy.t('focus'))));
+  if(d.deviceKind==='computer')out.push(h('div',{class:'row wrap'},h('button',{class:'chip','data-en':'desk',onclick:()=>{UI.closeWin('device');UI.openWin('learn')}},Cozy.t('learn')),h('button',{class:'chip',onclick:()=>{UI.closeWin('device');UI.openWin('timer')}},Cozy.t('focus'))));
   else if(d.cozyGame)out.push(h('button',{class:'chip primary',onclick:()=>{UI.closeWin('device');CozyGames.open(it,d.cozyGame)}},Cozy.t('play')));
   else if(d.deviceKind==='tv')out.push(h('button',{class:'chip',onclick:()=>{it.channel=((it.channel||0)+1)%4;Game.save();UI.refresh('device')}},Cozy.t('channel',[(it.channel||0)+1])));
   else out.push(h('button',{class:'chip',onclick:()=>{UI.closeWin('device');UI.openWin('music')}},Cozy.t('music')));

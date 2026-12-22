@@ -63,7 +63,7 @@ const Mobile = {
     const tabs = [['learn', 'i_learn', I18n.s("u_dcb9874582c0")], ['tasks', 'i_task', I18n.s("u_c72c7750015b")], ['pet', 'i_paw', I18n.s("u_5b825353b534")], ['music', 'i_music', I18n.s("u_78998a594b50")], ['more', 'i_gear', I18n.s("u_38844b135cf7")]];
     this.tabs = {};
     for (const [id, ic, label] of tabs) {
-      const b = h('button', { class: 'mtab', type: 'button', 'data-id': id, 'aria-pressed': 'false', onclick: () => this.tab(id) }, ico(ic, 28), h('span', { text: label }));
+      const b = h('button', { class: 'mtab', type: 'button', 'data-id': id, 'data-en': id === 'learn' ? 'learn_menu' : null, 'aria-pressed': 'false', onclick: () => this.tab(id) }, ico(ic, 28), h('span', { text: label }));
       this.tabs[id] = b; this.nav.append(b);
     }
     if (typeof ResizeObserver !== 'undefined') { this.navObserver = new ResizeObserver(() => this.measureNav()); this.navObserver.observe(this.nav); }
@@ -116,15 +116,15 @@ const Mobile = {
   // ---------- "today" panel: what you can do right now, one tap each ----------
   rows() {
     const out = [], S = Game.S, t = S.timer, L = Learn.L;
-    const row = (icon, title, sub, fn, cls) => out.push(h('button', { class: 'mrow' + (cls ? ' ' + cls : ''), onclick: fn }, ico(icon, 26), h('span', { class: 'mrow-t' }, h('b', { text: title }), sub ? h('span', { class: 'hint', text: sub }) : null), ico('i_chev', 16)));
+    const row = (icon, title, sub, fn, cls, en) => out.push(h('button', { class: 'mrow' + (cls ? ' ' + cls : ''), 'data-en': en, onclick: fn }, ico(icon, 26), h('span', { class: 'mrow-t' }, h('b', { text: title }), sub ? h('span', { class: 'hint', text: sub }) : null), ico('i_chev', 16)));
     // plane, team, story: someone needs you
-    if (typeof Feel !== 'undefined' && Feel.plane && Feel.plane.t >= 1) row(Feel.plane.kind.icon, Feel.plane.text, I18n.s("u_d9a065993836"), () => Feel.openPlane(), 'need');
-    if (typeof Feel !== 'undefined') for (const type of ['d', 'w']) { const n = Feel.near[type]; if (n) row('i_people', I18n.s("u_33877088024c", [TEAM_TYPES[type].n, n.left, n.unit]), n.quiz ? I18n.s("u_3c5fbb63c843") : I18n.s("u_ed99b1ce9b4d"), () => Feel.finishTeam(type), 'need'); }
-    if (typeof Story !== 'undefined' && Story.pending()) { const St = Story.week(), i = Story.next(); row('i_shop', I18n.s("u_b53c31653c1b", [MERCHANTS[St.mk].n, i + 1]), i === 0 ? Story.M().arcs[St.arc].open[0] : I18n.s("u_bebc98812dcc"), () => Story.open(), 'need'); }
+    if (typeof Feel !== 'undefined' && Feel.plane && Feel.plane.t >= 1) row(Feel.plane.kind.icon, Feel.plane.text, I18n.s("u_d9a065993836"), () => Feel.openPlane(), 'need', 'help_friend');
+    if (typeof Feel !== 'undefined') for (const type of ['d', 'w']) { const n = Feel.near[type]; if (n) row('i_people', I18n.s("u_33877088024c", [TEAM_TYPES[type].n, n.left, n.unit]), n.quiz ? I18n.s("u_3c5fbb63c843") : I18n.s("u_ed99b1ce9b4d"), () => Feel.finishTeam(type), 'need', n.quiz ? 'team_finish' : null); }
+    if (typeof Story !== 'undefined' && Story.pending()) { const St = Story.week(), i = Story.next(); row('i_shop', I18n.s("u_b53c31653c1b", [MERCHANTS[St.mk].n, i + 1]), i === 0 ? Story.M().arcs[St.arc].open[0] : I18n.s("u_bebc98812dcc"), () => Story.open(), 'need', 'story'); }
     for (const n of Life.L.needs.slice(0, 2)) { const def = NEED_DEFS[n.type], sup = def.item && SUPPLIES[def.item]; row(sup ? sup.spr : def.icon, def.t(n), I18n.s("u_cece58780d3c"), () => UI.needCard(n.id)); }
     // today's words
     Learn.ensureDaily(); const rev = Math.min(Learn.DAILY, L.reviewed);
-    if (!L.dailyDone) row('i_learn', rev >= Learn.DAILY ? I18n.s("u_6fa78fe31fa2") : rev ? I18n.s("u_d3aede83b2c3", [rev]) : I18n.s("u_94ca2126688a"), I18n.s("u_eae047483b84", [Learn.streakNow()]), () => Learn.start('daily'));
+    if (!L.dailyDone) row('i_learn', rev >= Learn.DAILY ? I18n.s("u_6fa78fe31fa2") : rev ? I18n.s("u_d3aede83b2c3", [rev]) : I18n.s("u_94ca2126688a"), I18n.s("u_eae047483b84", [Learn.streakNow()]), () => Learn.start('daily'), '', 'daily');
     const claim = Life.claimable(); if (claim) row('i_task', I18n.s("u_4bcf70c0a38a", [claim]), I18n.s("u_92edf81e0715"), () => UI.openTasks('daily'));
     return out;
   },

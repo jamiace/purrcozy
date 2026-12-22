@@ -292,7 +292,7 @@ UI.w_story = function () {
       say.push(A.ask);
       act.push(h('div', { class: 'story-names' }, ...St.names.map(w => h('button', { class: 'chip' + (St.name === w ? ' primary' : ''), onclick: () => Story.choose(w) }, h('b', { text: w }), h('span', { class: 'hint', text: ' ' + Story.zh(VOCAB[VIDX[w]]) })))));
     } else say.push(...sc.lines[c.sv % sc.lines.length].map(l => Story.fill(l, mk)));
-    act.push(h('button', { class: 'chip big primary', disabled: i === 4 && !St.name, onclick: () => Story.start(i) }, ico('i_learn', 22), i === 4 ? (St.name ? I18n.s("u_c1d15b7beb2e", [St.name]) : I18n.s("u_524100328f46")) : I18n.s("u_b129081c0b3b")));
+    act.push(h('button', { class: 'chip big primary', 'data-en': 'story', disabled: i === 4 && !St.name, onclick: () => Story.start(i) }, ico('i_learn', 22), i === 4 ? (St.name ? I18n.s("u_c1d15b7beb2e", [St.name]) : I18n.s("u_524100328f46")) : I18n.s("u_b129081c0b3b")));
   }
   const head = h('div', { class: 'mstage' + (review >= 0 ? ' story-review' : '') }, merchantScene(mk), h('div', { class: 'msay story-say' }, h('div', { class: 'mname' }, h('b', { text: M.n }), h('span', { class: 'ptag', text: A.what })), ...say.map(l => h('p', { text: l }))));
   return [head, dots, h('div', { class: 'row center wrap story-act' }, ...act, h('button', { class: 'chip', onclick: () => { UI.closeWin('story'); Merchant.open(); } }, ico('i_shop', 18), I18n.s("u_61c7d5676af1"))),
@@ -317,7 +317,7 @@ UI.w_story = function () {
   UI.w_merchant = function () {
     const out = wm.call(this), St = Story.week(); if (!St) return out;
     const done = St.ch.filter(c => c.done).length, p = Story.pending();
-    out.splice(1, 0, h('div', { class: 'story-bar' + (p ? ' new' : '') }, ico('i_book', 20), h('span', { class: 'grow', text: p ? I18n.s("u_bebc98812dcc") : done >= 5 ? I18n.s("u_b316099fb15c") : I18n.s("u_9492444108bd", [done]) }), h('button', { class: 'chip sm' + (p ? ' primary' : ''), onclick: () => { UI.closeWin('merchant'); Story.open(); } }, p ? I18n.s("u_26fe1e7fb290") : I18n.s("u_d57366ca4f4f"))));
+    out.splice(1, 0, h('div', { class: 'story-bar' + (p ? ' new' : '') }, ico('i_book', 20), h('span', { class: 'grow', text: p ? I18n.s("u_bebc98812dcc") : done >= 5 ? I18n.s("u_b316099fb15c") : I18n.s("u_9492444108bd", [done]) }), h('button', { class: 'chip sm' + (p ? ' primary' : ''), 'data-en': p ? 'story' : null, onclick: () => { UI.closeWin('merchant'); Story.open(); } }, p ? I18n.s("u_26fe1e7fb290") : I18n.s("u_d57366ca4f4f"))));
     return out;
   };
   // keepsakes show their names on hover

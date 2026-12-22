@@ -31,6 +31,7 @@ async function loadFirebase(cfg) {
     // Called directly inside the login button's click; do not await initialization here.
     // Cross-site redirects lose their auth helper state with partitioned browser storage.
     google: () => U.signInWithPopup(auth, google()),
+    isNew: result => { const i = U.getAdditionalUserInfo && result ? U.getAdditionalUserInfo(result) : null; return !!(i && i.isNewUser); },   // 0.95.0: this sign-in just created the account
     signIn: (email, pw) => U.signInWithEmailAndPassword(auth, email, pw),
     signUp: (email, pw) => U.createUserWithEmailAndPassword(auth, email, pw),
     reset: email => U.sendPasswordResetEmail(auth, email),
@@ -363,7 +364,7 @@ const Cloud = {
     this.authBusy = false;
     if (!u) { this.stopWatch(); this.paused = false; this.user = null; this.choice = null; UI.closeWin('cloudpick'); if (typeof Lights !== 'undefined') Lights.unpause(); return this.set('signedout'); }
     const prov = ((u.providerData || [])[0] || {}).providerId || 'password';
-    this.user = { uid: u.uid, email: u.email || '', name: u.displayName || '', provider: prov };
+    this.user = { uid: u.uid, email: u.email || '', name: u.displayName || '', provider: prov, created: Date.parse((u.metadata || {}).creationTime || '') || 0 };
     const explicit = this.explicitAuth; this.set('loading', ''); this.explicitAuth = false;
     // 0.93.13: the cloud is the save; offline, only this account's own copy on this device is played until the connection is back
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return this.offlineStart(u);
@@ -749,7 +750,7 @@ const Cloud = {
     f.email = email.trim(); f.msg = '';
     if (kind !== 'google' && !f.email) { f.msg = I18n.s("u_a3c575d5c84b"); return UI.refresh('account'); }
     if ((kind === 'in' || kind === 'up') && pw.length < 6) { f.msg = I18n.s("u_acd3482a8732"); return UI.refresh('account'); }
-    this.authBusy = true; this.err = ''; this.ctrlMsg = ''; this.explicitAuth = kind !== 'reset'; UI.refresh('account');
+    this.authBusy = true; this.lastNew = false; this.lastAuthErr = ''; this.err = ''; this.ctrlMsg = ''; this.explicitAuth = kind !== 'reset'; UI.refresh('account');
     try {
       let result;
       if (kind === 'google') result = await this.fb.google();
@@ -757,11 +758,12 @@ const Cloud = {
       else if (kind === 'up') result = await this.fb.signUp(f.email, pw);
       else if (kind === 'reset') { await this.fb.reset(f.email); f.msg = I18n.s("u_718be77f4134"); this.authBusy = false; }
       if (kind !== 'reset') {
+        this.lastNew = kind === 'up' || !!(this.fb.isNew && this.fb.isNew(result));
         if (result && result.user && (!this.user || this.user.uid !== result.user.uid)) await this.onUser(result.user);
         if (!this.user) throw { code: 'auth/no-current-user' };
         this.authBusy = false;
       }
-    } catch (e) { this.authBusy = false; f.msg = cloudErr(e); }
+    } catch (e) { this.authBusy = false; this.lastAuthErr = String((e && (e.code || e.message)) || 'unknown'); f.msg = cloudErr(e); }
     UI.refresh('account');
   },
   async signOut() {
@@ -987,6 +989,7 @@ UI.w_logingate = function () {
   const out = [];
   out.push(h('p', { class: 'hint', text: I18n.t('gate.why') }));
   UI.inGate = true; try { out.push(...UI.w_account()); } finally { UI.inGate = false; }
+  if (typeof Consent !== 'undefined') out.push(h('p', { class: 'hint' }, Consent.link()));   // 0.95.0: what is recorded, readable before signing in
   out.push(h('p', { class: 'hint num gate-ver', text: typeof Update !== 'undefined' ? Update.label(NOOK_VERSION, (window.PURR_BUILD || {}).date) : 'v ' + NOOK_VERSION }));
   return out;
 };

@@ -98,7 +98,7 @@ const ActLog = {
   for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchstart']) window.addEventListener(ev, touch, { passive: true, capture: true });
   // windows: opening one makes it the current activity; closing it goes back to the room
   const open = UI.openWin.bind(UI);
-  UI.openWin = function (id) { const w = UI.wins && UI.wins[id], was = w && w.el && !w.el.hidden; const r = open(...arguments); if (!was) { A.add('win', id); A.fg = id; } return r; };
+  UI.openWin = function (id) { const w = UI.wins && UI.wins[id], was = w && w.el && !w.el.hidden; const r = open(...arguments), now = UI.wins && UI.wins[id]; if (!was && now && now.el && !now.el.hidden) { A.add('win', id); A.fg = id; } return r; };
   const close = UI.closeWin.bind(UI);
   UI.closeWin = function (id) { const r = close(...arguments); if (A.fg === id) A.fg = 'room'; return r; };
   // furniture taps by shop category, furniture activities, mini games

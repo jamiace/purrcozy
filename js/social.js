@@ -467,7 +467,7 @@ Object.assign(UI, {
       if (n.pet != null) { if (!pp) return null; x = pp.x; y = pp.y - 22; }
       else { const it = d.items.find(i => i.uid === n.target); if (!it || !ITEMS[it.k]) return null; const ic = Room.itemCanvas(it); x = it.x + ic.width / 2; y = it.y - 6; }
       const kind = NEED_HELP[n.type], k = HELP_KINDS[kind], done = Social.Z.helped[V.fid + ':' + n.k] && Social.Z.hd === Life.today();
-      return h('button', { class: 'vmark' + (done ? ' done' : ''), style: `left:${(x / RW * 100).toFixed(2)}%;top:${(Math.max(4, y) / RH * 100).toFixed(2)}%`, title: k.n, disabled: !!done, onclick: () => Social.help(V.fid, n) }, ico(k.icon, 26), h('span', { text: done ? I18n.s("u_e3a22a658423") : k.n }));
+      return h('button', { class: 'vmark' + (done ? ' done' : ''), 'data-en': done ? null : 'help_friend', style: `left:${(x / RW * 100).toFixed(2)}%;top:${(Math.max(4, y) / RH * 100).toFixed(2)}%`, title: k.n, disabled: !!done, onclick: () => Social.help(V.fid, n) }, ico(k.icon, 26), h('span', { text: done ? I18n.s("u_e3a22a658423") : k.n }));
     }).filter(Boolean);
     const hearts = known.map((nm, i) => h('div', { class: 'vheart', style: `left:${((110 + i * 22) / RW * 100).toFixed(2)}%;top:${(150 / RH * 100).toFixed(2)}%` }, ico('i_heart', 20)));
     const left = SOCIAL.helpsPerDay - Social.helpsToday();

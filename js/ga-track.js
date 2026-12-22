@@ -103,7 +103,7 @@ const PurrGA = {
   if (typeof Cloud !== 'undefined') {
     wrap(Cloud, 'auth', async function (o, a) {
       const kind = a[0], had = this.user && this.user.uid; const r = await o.apply(this, a);
-      if (this.user && this.user.uid && this.user.uid !== had && kind !== 'reset') { T(kind === 'up' ? 'sign_up' : 'login', { method: kind === 'google' ? 'google' : 'email' }); G.refreshUser(); }
+      if (this.user && this.user.uid && this.user.uid !== had && kind !== 'reset') { T(this.lastNew ? 'sign_up' : 'login', { method: kind === 'google' ? 'google' : 'email' }); G.refreshUser(); }
       return r;
     });
     wrap(Cloud, 'onUser', async function (o, a) { const r = await o.apply(this, a); G.refreshUser(); if (a[0]) setTimeout(() => G.keepAcq(), 3000); return r; });
@@ -113,7 +113,8 @@ const PurrGA = {
   // ---------- windows ----------
   wrap(UI, 'openWin', function (o, a) {
     const id = a[0], w = UI.wins && UI.wins[id], was = w && w.el && !w.el.hidden; const r = o.apply(this, a);
-    if (!was && id) T('window_open', { window_id: id });
+    const now = UI.wins && UI.wins[id];   // 0.95.0: windows held back by the login or consent window were counted too
+    if (!was && id && now && now.el && !now.el.hidden) T('window_open', { window_id: id });
     return r;
   });
   wrap(UI, 'closeWin', function (o, a) {

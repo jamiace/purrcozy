@@ -97,7 +97,7 @@ const Feel = {
       if (S.nearSeen[type] === key || Game.focusing()) continue;
       S.nearSeen[type] = key; Game.save();
       const tn = TEAM_TYPES[type].n;
-      if (n.quiz) UI.toast(I18n.s("u_19c27076aa44", [tn, n.left, n.unit]), 'i_people', 6, { label: I18n.s("u_3c5fbb63c843"), fn: () => this.finishTeam(type) });
+      if (n.quiz) UI.toast(I18n.s("u_19c27076aa44", [tn, n.left, n.unit]), 'i_people', 6, { label: I18n.s("u_3c5fbb63c843"), en: 'team_finish', fn: () => this.finishTeam(type) });
       else UI.toast(I18n.s("u_99574b761251", [tn, n.left, n.unit]), 'i_people', 5, { label: I18n.s("u_d87059e4c8ca"), fn: () => UI.openTasks('team') });
     }
   },
@@ -164,7 +164,7 @@ const Feel = {
   posTag() {
     const P = this.plane; let el = this._tag;
     if (!P || P.t < 1 || Room.edit) return this.hideTag();
-    if (!el) { el = this._tag = h('button', { class: 'pet-ask plane-tag', title: I18n.s("u_d9a065993836"), onclick: () => this.openPlane() }); UI.overlay.append(el); }
+    if (!el) { el = this._tag = h('button', { class: 'pet-ask plane-tag', 'data-en': 'help_friend', title: I18n.s("u_d9a065993836"), onclick: () => this.openPlane() }); UI.overlay.append(el); }
     if (el.dataset.t !== P.text) { el.dataset.t = P.text; el.replaceChildren(ico(P.kind.icon, 20), h('span', { text: P.text })); }
     el.hidden = false; const s = Game.scale, bob = Math.round(Math.sin(performance.now() / 260) * 2);
     el.style.transform = `translate(${Math.round(P.x * s)}px, ${Math.round((P.y - 9) * s) + bob}px) translate(-50%, -100%)`;
