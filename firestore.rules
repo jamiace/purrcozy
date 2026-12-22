@@ -29,6 +29,15 @@ service cloud.firestore {
         allow update: if false;
         allow delete: if isOwner(userId);
       }
+
+      // 成長相簿（小窩週記 w2026-12-28、月刊 m2026-12）：只有玩家本人能讀寫，保留 36 個月由遊戲自己刪除
+      match /album/{key} {
+        allow get, list: if isOwner(userId);
+        allow create, update: if isOwner(userId) && notBanned()
+          && key.matches('^[wm][0-9]{4}-[0-9]{2}(-[0-9]{2})?(-t)?$')
+          && request.resource.data.get('owner', userId) == userId;
+        allow delete: if isOwner(userId);
+      }
     }
 
     // 玩家帳號登記（後台建立的帳號、測試帳號）：管理者以上管理；玩家本人可以讀自己那一份
@@ -757,6 +766,15 @@ service cloud.firestore {
         allow update: if false;
         allow delete: if isOwnerU(userId);
       }
+
+      // 成長相簿（小窩週記 w2026-12-28、月刊 m2026-12）：只有玩家本人能讀寫，保留 36 個月由遊戲自己刪除
+      match /album/{key} {
+        allow get, list: if isOwnerU(userId);
+        allow create, update: if isOwnerU(userId) && notBannedU()
+          && key.matches('^[wm][0-9]{4}-[0-9]{2}(-[0-9]{2})?(-t)?$')
+          && request.resource.data.get('owner', userId) == userId;
+        allow delete: if isOwnerU(userId);
+      }
     }
     match /env/uat/players/{userId} {
       allow get: if isOwnerU(userId) || pvU('players');
@@ -1290,6 +1308,15 @@ service cloud.firestore {
         allow get, list: if isOwnerL(userId) || pvL('players');
         allow create: if (isOwnerL(userId) || peL('players')) && validBackupL(request.resource.data);
         allow update: if false;
+        allow delete: if isOwnerL(userId);
+      }
+
+      // 成長相簿（小窩週記 w2026-12-28、月刊 m2026-12）：只有玩家本人能讀寫，保留 36 個月由遊戲自己刪除
+      match /album/{key} {
+        allow get, list: if isOwnerL(userId);
+        allow create, update: if isOwnerL(userId) && notBannedL()
+          && key.matches('^[wm][0-9]{4}-[0-9]{2}(-[0-9]{2})?(-t)?$')
+          && request.resource.data.get('owner', userId) == userId;
         allow delete: if isOwnerL(userId);
       }
     }
