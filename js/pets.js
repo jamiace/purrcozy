@@ -137,7 +137,7 @@ const Pets = {
     while (p.lv < PET_LV_MAX && p.xp >= this.xpNeed(p.lv)) {
       if (typeof LevelGate !== 'undefined' && !LevelGate.allowed('pet', p.id, p.lv + 1)) break;
       const st0 = this.stage(p); p.xp -= this.xpNeed(p.lv); p.lv++;
-      const c = 8 * p.lv; Game.reward(c, 10, 'raw');
+      const c = 8 * p.lv; Game.reward(c, 10, 'raw', 'pet');
       const st1 = this.stage(p);
       if (st1 !== st0) UI.toast(I18n.s("u_b20062d19ff0", [p.name, this.stageName(p), c]), 'i_paw', 4.5);
       else UI.toast(I18n.s("u_5ca182bf7850", [p.name, p.lv, c]) + (TRICKS.some(t => t.lv === p.lv) ? I18n.s("u_6108861a1f93", [TRICKS.find(t => t.lv === p.lv).n]) : ''), 'i_paw', 4);
@@ -152,7 +152,7 @@ const Pets = {
     p.bond += n;
     while (p.bond >= this.bondNeed(p.blv)) {
       p.bond -= this.bondNeed(p.blv); p.blv++;
-      const c = 15 * p.blv; Game.reward(c, 20, 'raw'); Life.give('cat_treat', 1);
+      const c = 15 * p.blv; Game.reward(c, 20, 'raw', 'pet'); Life.give('cat_treat', 1);
       UI.toast(I18n.s("u_12286ffbdacf", [p.name, p.blv, c]), 'i_heart', 4.5);
       this.puff(p, 'p_heart', 5);
     }
@@ -323,7 +323,7 @@ const Pets = {
     if (lucky) {
       p.gift = day; p.giftDry = 0;
       setTimeout(() => {
-        if (Math.random() < 0.6) { const c = 10 + p.blv * 3 + p.lv; Game.reward(c, 0, 'raw'); UI.toast(I18n.s("u_1fcb8c6968ae", [p.name, c]), 'i_coin', 3.5); }
+        if (Math.random() < 0.6) { const c = 10 + p.blv * 3 + p.lv; Game.reward(c, 0, 'raw', 'pet'); UI.toast(I18n.s("u_1fcb8c6968ae", [p.name, c]), 'i_coin', 3.5); }
         else { const s = Life.randomSupply(); Life.give(s, 1); UI.toast(I18n.s("u_6e0c97ef4d0b", [p.name, SUPPLIES[s].n]), 'i_paw', 3.5); }
         const a = this.actor(p); if (a) Room.puff('p_coin', a.x - 2, a.y - 18, { vy: -12, max: 1.2 });
       }, 900);
@@ -360,7 +360,7 @@ const Pets = {
     const a = this.actor(p); if (!a) return UI.toast(I18n.s("u_98806220831b", [p.name]), 'i_paw');
     if (TrickShow.busy()) return UI.toast(I18n.s("u_fad899398a3b"), 'i_paw', 2.4);
     this.dayReset(p); a.doTrick(tid);
-    if (!p.day.show[tid]) { p.day.show[tid] = 1; const c = 5 + p.lv + TRICKS.indexOf(t) * 3; Game.reward(c, 4, 'task'); this.mood(p, 5); this.addBond(p, 1); UI.toast(I18n.s("u_824a1a071ff0", [p.name, t.n, c]), 'i_star', 3); }
+    if (!p.day.show[tid]) { p.day.show[tid] = 1; const c = 5 + p.lv + TRICKS.indexOf(t) * 3; Game.reward(c, 4, 'task', 'pet'); this.mood(p, 5); this.addBond(p, 1); UI.toast(I18n.s("u_824a1a071ff0", [p.name, t.n, c]), 'i_star', 3); }
     UI.refresh('pet'); Game.save(); saveSoon();
   },
   // ---------- shop / roster ----------

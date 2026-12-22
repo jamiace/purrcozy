@@ -254,7 +254,7 @@ const Social = {
     }
     o.pass = 0;
     const Z = this.Z; this.helpsToday(); Z.hn++; Z.helped[o.fid + ':' + o.need.k] = 1; Z.total = (Z.total || 0) + 1;
-    Game.reward(SOCIAL.helperCoins, SOCIAL.helperXp, 'raw');
+    Game.reward(SOCIAL.helperCoins, SOCIAL.helperXp, 'raw', 'help');
     let msg = I18n.s("u_62360bb7e739", [HELP_KINDS[kind].done(o.target || ''), SOCIAL.helperCoins, SOCIAL.helperXp, o.fname || I18n.s("u_b9b1480dd6ec")]) + (free ? I18n.s("u_e2225a7a3926") : '');
     if (Z.total % SOCIAL.ticketEvery === 0) { Rewards.W.tickets = (Rewards.W.tickets || 0) + 1; msg += I18n.s("u_9971f946ac08", [SOCIAL.ticketEvery]); }
     this.dropNeed(o);
@@ -283,7 +283,7 @@ const Social = {
             else { what = I18n.s("u_cc5d2cbc5641", [HELP_KINDS[r.kind].n]); res = 'gone'; }
           }
           Life.drop(n);
-          if (res === 'ok') Game.reward(SOCIAL.ownerCoins, 0, 'raw');
+          if (res === 'ok') Game.reward(SOCIAL.ownerCoins, 0, 'raw', 'helped');
         } else { what = I18n.s("u_17dbf2ae378a", [HELP_KINDS[r.kind].v]); res = 'done'; }
         const g = { id: Z.gid++, nk: r.id, uid: r.from, name: nm, kind: r.kind, what, res, at: r.at || Date.now(), read: false, back: false };
         Z.guest.unshift(g); if (Z.guest.length > SOCIAL.guestMax) Z.guest.length = SOCIAL.guestMax;

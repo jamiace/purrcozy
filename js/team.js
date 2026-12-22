@@ -340,7 +340,7 @@ const Team = {
       return UI.toast(I18n.s("u_4a29c3401d2c") + cloudErr(e), 'i_people', 3.5);
     }
     T.claims[k] = true; T.hist = T.hist.filter(h => this.key(h.type, h.p) !== k);
-    const R = TEAM_TYPES[type].reward; Game.reward(R.c, R.x, 'raw');   // raw: every member gets exactly the same, no comfort bonus
+    const R = TEAM_TYPES[type].reward; Game.reward(R.c, R.x, 'raw', 'team');   // raw: every member gets exactly the same, no comfort bonus
     let msg = I18n.s("u_7de32986abb6", [TEAM_TYPES[type].n, R.c]) + (R.x ? I18n.s("u_cd0c52b40907", [R.x]) : '');
     if (R.coupon) { const c = Rewards.addCoupon(Rewards.rollCoupon()); msg += I18n.s("u_b2d92eb5c67c", [Rewards.couponName(c)]); }
     UI.toast(msg, 'i_people', 4); UI.hud(true); UI.badges(); Game.save(); saveSoon(); UI.refresh('tasks');

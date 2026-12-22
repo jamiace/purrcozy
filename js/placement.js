@@ -118,7 +118,7 @@ const Placement = {
     let gift = false;
     if (!g.cert && ITEMS.grade_cert) { g.cert = true; const S = Game.S; S.inv.grade_cert = (S.inv.grade_cert || 0) + 1; gift = true; res.items = []; }
     res.msg = first ? I18n.t('pl.firstDone', [this.label(res.grade.g)]) : prev != null && Math.abs(theta - prev) >= 0.5 ? I18n.t(theta > prev ? 'pl.up' : 'pl.down', [this.label(res.grade.g)]) : I18n.t('pl.steady', [this.label(res.grade.g)]);
-    res.coins = Game.reward(res.coins, res.xp, 'quiz');
+    res.coins = Game.reward(res.coins, res.xp, 'quiz', 'en_grade');
     s.result = res; s.pl = { m: run.mode, t: theta, se, n: run.resp.length, r: s.right, g: res.grade.g, d: g.declared || 0, p: prev == null ? -1 : prev, mu: Math.round(run.mu * 100) / 100, sd: Math.round(run.sd * 100) / 100 };
     this.completeTask();
     if (first) setTimeout(() => UI.toast(I18n.s("u_ad58744f914c"), 'i_sparkle', 7), 2600);   // 0.93.7: the daily-words tip, now that it is the next step

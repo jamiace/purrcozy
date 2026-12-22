@@ -6,7 +6,7 @@
   "scripts": {
     "test:rules": "python3 tools/build-uat-rules.py --check && firebase emulators:exec --only firestore --project demo-pocket-nook \"node --test tests/*.test.mjs\" && npm run -s test:rules:uat",
     "serve": "python3 -m http.server 8000",
-    "test:rules:uat": "firebase emulators:exec --only firestore --project demo-pocket-nook \"node --import ./tests/uat/register.mjs --test tests/admin-rules.test.mjs tests/firestore.rules.test.mjs tests/perm-ctrl-rules.test.mjs tests/report-rules.test.mjs\""
+    "test:rules:uat": "firebase emulators:exec --only firestore --project demo-pocket-nook \"node --import ./tests/uat/register.mjs --test tests/admin-rules.test.mjs tests/data-rules.test.mjs tests/firestore.rules.test.mjs tests/perm-ctrl-rules.test.mjs tests/report-rules.test.mjs\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^3.0.4",

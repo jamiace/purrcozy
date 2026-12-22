@@ -425,9 +425,9 @@ const UI = {
     const tabs = h('select', { class: 'shop-category', 'aria-label': I18n.s("u_33cf4db69d12"), onchange: e => { this.shopTab = e.target.value; this.shopOptionsOpen = false; this.refresh('shop'); } }, ...this.shopCategoryOptions(tab));
     const cards = [];
     const owned = (id) => (S.inv[id] || 0) + S.items.filter(i => i.k === id).length;
-    const card = (pv, name, d, has, onBuy, extra, cat) => {
+    const card = (pv, name, d, has, onBuy, extra, cat, id) => {
       const locked = S.lvl < d.lvl;
-      return h('div', { class: 'card' + (locked ? ' locked' : '') }, h('div', { class: 'pvbox' }, pv), h('div', { class: 'cn', text: name }),
+      return h('div', { class: 'card' + (locked ? ' locked' : ''), 'data-goods': id ? cat + ':' + id : null }, h('div', { class: 'pvbox' }, pv), h('div', { class: 'cn', text: name }),
         h('div', { class: 'cfoot' }, locked ? h('span', { class: 'lock', text: I18n.s("u_5aa48649ffcf", [d.lvl]) }) : h('span', { class: 'price' }, ico('i_coin', 18), this.priceTag(d.price, cat)),
           has === true ? h('span', { class: 'own', text: I18n.s("u_dd2944935830") }) : h('button', { class: 'chip sm', disabled: locked || S.coins < Rewards.price(d.price, cat), 'data-short': !locked && S.coins < Rewards.price(d.price, cat) ? Rewards.price(d.price, cat) - S.coins : null, onclick: onBuy }, extra || I18n.s("u_d781b1f88f12"))),
         typeof has === 'number' && has > 0 ? h('span', { class: 'badge', text: '×' + has }) : null);
@@ -435,7 +435,7 @@ const UI = {
     if (tab === 'theme') {
       for (const id in THEMES) {
         const th = THEMES[id], own = S.themes.includes(id), locked = S.lvl < th.lvl;
-        cards.push(h('div', { class: 'card theme' + (locked ? ' locked' : '') }, h('div', { class: 'tpv' }, themePreview(id)),
+        cards.push(h('div', { class: 'card theme' + (locked ? ' locked' : ''), 'data-goods': 'theme:' + id }, h('div', { class: 'tpv' }, themePreview(id)),
           h('div', { class: 'tinfo' }, h('div', { class: 'tn', text: th.n }), h('p', { class: 'hint', text: th.desc }),
             th.grants.length ? h('p', { class: 'tinc', text: I18n.s("u_47fbd132a60b") + [...new Set(th.grants)].map(g => ITEMS[g].n).join('、') }) : null,
             h('div', { class: 'cfoot' }, own ? h('span', { class: 'own', text: I18n.s("u_dd2944935830") }) : locked ? h('span', { class: 'lock', text: I18n.s("u_5aa48649ffcf", [th.lvl]) }) : h('span', { class: 'price' }, ico('i_coin', 18), h('b', { class: 'num', text: String(th.price) })),
@@ -447,28 +447,28 @@ const UI = {
     if (tab === 'supply') {
       for (const id in SUPPLIES) {
         const d = SUPPLIES[id], have = Life.L.bag[id] || 0;
-        cards.push(h('div', { class: 'card' }, h('div', { class: 'pvbox' }, sprPreview(SPR.get(d.spr), 60, 5, 80)), h('div', { class: 'cn', text: d.n }), h('p', { class: 'cdesc', text: d.desc }),
+        cards.push(h('div', { class: 'card', 'data-goods': 'supply:' + id }, h('div', { class: 'pvbox' }, sprPreview(SPR.get(d.spr), 60, 5, 80)), h('div', { class: 'cn', text: d.n }), h('p', { class: 'cdesc', text: d.desc }),
           h('div', { class: 'cfoot' }, h('span', { class: 'price' }, ico('i_coin', 18), h('b', { class: 'num', text: String(d.price) })), h('button', { class: 'chip sm', disabled: S.coins < d.price, 'data-short': S.coins < d.price ? d.price - S.coins : null, onclick: () => Life.buySupply(id, 1) }, I18n.s("u_d781b1f88f12"))),
           have ? h('span', { class: 'badge', text: '×' + have }) : null));
       }
       return [h('div', { class: 'row between' }, tabs, h('span', { class: 'wallet' }, ico('i_coin', 20), h('b', { class: 'num', text: String(S.coins) }))), h('p', { class: 'hint', text: I18n.s("u_4103bc70a0c5") }), h('div', { class: 'scroll grid' }, ...cards)];
     }
-    if (tab === 'view') for (const id in VIEWS) { const d = VIEWS[id]; cards.push(card(viewSwatch(id), d.n, d, S.ownViews.includes(id), () => Game.buy('view', id), null, 'view')); }
+    if (tab === 'view') for (const id in VIEWS) { const d = VIEWS[id]; cards.push(card(viewSwatch(id), d.n, d, S.ownViews.includes(id), () => Game.buy('view', id), null, 'view', id)); }
     else if (tab === 'wallpaper' || tab === 'floor') {
       const cat = tab === 'wallpaper' ? WALLPAPERS : FLOORS, own = tab === 'wallpaper' ? S.ownWP : S.ownFL;
       const list = this.filterList('shop:' + tab, Object.keys(cat).map(id => ({ id, d: cat[id], own: own.includes(id) })));
-      for (const e of list.page) cards.push(card(swatch(tab === 'wallpaper' ? WALL[e.id] : FLOOR[e.id], tab === 'wallpaper' ? 'wp' : 'fl'), e.d.n, e.d, e.own, () => Game.buy(tab === 'wallpaper' ? 'wp' : 'fl', e.id), null, tab === 'wallpaper' ? 'wp' : 'fl'));
+      for (const e of list.page) cards.push(card(swatch(tab === 'wallpaper' ? WALL[e.id] : FLOOR[e.id], tab === 'wallpaper' ? 'wp' : 'fl'), e.d.n, e.d, e.own, () => Game.buy(tab === 'wallpaper' ? 'wp' : 'fl', e.id), null, tab === 'wallpaper' ? 'wp' : 'fl', e.id));
       return [h('div', { class: 'row between' }, tabs, h('span', { class: 'wallet' }, ico('i_coin', 20), h('b', { class: 'num', text: String(S.coins) }))), this.couponBar(), list.bar, h('div', { class: 'scroll grid' }, ...cards), list.nav];
     }
     else if (tab === 'pet') {
       const n = Pets.list().length, full = n >= PET_MAX;
-      for (const id in PETS) { const d = PETS[id], [k, c] = id.split(':'), cnt = Pets.list().filter(p => p.sp === id).length; const el = card(sprPreview(petCanvas(k, c, 'sit', 0, false), 60, 3), d.n, Object.assign({}, d, { price: Pets.adoptPrice(id) }), full ? true : cnt, () => Game.buy('pet', id), I18n.s("u_bb20e95e3271")); if (full) el.querySelector('.own').textContent = I18n.s("u_b6e43bc5894d"); cards.push(el); }
+      for (const id in PETS) { const d = PETS[id], [k, c] = id.split(':'), cnt = Pets.list().filter(p => p.sp === id).length; const el = card(sprPreview(petCanvas(k, c, 'sit', 0, false), 60, 3), d.n, Object.assign({}, d, { price: Pets.adoptPrice(id) }), full ? true : cnt, () => Game.buy('pet', id), I18n.s("u_bb20e95e3271"), 'pet', id); if (full) el.querySelector('.own').textContent = I18n.s("u_b6e43bc5894d"); cards.push(el); }
       return [h('div', { class: 'row between' }, tabs, h('span', { class: 'wallet' }, ico('i_coin', 20), h('b', { class: 'num', text: String(S.coins) }))), h('p', { class: 'hint', text: I18n.s("u_ce44332e7357", [n, PET_MAX, PET_ROOM_MAX]) }), h('div', { class: 'scroll grid' }, ...cards)];
     }
     else {
       const all = Object.keys(ITEMS).filter(id => { const d = ITEMS[id]; return (typeof CozyShop!=='undefined'?CozyShop.matches(d,tab):d.cat===tab) && !d.giftOnly && !d.merchant && !d.special && d.act !== 'gacha'; }).map(id => ({ id, d: ITEMS[id] }));
       const list = this.filterList('shop:' + tab, all, this.shopFocus);
-      for (const e of list.page) { const d = e.d, el = card(sprPreview(Room.itemCanvas({k:e.id,on:!!d.light||!!d.screen||!!d.tv}), 100, 3, 80), d.n, d, owned(e.id), () => Game.buy('item', e.id), null, 'item'); if (d.fun) el.classList.add('fun'); if (this.shopFocus === e.id) { el.classList.add('focus'); setTimeout(() => el.scrollIntoView({ block: 'center' }), 50); } cards.push(el); }
+      for (const e of list.page) { const d = e.d, el = card(sprPreview(Room.itemCanvas({k:e.id,on:!!d.light||!!d.screen||!!d.tv}), 100, 3, 80), d.n, d, owned(e.id), () => Game.buy('item', e.id), null, 'item', e.id); if (d.fun) el.classList.add('fun'); if (this.shopFocus === e.id) { el.classList.add('focus'); setTimeout(() => el.scrollIntoView({ block: 'center' }), 50); } cards.push(el); }
       this.shopFocus = null;
       return [h('div', { class: 'row between' }, tabs, h('span', { class: 'wallet' }, ico('i_coin', 20), h('b', { class: 'num', text: String(S.coins) }))), this.couponBar(), list.bar, h('div', { class: 'scroll grid' }, ...cards), list.nav];
     }
