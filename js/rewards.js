@@ -66,7 +66,7 @@ const Rewards = {
   grant(p) {
     const S = Game.S;
     if (p.type === 'item') S.inv[p.id] = (S.inv[p.id] || 0) + 1;
-    else if (p.type === 'coins') Game.reward(p.n, 0, 'raw');
+    else if (p.type === 'coins') Game.reward(p.n, 0, 'raw', 'prize');
     else if (p.type === 'coupon') p.c = this.addCoupon(p.off);
     UI.hud(true); UI.refresh('storage'); Game.save(); saveSoon();
   },

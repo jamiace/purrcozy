@@ -55,7 +55,7 @@ const Lore = {
     const v = this.view; if (!v || !v.ans) return; v.qi++; v.ans = null;
     if (v.qi >= this.C().q.length) {
       v.step = 'done';
-      if (v.right >= this.C().q.length) { const was = this.mark(v, 2); if (was < 2) { Game.reward(5, 5, 'quiz'); v.newStamp = true; } }
+      if (v.right >= this.C().q.length) { const was = this.mark(v, 2); if (was < 2) { Game.reward(5, 5, 'quiz', 'lore'); v.newStamp = true; } }
       this.checkMs();
     }
     UI.refresh('story');
@@ -64,7 +64,7 @@ const Lore = {
   // ---------- notebook rewards ----------
   msReady() { const n = this.count(); return LORE_MS.filter(([k]) => n >= k && !this.S.ms[k]); },
   checkMs() { if (this.msReady().length) UI.toast(lt('msToast'), 'i_book', 5, () => this.openBook()); UI.refresh('lorebook'); },
-  claimMs(k) { const m = LORE_MS.find(x => x[0] === k); if (!m || this.S.ms[k] || this.count() < k) return; this.S.ms[k] = 1; Game.reward(m[1].c, 0, 'raw'); for (const [it, n] of m[1].it) Life.give(it, n); UI.toast(lt('msGot', [k]), 'i_star', 4); Game.save(); UI.refresh('lorebook'); },
+  claimMs(k) { const m = LORE_MS.find(x => x[0] === k); if (!m || this.S.ms[k] || this.count() < k) return; this.S.ms[k] = 1; Game.reward(m[1].c, 0, 'raw', 'lore'); for (const [it, n] of m[1].it) Life.give(it, n); UI.toast(lt('msGot', [k]), 'i_star', 4); Game.save(); UI.refresh('lorebook'); },
   openBook(mk) { this.book.mk = mk || this.book.mk || (typeof Merchant !== 'undefined' ? Merchant.id() : 'moss'); UI.openWin('lorebook'); },
 };
 

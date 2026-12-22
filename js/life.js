@@ -172,7 +172,7 @@ const Life = {
     if (!this.L.needs.includes(n)) return;
     const def = NEED_DEFS[n.type]; this.clearTargetFlags(n);
     this.L.needs = this.L.needs.filter(x => x !== n);
-    const rw = def.rw; Game.reward(rw.c, rw.x, 'need');
+    const rw = def.rw; Game.reward(rw.c, rw.x, 'need', 'need');
     if (n.pet != null) { const pp = Pets.get(n.pet); if (pp) { if (rw.b) Pets.addBond(pp, rw.b); Pets.addXp(pp, 5); } }
     this.L.stats.needs++; this.track('need', 1);
     const pos = this.anchor(n) || [120, 120];
@@ -244,14 +244,14 @@ const Life = {
     const t = this.L.daily.tasks[i]; if (!t || t.claimed || t.prog < t.need) return;
     t.claimed = true; const rw = this.taskReward(t);
     let extra = 0; if (t.k === 'vocab') extra = Math.min(50, (Learn.L.streak || 0) * 5);
-    Game.reward(rw.c + extra, rw.x, 'task');
+    Game.reward(rw.c + extra, rw.x, 'task', 'task');
     let got = ''; if (rw.item) { const s = this.randomSupply(); this.give(s, 1); got = `、${SUPPLIES[s].n}`; }
     UI.toast(I18n.s("u_783c11ebd3ea", [rw.c + extra, rw.x, got]) + (extra ? I18n.s("u_9f22a86fd942", [Learn.L.streak, extra]) : ''), 'i_coin', 3.5);
     UI.refresh('tasks'); UI.badges(); Game.save(); saveSoon();
   },
   claimBonus() {
     const D = this.L.daily; if (D.bonus || !D.tasks.every(t => t.claimed)) return;
-    D.bonus = true; Game.reward(40, 30, 'task'); const a = this.randomSupply(), b = this.randomSupply(); this.give(a, 1); this.give(b, 1);
+    D.bonus = true; Game.reward(40, 30, 'task', 'task'); const a = this.randomSupply(), b = this.randomSupply(); this.give(a, 1); this.give(b, 1);
     UI.toast(I18n.s("u_49f4d2a97a54", [SUPPLIES[a].n, SUPPLIES[b].n]), 'i_star', 4.5);
     UI.refresh('tasks'); UI.badges(); Game.save(); saveSoon();
   },
@@ -261,7 +261,7 @@ const Life = {
   claimAch(id) {
     const a = ACHS.find(x => x.id === id), st = this.achState(a); if (!st.ready) return;
     const rw = this.achReward(a, st.done); this.L.ach[id] = st.done + 1;
-    Game.reward(rw.c, rw.x, 'task'); const s = this.randomSupply(); this.give(s, 1);
+    Game.reward(rw.c, rw.x, 'task', 'achieve'); const s = this.randomSupply(); this.give(s, 1);
     if (rw.item) Game.S.inv[rw.item] = (Game.S.inv[rw.item] || 0) + 1;
     UI.toast(I18n.s("u_4edeea2f249d", [a.n, a.d(st.next), rw.c, rw.x, SUPPLIES[s].n]) + (rw.item ? I18n.s("u_26fd273f6374", [ITEMS[rw.item].n]) : ''), 'i_star', 5);
     UI.refresh('tasks'); UI.refresh('storage'); UI.badges(); Game.save(); saveSoon();

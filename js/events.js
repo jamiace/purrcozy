@@ -11,6 +11,7 @@
      session_end {on dur first last eng how}      error {kind code ms act}
    activities: decor shop pet train mini furn music focus visit team avatar album story contest tasks settings room
      ('english' is never reported as an activity: it has its own events.)
+   The rest (coins, goods, levels, tasks, friends, contest …) is in js/events-more.js.
    Entries are the buttons marked data-en; shop buttons that are off because of missing coins carry data-short (how many).
    Nothing is recorded while "share play records" is off, before the account has agreed (kept on the device until then),
    and no name, e-mail or typed text is ever put into an event. */
@@ -57,7 +58,7 @@ const Ev = {
   try {
    if (!this.on() || !this.S) return; const D = this.day(); if (D.n >= this.DAYMAX) return; D.n++; this.dirtyD = true;
    const o = { e: Date.now().toString(36) + this.rid(6), k, t: Math.round(t), q: ++this.S.seq, _s: this.S.sid, _u: this.uid() || this.S.uid || '', _d: UserStat.day(t) };
-   for (const f in p) { const v = p[f]; if (v == null || v === '' || v === false) continue; o[f] = v === true ? 1 : typeof v === 'number' ? (isFinite(v) ? Math.round(v) : 0) : typeof v === 'object' ? v : this.str(v, 80); }
+   for (const f in p) { if (f in o) continue; const v = p[f]; if (v == null || v === '' || v === false) continue; o[f] = v === true ? 1 : typeof v === 'number' ? (isFinite(v) ? Math.round(v) : 0) : typeof v === 'object' ? v : this.str(v, 80); }
    const q = this.list(); q.push(o); if (q.length > this.MAX) q.splice(0, q.length - this.MAX);
    clearTimeout(this.saveT); this.saveT = setTimeout(() => this.save(), 1500);
   } catch (e) { }

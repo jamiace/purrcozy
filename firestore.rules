@@ -238,6 +238,56 @@ service cloud.firestore {
       allow delete: if pe('players');
     }
 
+    // ---------- 後台 0.6.0 數據中心 ----------
+    // stat_day/{日期_份}：每日彙總，由後台監控分頁每天 06:30 計算後寫入；有帳號編號，沒有暱稱、Email。14 個月後只留全日數字。
+    match /stat_day/{id} {
+      allow get, list: if pv('dashboard') || pv('behavior');
+      allow create, update: if pe('data') && validStatDay(request.resource.data);
+      allow delete: if pe('data');
+    }
+    // 人工登記：大事記、宣傳花費、實驗、成本、客服案件
+    match /milestones/{id} {
+      allow get, list: if pv('dashboard') || pv('plan');
+      allow create, update: if pe('plan') && validManual(request.resource.data, ['d', 'kind', 'title', 'note']);
+      allow delete: if pe('plan');
+    }
+    match /mkt_spend/{id} {
+      allow get, list: if pv('mkt') || pv('fin');
+      allow create, update: if pe('mkt') && validManual(request.resource.data, ['d', 'd2', 'src', 'med', 'camp', 'cont', 'amt', 'imp', 'clk', 'note'])
+        && request.resource.data.amt is number && request.resource.data.amt >= 0;
+      allow delete: if pe('mkt');
+    }
+    match /experiments/{id} {
+      allow get, list: if pv('plan');
+      allow create, update: if pe('plan') && validManual(request.resource.data, ['name', 'd', 'd2', 'hyp', 'place', 'metric', 'stop', 'share', 'owner', 'result', 'dec']);
+      allow delete: if pe('plan');
+    }
+    match /costs/{id} {
+      allow get, list: if pv('fin');
+      allow create, update: if pe('fin') && validManual(request.resource.data, ['m', 'kind', 'amt', 'note'])
+        && request.resource.data.amt is number && request.resource.data.amt >= 0;
+      allow delete: if pe('fin');
+    }
+    match /tickets/{id} {
+      allow get, list: if pv('cs');
+      allow create, update: if pe('cs') && validManual(request.resource.data, ['open', 'ch', 'cat', 'who', 'mail', 'uid', 'sev', 'dev', 'ver', 'say', 'first', 'done', 'res', 'comp', 'ok'])
+        && request.resource.data.open is int;
+      allow delete: if pe('cs');
+    }
+    // 收費後才有：訂單、點數帳本、退款只由伺服器寫（伺服器不受規則限制），後台只能看，任何人都不能從網頁改。
+    match /orders/{id} {
+      allow get, list: if pv('fin');
+      allow write: if false;
+    }
+    match /ledger/{id} {
+      allow get, list: if pv('fin');
+      allow write: if false;
+    }
+    match /refunds/{id} {
+      allow get, list: if pv('fin');
+      allow write: if false;
+    }
+
     // ---------- 後台帳號與權限（0.5.06：角色＋每頁權限）----------
     // admins/{gmail}：最高管理者，擁有全部權限。只能在 Firebase 主控台新增或刪除（主控台不受規則限制），網頁不能改。
     // roles/{roleId}：角色，p = { 頁面: 'v'（查詢）| 'e'（查詢＋修改）| ''（看不到）}。內建 manager、analyst 沒有文件時用下面 builtinPerms 的預設值，
@@ -433,6 +483,8 @@ service cloud.firestore {
           'writesDay', 'dayWarnPct', 'dayUrgentPct', 'burstX', 'burstMin',
           // 0.5.21 新門檻（上面的舊欄位留著，舊版後台存的設定還能讀）
           'fallbackPeople', 'cloudPeople', 'quizRepPeople', 'nolearnPeople', 'quizLowPct', 'quizLowMin', 'monFailMin',
+          // 0.6.0
+          'dauDropPct', 'evtDropPct',
           'updatedBy', 'updatedAt'])
         && shortText(d.get('adminUrl', ''), 300)
         && d.updatedBy == myEmail() && d.updatedAt == request.time;
@@ -466,6 +518,18 @@ service cloud.firestore {
         && shortText(d.app, 16) && shortText(d.lang, 8) && d.t is int && d.at == request.time;
     }
 
+    // 0.6.0 每日彙總、人工登記的格式檢查
+    function validStatDay(d) {
+      return d.keys().hasOnly(['v', 'day', 'i', 'parts', 'kind', 'n', 'data', 'sum', 'at'])
+        && d.v is int && d.day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') && d.i is int && d.parts is int && d.kind in ['r', 'v'] && d.n is int
+        && d.data is string && d.data.size() <= 900000 && d.sum is map && d.sum.size() <= 40 && d.at == request.time;
+    }
+    function validManual(d, keys) {
+      return d.keys().hasOnly(keys.concat(['by', 'at'])) && d.by == myEmail() && d.at == request.time
+        && shortText(d.get('note', ''), 1000) && shortText(d.get('title', ''), 200) && shortText(d.get('name', ''), 200)
+        && shortText(d.get('say', ''), 1000) && shortText(d.get('res', ''), 1000) && shortText(d.get('result', ''), 1000) && shortText(d.get('hyp', ''), 1000);
+    }
+
     function isOwner(userId) {
       return request.auth != null && request.auth.uid == userId;
     }
@@ -495,8 +559,13 @@ service cloud.firestore {
     // 內建角色的預設權限（和後台 tools/admin.html 的 BUILTIN_ROLES 一致）
     function builtinPerms(role) {
       return role == 'manager' ? ['dashboard.v', 'oprep.v', 'analysis.v', 'behavior.v', 'contest.v', 'contest.e', 'reports.v', 'reports.e', 'ai.v',
-                                  'data.v', 'data.e', 'players.v', 'players.e', 'pctl.v', 'pctl.e', 'accounts.v', 'accounts.e', 'roles.v', 'audit.v', 'alerts.v', 'alerts.e']
-        : role == 'analyst' ? ['dashboard.v', 'oprep.v', 'analysis.v', 'behavior.v', 'contest.v', 'reports.v', 'reports.e', 'ai.v', 'data.v', 'alerts.v']
+                                  'data.v', 'data.e', 'players.v', 'players.e', 'pctl.v', 'pctl.e', 'accounts.v', 'accounts.e', 'roles.v', 'audit.v', 'alerts.v', 'alerts.e',
+                                  'mkt.v', 'mkt.e', 'plan.v', 'plan.e', 'cs.v', 'cs.e', 'fin.v', 'fin.e']
+        : role == 'analyst' ? ['dashboard.v', 'oprep.v', 'analysis.v', 'behavior.v', 'contest.v', 'reports.v', 'reports.e', 'ai.v', 'data.v', 'alerts.v', 'mkt.v', 'plan.v']
+        : role == 'marketing' ? ['dashboard.v', 'mkt.v', 'mkt.e']
+        : role == 'planner' ? ['dashboard.v', 'behavior.v', 'analysis.v', 'plan.v', 'plan.e']
+        : role == 'support' ? ['dashboard.v', 'reports.v', 'reports.e', 'players.v', 'pctl.v', 'cs.v', 'cs.e']
+        : role == 'finance' ? ['dashboard.v', 'fin.v', 'fin.e', 'mkt.v']
         : [];
     }
     function rolePerms(role) {
@@ -516,7 +585,7 @@ service cloud.firestore {
       return pv('dashboard') || pv('oprep') || pv('analysis') || pv('ai') || pv('data');
     }
     function dayView() {
-      return pv('behavior') || pv('oprep');
+      return pv('behavior') || pv('oprep') || pv('dashboard');
     }
     // a 的每一個權限 b 都有
     function subsetOf(a, b) {
@@ -979,6 +1048,51 @@ service cloud.firestore {
       allow update: if false;
       allow delete: if peU('players');
     }
+    match /env/uat/stat_day/{id} {
+      allow get, list: if pvU('dashboard') || pvU('behavior');
+      allow create, update: if peU('data') && validStatDayU(request.resource.data);
+      allow delete: if peU('data');
+    }
+    match /env/uat/milestones/{id} {
+      allow get, list: if pvU('dashboard') || pvU('plan');
+      allow create, update: if peU('plan') && validManualU(request.resource.data, ['d', 'kind', 'title', 'note']);
+      allow delete: if peU('plan');
+    }
+    match /env/uat/mkt_spend/{id} {
+      allow get, list: if pvU('mkt') || pvU('fin');
+      allow create, update: if peU('mkt') && validManualU(request.resource.data, ['d', 'd2', 'src', 'med', 'camp', 'cont', 'amt', 'imp', 'clk', 'note'])
+        && request.resource.data.amt is number && request.resource.data.amt >= 0;
+      allow delete: if peU('mkt');
+    }
+    match /env/uat/experiments/{id} {
+      allow get, list: if pvU('plan');
+      allow create, update: if peU('plan') && validManualU(request.resource.data, ['name', 'd', 'd2', 'hyp', 'place', 'metric', 'stop', 'share', 'owner', 'result', 'dec']);
+      allow delete: if peU('plan');
+    }
+    match /env/uat/costs/{id} {
+      allow get, list: if pvU('fin');
+      allow create, update: if peU('fin') && validManualU(request.resource.data, ['m', 'kind', 'amt', 'note'])
+        && request.resource.data.amt is number && request.resource.data.amt >= 0;
+      allow delete: if peU('fin');
+    }
+    match /env/uat/tickets/{id} {
+      allow get, list: if pvU('cs');
+      allow create, update: if peU('cs') && validManualU(request.resource.data, ['open', 'ch', 'cat', 'who', 'mail', 'uid', 'sev', 'dev', 'ver', 'say', 'first', 'done', 'res', 'comp', 'ok'])
+        && request.resource.data.open is int;
+      allow delete: if peU('cs');
+    }
+    match /env/uat/orders/{id} {
+      allow get, list: if pvU('fin');
+      allow write: if false;
+    }
+    match /env/uat/ledger/{id} {
+      allow get, list: if pvU('fin');
+      allow write: if false;
+    }
+    match /env/uat/refunds/{id} {
+      allow get, list: if pvU('fin');
+      allow write: if false;
+    }
     match /env/uat/adminlog/{logId} {
       allow create: if isStaffU()
         && request.resource.data.keys().hasOnly(['by', 'role', 'act', 'target', 'detail', 'at'])
@@ -1064,6 +1178,8 @@ service cloud.firestore {
           'writesDay', 'dayWarnPct', 'dayUrgentPct', 'burstX', 'burstMin',
           // 0.5.21 新門檻（上面的舊欄位留著，舊版後台存的設定還能讀）
           'fallbackPeople', 'cloudPeople', 'quizRepPeople', 'nolearnPeople', 'quizLowPct', 'quizLowMin', 'monFailMin',
+          // 0.6.0
+          'dauDropPct', 'evtDropPct',
           'updatedBy', 'updatedAt'])
         && shortTextU(d.get('adminUrl', ''), 300)
         && d.updatedBy == myEmailU() && d.updatedAt == request.time;
@@ -1094,6 +1210,16 @@ service cloud.firestore {
         && d.v == 1 && shortTextU(d.ver, 16) && d.act in ['agree', 'share_on', 'share_off'] && d.who in ['', 'adult', 'parent']
         && shortTextU(d.app, 16) && shortTextU(d.lang, 8) && d.t is int && d.at == request.time;
     }
+    function validStatDayU(d) {
+      return d.keys().hasOnly(['v', 'day', 'i', 'parts', 'kind', 'n', 'data', 'sum', 'at'])
+        && d.v is int && d.day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') && d.i is int && d.parts is int && d.kind in ['r', 'v'] && d.n is int
+        && d.data is string && d.data.size() <= 900000 && d.sum is map && d.sum.size() <= 40 && d.at == request.time;
+    }
+    function validManualU(d, keys) {
+      return d.keys().hasOnly(keys.concat(['by', 'at'])) && d.by == myEmailU() && d.at == request.time
+        && shortTextU(d.get('note', ''), 1000) && shortTextU(d.get('title', ''), 200) && shortTextU(d.get('name', ''), 200)
+        && shortTextU(d.get('say', ''), 1000) && shortTextU(d.get('res', ''), 1000) && shortTextU(d.get('result', ''), 1000) && shortTextU(d.get('hyp', ''), 1000);
+    }
     function isOwnerU(userId) {
       return request.auth != null && request.auth.uid == userId;
     }
@@ -1118,8 +1244,13 @@ service cloud.firestore {
     }
     function builtinPermsU(role) {
       return role == 'manager' ? ['dashboard.v', 'oprep.v', 'analysis.v', 'behavior.v', 'contest.v', 'contest.e', 'reports.v', 'reports.e', 'ai.v',
-                                  'data.v', 'data.e', 'players.v', 'players.e', 'pctl.v', 'pctl.e', 'accounts.v', 'accounts.e', 'roles.v', 'audit.v', 'alerts.v', 'alerts.e']
-        : role == 'analyst' ? ['dashboard.v', 'oprep.v', 'analysis.v', 'behavior.v', 'contest.v', 'reports.v', 'reports.e', 'ai.v', 'data.v', 'alerts.v']
+                                  'data.v', 'data.e', 'players.v', 'players.e', 'pctl.v', 'pctl.e', 'accounts.v', 'accounts.e', 'roles.v', 'audit.v', 'alerts.v', 'alerts.e',
+                                  'mkt.v', 'mkt.e', 'plan.v', 'plan.e', 'cs.v', 'cs.e', 'fin.v', 'fin.e']
+        : role == 'analyst' ? ['dashboard.v', 'oprep.v', 'analysis.v', 'behavior.v', 'contest.v', 'reports.v', 'reports.e', 'ai.v', 'data.v', 'alerts.v', 'mkt.v', 'plan.v']
+        : role == 'marketing' ? ['dashboard.v', 'mkt.v', 'mkt.e']
+        : role == 'planner' ? ['dashboard.v', 'behavior.v', 'analysis.v', 'plan.v', 'plan.e']
+        : role == 'support' ? ['dashboard.v', 'reports.v', 'reports.e', 'players.v', 'pctl.v', 'cs.v', 'cs.e']
+        : role == 'finance' ? ['dashboard.v', 'fin.v', 'fin.e', 'mkt.v']
         : [];
     }
     function rolePermsU(role) {
@@ -1138,7 +1269,7 @@ service cloud.firestore {
       return pvU('dashboard') || pvU('oprep') || pvU('analysis') || pvU('ai') || pvU('data');
     }
     function dayViewU() {
-      return pvU('behavior') || pvU('oprep');
+      return pvU('behavior') || pvU('oprep') || pvU('dashboard');
     }
     function subsetOfU(a, b) {
       return b.hasAll(a);
@@ -1569,6 +1700,51 @@ service cloud.firestore {
       allow update: if false;
       allow delete: if peL('players');
     }
+    match /env/load/stat_day/{id} {
+      allow get, list: if pvL('dashboard') || pvL('behavior');
+      allow create, update: if peL('data') && validStatDayL(request.resource.data);
+      allow delete: if peL('data');
+    }
+    match /env/load/milestones/{id} {
+      allow get, list: if pvL('dashboard') || pvL('plan');
+      allow create, update: if peL('plan') && validManualL(request.resource.data, ['d', 'kind', 'title', 'note']);
+      allow delete: if peL('plan');
+    }
+    match /env/load/mkt_spend/{id} {
+      allow get, list: if pvL('mkt') || pvL('fin');
+      allow create, update: if peL('mkt') && validManualL(request.resource.data, ['d', 'd2', 'src', 'med', 'camp', 'cont', 'amt', 'imp', 'clk', 'note'])
+        && request.resource.data.amt is number && request.resource.data.amt >= 0;
+      allow delete: if peL('mkt');
+    }
+    match /env/load/experiments/{id} {
+      allow get, list: if pvL('plan');
+      allow create, update: if peL('plan') && validManualL(request.resource.data, ['name', 'd', 'd2', 'hyp', 'place', 'metric', 'stop', 'share', 'owner', 'result', 'dec']);
+      allow delete: if peL('plan');
+    }
+    match /env/load/costs/{id} {
+      allow get, list: if pvL('fin');
+      allow create, update: if peL('fin') && validManualL(request.resource.data, ['m', 'kind', 'amt', 'note'])
+        && request.resource.data.amt is number && request.resource.data.amt >= 0;
+      allow delete: if peL('fin');
+    }
+    match /env/load/tickets/{id} {
+      allow get, list: if pvL('cs');
+      allow create, update: if peL('cs') && validManualL(request.resource.data, ['open', 'ch', 'cat', 'who', 'mail', 'uid', 'sev', 'dev', 'ver', 'say', 'first', 'done', 'res', 'comp', 'ok'])
+        && request.resource.data.open is int;
+      allow delete: if peL('cs');
+    }
+    match /env/load/orders/{id} {
+      allow get, list: if pvL('fin');
+      allow write: if false;
+    }
+    match /env/load/ledger/{id} {
+      allow get, list: if pvL('fin');
+      allow write: if false;
+    }
+    match /env/load/refunds/{id} {
+      allow get, list: if pvL('fin');
+      allow write: if false;
+    }
     match /env/load/adminlog/{logId} {
       allow create: if isStaffL()
         && request.resource.data.keys().hasOnly(['by', 'role', 'act', 'target', 'detail', 'at'])
@@ -1654,6 +1830,8 @@ service cloud.firestore {
           'writesDay', 'dayWarnPct', 'dayUrgentPct', 'burstX', 'burstMin',
           // 0.5.21 新門檻（上面的舊欄位留著，舊版後台存的設定還能讀）
           'fallbackPeople', 'cloudPeople', 'quizRepPeople', 'nolearnPeople', 'quizLowPct', 'quizLowMin', 'monFailMin',
+          // 0.6.0
+          'dauDropPct', 'evtDropPct',
           'updatedBy', 'updatedAt'])
         && shortTextL(d.get('adminUrl', ''), 300)
         && d.updatedBy == myEmailL() && d.updatedAt == request.time;
@@ -1684,6 +1862,16 @@ service cloud.firestore {
         && d.v == 1 && shortTextL(d.ver, 16) && d.act in ['agree', 'share_on', 'share_off'] && d.who in ['', 'adult', 'parent']
         && shortTextL(d.app, 16) && shortTextL(d.lang, 8) && d.t is int && d.at == request.time;
     }
+    function validStatDayL(d) {
+      return d.keys().hasOnly(['v', 'day', 'i', 'parts', 'kind', 'n', 'data', 'sum', 'at'])
+        && d.v is int && d.day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') && d.i is int && d.parts is int && d.kind in ['r', 'v'] && d.n is int
+        && d.data is string && d.data.size() <= 900000 && d.sum is map && d.sum.size() <= 40 && d.at == request.time;
+    }
+    function validManualL(d, keys) {
+      return d.keys().hasOnly(keys.concat(['by', 'at'])) && d.by == myEmailL() && d.at == request.time
+        && shortTextL(d.get('note', ''), 1000) && shortTextL(d.get('title', ''), 200) && shortTextL(d.get('name', ''), 200)
+        && shortTextL(d.get('say', ''), 1000) && shortTextL(d.get('res', ''), 1000) && shortTextL(d.get('result', ''), 1000) && shortTextL(d.get('hyp', ''), 1000);
+    }
     function isOwnerL(userId) {
       return request.auth != null && request.auth.uid == userId;
     }
@@ -1708,8 +1896,13 @@ service cloud.firestore {
     }
     function builtinPermsL(role) {
       return role == 'manager' ? ['dashboard.v', 'oprep.v', 'analysis.v', 'behavior.v', 'contest.v', 'contest.e', 'reports.v', 'reports.e', 'ai.v',
-                                  'data.v', 'data.e', 'players.v', 'players.e', 'pctl.v', 'pctl.e', 'accounts.v', 'accounts.e', 'roles.v', 'audit.v', 'alerts.v', 'alerts.e']
-        : role == 'analyst' ? ['dashboard.v', 'oprep.v', 'analysis.v', 'behavior.v', 'contest.v', 'reports.v', 'reports.e', 'ai.v', 'data.v', 'alerts.v']
+                                  'data.v', 'data.e', 'players.v', 'players.e', 'pctl.v', 'pctl.e', 'accounts.v', 'accounts.e', 'roles.v', 'audit.v', 'alerts.v', 'alerts.e',
+                                  'mkt.v', 'mkt.e', 'plan.v', 'plan.e', 'cs.v', 'cs.e', 'fin.v', 'fin.e']
+        : role == 'analyst' ? ['dashboard.v', 'oprep.v', 'analysis.v', 'behavior.v', 'contest.v', 'reports.v', 'reports.e', 'ai.v', 'data.v', 'alerts.v', 'mkt.v', 'plan.v']
+        : role == 'marketing' ? ['dashboard.v', 'mkt.v', 'mkt.e']
+        : role == 'planner' ? ['dashboard.v', 'behavior.v', 'analysis.v', 'plan.v', 'plan.e']
+        : role == 'support' ? ['dashboard.v', 'reports.v', 'reports.e', 'players.v', 'pctl.v', 'cs.v', 'cs.e']
+        : role == 'finance' ? ['dashboard.v', 'fin.v', 'fin.e', 'mkt.v']
         : [];
     }
     function rolePermsL(role) {
@@ -1728,7 +1921,7 @@ service cloud.firestore {
       return pvL('dashboard') || pvL('oprep') || pvL('analysis') || pvL('ai') || pvL('data');
     }
     function dayViewL() {
-      return pvL('behavior') || pvL('oprep');
+      return pvL('behavior') || pvL('oprep') || pvL('dashboard');
     }
     function subsetOfL(a, b) {
       return b.hasAll(a);

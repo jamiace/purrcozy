@@ -36,7 +36,7 @@ const Furn = {
   },
   coinFind(it, cx, lines) {
     const F = Fun.day(); F.drawer = F.drawer || 0;
-    if (F.drawer < 5 && Fun.once('dr' + it.uid) && Math.random() < 0.45) { F.drawer++; Game.reward(1, 0, 'raw'); Room.puff('p_coin', cx, it.y, { vy: -10 }); this.say(it, cx, this.pick('coin', [I18n.s("u_3b521b44a7b0"), I18n.s("u_f0e730a619cf"), I18n.s("u_1943b6a7c1cd")]), 2.4); Game.save(); return; }
+    if (F.drawer < 5 && Fun.once('dr' + it.uid) && Math.random() < 0.45) { F.drawer++; Game.reward(1, 0, 'raw', 'furn'); Room.puff('p_coin', cx, it.y, { vy: -10 }); this.say(it, cx, this.pick('coin', [I18n.s("u_3b521b44a7b0"), I18n.s("u_f0e730a619cf"), I18n.s("u_1943b6a7c1cd")]), 2.4); Game.save(); return; }
     this.say(it, cx, this.pick('dr' + (lines === DRAWER ? '' : 'x'), lines));
   },
   word(it, cx, fmt) {

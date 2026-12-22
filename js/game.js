@@ -151,7 +151,8 @@ const Game = {
     UI.refreshAll(); UI.badges(); this.save();
   },
   // ---------- economy ----------
-  reward(coins, xp, from) {
+  // why: where the coins came from, for the coin records of the back office (js/events-more.js)
+  reward(coins, xp, from, why) {
     const S = this.S;
     if (coins > 0 && from && from !== 'raw') coins = Math.round(coins * Life.coinMult());
     S.coins += coins; S.xp += xp; if (coins > 0 && S.life) S.life.stats.coins += coins;
@@ -202,7 +203,7 @@ const Game = {
     if (t.mode === 'focus') {
       const elapsed = this.modeLen('focus') - remain; const whole = Math.floor(elapsed / 60);
       let gained = 0; while (t.credited < whole && t.credited < t.focus) { t.credited++; gained++; this.S.stats.focusMin++; }
-      if (gained) { this.reward(gained * 2, gained * 4, 'focus'); Life.track('focusMin', gained); Social.addFocus(gained); this.save(); }
+      if (gained) { this.reward(gained * 2, gained * 4, 'focus', 'focus'); Life.track('focusMin', gained); Social.addFocus(gained); this.save(); }
     }
     if (remain <= 0) this.complete(false);
   },
@@ -214,7 +215,7 @@ const Game = {
         const B = this.S.life.buff; let bonus = Math.round(t.focus * 0.4), bxp = Math.round(t.focus * 0.6), why = [];
         if (B.coin) { bonus += Math.round(t.focus * 2 * 0.3); delete B.coin; why.push(I18n.s("u_f45668769e16")); }
         if (B.xp) { bxp += Math.round(t.focus * 4 * 0.3); delete B.xp; why.push(I18n.s("u_720ec669f15b")); }
-        bonus = this.reward(bonus, bxp, 'done');
+        bonus = this.reward(bonus, bxp, 'done', 'focus');
         if (typeof Ritual !== 'undefined') Ritual.end({ mins: t.focus, bonus, bxp, why });
         else UI.toast(I18n.s("u_ec6d0b75e668", [bonus, bxp]) + (why.length ? I18n.s("u_356db9d72650", [why.join('、')]) : ''), 'i_tomato', 4);
         if (Math.random() < 0.45) setTimeout(() => Life.addNeed(Math.random() < 0.5 ? 'ava_sleepy' : 'ava_hungry'), 5000);
@@ -311,7 +312,7 @@ const Game = {
     if (td.done && !td.paid && !td.ex) {
       const today = gameDate().toDateString(); if (S.stats.todoDay !== today) { S.stats.todoDay = today; S.stats.todoToday = 0; }
       td.paid = true; S.stats.todos++;
-      if (S.stats.todoToday < 15) { S.stats.todoToday++; this.reward(3, 5, 'todo'); }
+      if (S.stats.todoToday < 15) { S.stats.todoToday++; this.reward(3, 5, 'todo', 'todo'); }
       Life.track('todo', 1);
       if (this.avatar) this.avatar.happy = 1.5;
     }
@@ -335,7 +336,7 @@ const Game = {
     const now = ts / 1000; const dt = Math.min(0.05, Math.max(0, now - (this._last || now))); this._last = now;
     if (now - this.lastEnv > 1) { this.lastEnv = now; this.frameStep('environment', () => Room.computeEnv(this.S.settings)); }
     this.frameStep('timer', () => this.tickTimer());
-    if (!document.hidden) { this.passiveAcc += dt; if (this.passiveAcc > 300) { this.passiveAcc = 0; this.reward(1 + Math.floor(Life.comfortLv() / 2), 0, 'raw'); this.save(); } }
+    if (!document.hidden) { this.passiveAcc += dt; if (this.passiveAcc > 300) { this.passiveAcc = 0; this.reward(1 + Math.floor(Life.comfortLv() / 2), 0, 'raw', 'idle'); this.save(); } }
     this.frameStep('life', () => Life.tick(dt));
     for (const a of Room.actors) this.frameStep('actor:' + (a.pid || a.kind || a.constructor.name), () => a.update(dt));
     for (const g of this.S.gifts) if (g.drop == null) g.drop = 0;

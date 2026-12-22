@@ -287,7 +287,7 @@ const Learn = {
       Life.track('study', 1);
     }
     if (s.kind !== 'levelgate') res.coins += s.mastered * 3;
-    res.coins = Game.reward(res.coins, res.xp, 'quiz');
+    res.coins = Game.reward(res.coins, res.xp, 'quiz', 'en_' + s.kind);
     s.result = res; UI.badges(); UI.refresh('learn'); Game.save(); saveSoon();
   },
 };

@@ -97,7 +97,7 @@ const Contest = {
     const R = this.Z.run; if (!R || R.over) return; this.fixRun(R);
     if (!R.qs) { R.qs = this.makeLevel(R.l); R.qi = 0; R.right = 0; R.wrong = 0; Game.save(); }
     // the Level was already decided when the quiz was closed: show its result
-    if (R.qi >= this.N || this.lost(R)) { const res = this.endLevel(); if (!res) return; res.coins = res.coins ? Game.reward(res.coins, res.xp, 'quiz') : 0; Learn.sess = { kind: 'contest', opts: { level: res.lvl }, step: 'result', result: Object.assign({ msg: '' }, res), wrong: [], qs: [], qi: 0, right: res.right }; return UI.openWin('study'); }
+    if (R.qi >= this.N || this.lost(R)) { const res = this.endLevel(); if (!res) return; res.coins = res.coins ? Game.reward(res.coins, res.xp, 'quiz', 'contest') : 0; Learn.sess = { kind: 'contest', opts: { level: res.lvl }, step: 'result', result: Object.assign({ msg: '' }, res), wrong: [], qs: [], qi: 0, right: res.right }; return UI.openWin('study'); }
     if (UI.wins.contest && !UI.wins.contest.el.hidden) UI.closeWin('contest');
     Learn.start('contest', { questions: R.qs.slice(R.qi), level: R.l, mode: 'L' + R.l });
   },
@@ -168,7 +168,7 @@ const Contest = {
       const rows = await this.fetch(Z.claim.wk, !!Z.claim.test, true), i = rows.findIndex(r => r.id === Social.uid), rank = i >= 0 ? i + 1 : 0;
       const h0 = Z.hist.find(x => x.wk === Z.claim.wk); if (h0) h0.rank = rank || null;
       const rw = rank ? this.rankReward(rank) : null;
-      if (rw) { const c = Game.reward(rw.c, rw.x, 'raw'); for (const [k, n] of rw.it) Life.give(k, n); if (h0) h0.rw = true; Z.lastRank = { wk: Z.claim.wk, rank, c, it: rw.it, l: h0 ? h0.l : 0, a: h0 ? h0.a : 0, seen: false }; }
+      if (rw) { const c = Game.reward(rw.c, rw.x, 'raw', 'contest_rank'); for (const [k, n] of rw.it) Life.give(k, n); if (h0) h0.rw = true; Z.lastRank = { wk: Z.claim.wk, rank, c, it: rw.it, l: h0 ? h0.l : 0, a: h0 ? h0.a : 0, seen: false }; }
       Z.claim = null; Game.save(); typeof saveSoon === 'function' && saveSoon();
       if (rw) { UI.toast(ct('rankToast', [rank]), 'i_star', 6, () => { this.tab = 'reward'; UI.openWin('contest'); }); }
       UI.refresh('contest');
@@ -187,7 +187,7 @@ const Weekly = {
   readyN() { return Object.keys(WEEKLY_DEFS).filter(k => this.ready(k)).length; },
   claim(k) {
     if (!this.ready(k)) return; const rw = WEEKLY_DEFS[k].rw; this.W.claimed[k] = true;
-    Game.reward(rw.c, rw.x, 'task'); for (const [it, n] of rw.it) Life.give(it, n);
+    Game.reward(rw.c, rw.x, 'task', 'weekly'); for (const [it, n] of rw.it) Life.give(it, n);
     UI.toast(ct('wkClaimed'), 'i_star', 3); Game.save(); UI.refresh('tasks'); UI.badges && UI.badges();
   },
 };
@@ -320,7 +320,7 @@ Object.assign(UI, {
     if (!s || s.kind !== 'contest') return finish();
     if (s.step !== 'quiz' || s.result || s.qi < s.qs.length) return;
     s.step = 'result'; const res = Contest.endLevel() || { lvl: s.opts.level, pass: false, right: 0, n: 0, coins: 0, xp: 0, items: [] };
-    res.coins = res.coins ? Game.reward(res.coins, res.xp, 'quiz') : 0; if (!res.coins && res.xp) Game.reward(0, res.xp, 'quiz');
+    res.coins = res.coins ? Game.reward(res.coins, res.xp, 'quiz', 'contest') : 0; if (!res.coins && res.xp) Game.reward(0, res.xp, 'quiz', 'contest');
     s.result = Object.assign({ msg: '' }, res); UI.badges && UI.badges(); Game.save(); typeof saveSoon === 'function' && saveSoon(); UI.refresh('study');
   };
   // closing the quiz never loses anything; the contest window shows where you are
