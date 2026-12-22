@@ -180,7 +180,7 @@ const Placement = {
       return [h('div', { class: 'pl-intro' }, ico('i_sparkle', 36), h('p', { class: 'pl-story', text: I18n.t('pl.introStory') }), h('p', { class: 'hint', text: I18n.t('pl.introHint') })),
         h('div', { class: 'row pl-row' }, h('span', { text: I18n.t('pl.declAsk') }), this.declaredSelect('pl-declared')),
         h('p', { class: 'hint', text: I18n.t('pl.declWhy') }),
-        h('div', { class: 'row center sbtns' }, h('button', { class: 'chip big', onclick: () => this.later() }, I18n.t('pl.later')), h('button', { class: 'chip big primary', onclick: () => this.startFirst() }, ico('i_learn', 22), I18n.t('pl.startFirst')))];
+        h('div', { class: 'row center sbtns' }, h('button', { class: 'chip big', onclick: () => this.later() }, I18n.t('pl.later')), h('button', { class: 'chip big primary', 'data-en': 'placement', onclick: () => this.startFirst() }, ico('i_learn', 22), I18n.t('pl.startFirst')))];
     }
     const gn = this.gnum(g.theta), H = g.hist || [], last = H[H.length - 1], before = H.length > 1 ? H[H.length - 2] : null, firstH = H[0];
     const delta = before ? g.theta - before.t : 0, week = H.filter(x => x.d >= dayKey(gameDate(-7)));
@@ -188,7 +188,7 @@ const Placement = {
     return [h('div', { class: 'pl-top' }, this.badge(gn, true), h('div', { class: 'grow' },
         h('p', { class: 'pl-range', text: I18n.t('pl.rangeLine', [this.range(g.theta, g.se)]) }),
         h('p', { class: 'hint', text: I18n.t('pl.measures') }),
-        this.todayDone() ? h('p', { class: 'pl-done', text: I18n.t('pl.todayDone', [last ? last.r + '/' + last.n : '']) }) : h('button', { class: 'chip primary', onclick: () => this.startDaily() }, ico('i_learn', 20), I18n.t('pl.startDaily')))),
+        this.todayDone() ? h('p', { class: 'pl-done', text: I18n.t('pl.todayDone', [last ? last.r + '/' + last.n : '']) }) : h('button', { class: 'chip primary', 'data-en': 'placement', onclick: () => this.startDaily() }, ico('i_learn', 20), I18n.t('pl.startDaily')))),
       h('div', { class: 'lstats pl-stats' }, stat(String(H.length), I18n.t('pl.statTimes')), stat((delta >= 0 ? '+' : '') + delta.toFixed(1), I18n.t('pl.statDelta')), stat(firstH ? this.label(this.gnum(firstH.t)) : '–', I18n.t('pl.statFirst')), stat(String(week.length), I18n.t('pl.statWeek'))),
       h('div', { class: 'sub', text: I18n.t('pl.chartTitle') }), this.chart(),
       h('div', { class: 'sub', text: I18n.t('pl.settings') }),
@@ -265,7 +265,7 @@ const Placement = {
     const card = h('section', { class: 'settings-card pl-settings' }, h('b', { text: I18n.t('pl.winTitle') }),
       h('p', { class: 'hint', text: Placement.done() ? I18n.t('pl.settingsLine', [Placement.label(Placement.gnum(g.theta)), g.last]) : I18n.t('pl.settingsNone') }),
       h('div', { class: 'row wrap' }, h('button', { class: 'chip' + (Placement.show() ? ' on' : ''), 'aria-pressed': String(Placement.show()), onclick: () => Placement.toggleShow() }, ico('i_people', 20), Placement.show() ? I18n.t('pl.showOn') : I18n.t('pl.showOff')),
-        h('button', { class: 'chip', onclick: () => { UI.closeWin('settings'); Placement.open(); } }, ico('i_learn', 20), Placement.done() ? I18n.t('pl.open') : I18n.t('pl.startFirst'))));
+        h('button', { class: 'chip', 'data-en': 'placement', onclick: () => { UI.closeWin('settings'); Placement.open(); } }, ico('i_learn', 20), Placement.done() ? I18n.t('pl.open') : I18n.t('pl.startFirst'))));
     if (Array.isArray(out)) out.push(card); else if (out && out.append) out.append(card);
     return out;
   };
@@ -273,7 +273,7 @@ const Placement = {
   UI.w_learn = function () {
     const out = learn(...arguments), g = Placement.S();
     const row = h('div', { class: 'pl-learnrow' }, Placement.done() ? Placement.badge(Placement.gnum(g.theta)) : h('span', { class: 'hint', text: I18n.t('pl.settingsNone') }),
-      h('button', { class: 'chip sm' + (!Placement.done() || !Placement.todayDone() ? ' primary' : ''), onclick: () => Placement.open() }, ico('i_learn', 18), !Placement.done() ? I18n.t('pl.startFirst') : Placement.todayDone() ? I18n.t('pl.open') : I18n.t('pl.startDaily')));
+      h('button', { class: 'chip sm' + (!Placement.done() || !Placement.todayDone() ? ' primary' : ''), 'data-en': 'placement', onclick: () => Placement.open() }, ico('i_learn', 18), !Placement.done() ? I18n.t('pl.startFirst') : Placement.todayDone() ? I18n.t('pl.open') : I18n.t('pl.startDaily')));
     if (Array.isArray(out)) out.splice(1, 0, row);
     return out;
   };

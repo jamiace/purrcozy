@@ -169,7 +169,7 @@ Object.assign(UI, {
         return h('div', { class: 'card' + (locked ? ' locked' : '') }, h('div', { class: 'pvbox' }, sprPreview(SPR.get(id), 100, 3, 80)), h('div', { class: 'cn', text: d.n }),
           h('p', { class: 'cdesc', text: left > 0 ? I18n.t('merchant.stock',[left,own]) : I18n.s("u_801173176707") }),
           h('div', { class: 'cfoot' }, locked ? h('span', { class: 'lock', text: I18n.s("u_5aa48649ffcf", [d.lvl]) }) : h('span', { class: 'price' }, ico('i_coin', 18), h('b', { class: 'num', text: String(d.price) })),
-            h('button', { class: 'chip sm', disabled: locked || left <= 0 || S.coins < d.price, onclick: () => Merchant.buy(id) }, I18n.s("u_d781b1f88f12"))));
+            h('button', { class: 'chip sm', disabled: locked || left <= 0 || S.coins < d.price, 'data-short': !locked && left > 0 && S.coins < d.price ? d.price - S.coins : null, onclick: () => Merchant.buy(id) }, I18n.s("u_d781b1f88f12"))));
       })));
     } else {
       body.push(h('p', { class: 'hint', text: I18n.s("u_b2be32470107", [MERCHANT_SELL_MAX]) }));

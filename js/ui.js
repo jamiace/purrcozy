@@ -161,7 +161,7 @@ const UI = {
     for (const [id, ic, label] of items) {
       if (id === 'cowork' && window.NOOK_ENV === 'web') continue;
       if (id === 'friends' && (!SOCIAL_ON || window.NOOK_ENV !== 'web')) continue;
-      const b = h('button', { class: 'dock-btn', 'data-id': id, onclick: () => id === 'edit' ? this.setEdit(!Room.edit) : this.toggleWin(id) }, ico(ic, 32), h('span', { text: id==='timer'?I18n.t('nav.timer'):id==='tasks'?I18n.t('nav.tasks'):label }));
+      const b = h('button', { class: 'dock-btn', 'data-id': id, 'data-en': id === 'learn' ? 'learn_menu' : null, onclick: () => id === 'edit' ? this.setEdit(!Room.edit) : this.toggleWin(id) }, ico(ic, 32), h('span', { text: id==='timer'?I18n.t('nav.timer'):id==='tasks'?I18n.t('nav.tasks'):label }));
       this.dockBtns[id] = b; dock.append(b);
       // the travelling merchant sits next to the shop (outside the room, so nothing covers the furniture)
       if (id === 'shop') { const m = h('button', { class: 'dock-btn', 'data-id': 'merchant', onclick: () => this.wins.merchant && !this.wins.merchant.el.hidden ? this.closeWin('merchant') : Merchant.go() }, ico('i_merchant', 32), h('span', { text: I18n.s("u_a924b4e38bc8") })); this.dockBtns.merchant = m; dock.append(m); }
@@ -275,7 +275,7 @@ const UI = {
   // ---------------- toasts ----------------
   toast(text, icon, secs = 3, action) {
     const box = document.getElementById('toasts');
-    const el = h('div', { class: 'toast', role: 'status' }, icon ? ico(icon, 24) : null, h('span', { text }), action ? h('button', { class: 'chip sm', onclick: () => { action.fn(); el.remove(); } }, action.label) : null);
+    const el = h('div', { class: 'toast', role: 'status' }, icon ? ico(icon, 24) : null, h('span', { text }), action ? h('button', { class: 'chip sm', 'data-en': action.en, onclick: () => { action.fn(); el.remove(); } }, action.label) : null);
     box.append(el); while (box.children.length > 3) box.firstChild.remove();
     setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 300); }, secs * 1000);
   },
@@ -429,7 +429,7 @@ const UI = {
       const locked = S.lvl < d.lvl;
       return h('div', { class: 'card' + (locked ? ' locked' : '') }, h('div', { class: 'pvbox' }, pv), h('div', { class: 'cn', text: name }),
         h('div', { class: 'cfoot' }, locked ? h('span', { class: 'lock', text: I18n.s("u_5aa48649ffcf", [d.lvl]) }) : h('span', { class: 'price' }, ico('i_coin', 18), this.priceTag(d.price, cat)),
-          has === true ? h('span', { class: 'own', text: I18n.s("u_dd2944935830") }) : h('button', { class: 'chip sm', disabled: locked || S.coins < Rewards.price(d.price, cat), onclick: onBuy }, extra || I18n.s("u_d781b1f88f12"))),
+          has === true ? h('span', { class: 'own', text: I18n.s("u_dd2944935830") }) : h('button', { class: 'chip sm', disabled: locked || S.coins < Rewards.price(d.price, cat), 'data-short': !locked && S.coins < Rewards.price(d.price, cat) ? Rewards.price(d.price, cat) - S.coins : null, onclick: onBuy }, extra || I18n.s("u_d781b1f88f12"))),
         typeof has === 'number' && has > 0 ? h('span', { class: 'badge', text: '×' + has }) : null);
     };
     if (tab === 'theme') {
@@ -439,7 +439,7 @@ const UI = {
           h('div', { class: 'tinfo' }, h('div', { class: 'tn', text: th.n }), h('p', { class: 'hint', text: th.desc }),
             th.grants.length ? h('p', { class: 'tinc', text: I18n.s("u_47fbd132a60b") + [...new Set(th.grants)].map(g => ITEMS[g].n).join('、') }) : null,
             h('div', { class: 'cfoot' }, own ? h('span', { class: 'own', text: I18n.s("u_dd2944935830") }) : locked ? h('span', { class: 'lock', text: I18n.s("u_5aa48649ffcf", [th.lvl]) }) : h('span', { class: 'price' }, ico('i_coin', 18), h('b', { class: 'num', text: String(th.price) })),
-              own ? h('button', { class: 'chip sm', onclick: () => this.themeConfirm(id) }, ico('i_theme', 18), I18n.s("u_77af807d6a3e")) : h('button', { class: 'chip sm primary', disabled: locked || S.coins < th.price, onclick: () => Game.buyTheme(id) }, I18n.s("u_d781b1f88f12"))))));
+              own ? h('button', { class: 'chip sm', onclick: () => this.themeConfirm(id) }, ico('i_theme', 18), I18n.s("u_77af807d6a3e")) : h('button', { class: 'chip sm primary', disabled: locked || S.coins < th.price, 'data-short': !locked && S.coins < th.price ? th.price - S.coins : null, onclick: () => Game.buyTheme(id) }, I18n.s("u_d781b1f88f12"))))));
       }
       return [h('div', { class: 'row between' }, tabs, h('span', { class: 'wallet' }, ico('i_coin', 20), h('b', { class: 'num', text: String(S.coins) }))), h('div', { class: 'scroll grid themes' }, ...cards)];
     }
@@ -448,7 +448,7 @@ const UI = {
       for (const id in SUPPLIES) {
         const d = SUPPLIES[id], have = Life.L.bag[id] || 0;
         cards.push(h('div', { class: 'card' }, h('div', { class: 'pvbox' }, sprPreview(SPR.get(d.spr), 60, 5, 80)), h('div', { class: 'cn', text: d.n }), h('p', { class: 'cdesc', text: d.desc }),
-          h('div', { class: 'cfoot' }, h('span', { class: 'price' }, ico('i_coin', 18), h('b', { class: 'num', text: String(d.price) })), h('button', { class: 'chip sm', disabled: S.coins < d.price, onclick: () => Life.buySupply(id, 1) }, I18n.s("u_d781b1f88f12"))),
+          h('div', { class: 'cfoot' }, h('span', { class: 'price' }, ico('i_coin', 18), h('b', { class: 'num', text: String(d.price) })), h('button', { class: 'chip sm', disabled: S.coins < d.price, 'data-short': S.coins < d.price ? d.price - S.coins : null, onclick: () => Life.buySupply(id, 1) }, I18n.s("u_d781b1f88f12"))),
           have ? h('span', { class: 'badge', text: '×' + have }) : null));
       }
       return [h('div', { class: 'row between' }, tabs, h('span', { class: 'wallet' }, ico('i_coin', 20), h('b', { class: 'num', text: String(S.coins) }))), h('p', { class: 'hint', text: I18n.s("u_4103bc70a0c5") }), h('div', { class: 'scroll grid' }, ...cards)];
@@ -510,7 +510,7 @@ const UI = {
     const reveal = show ? h('div', { class: 'gacha-reveal center' }, h('div', { class: 'gift-pv' }, sprPreview(Room.itemCanvas({ k: show.id }), 110, 5)), h('p', { class: 'gift-t' }, h('b', { text: show.n }), '　', I18n.t('eco.tier.' + Rewards.gachaTier(show).k))) : null;
     // inside the same .scroll.grid box as the other shop tabs, so it takes the shop's main (wide) area
     return h('div', { class: 'scroll grid gacha-grid' }, h('div', { class: 'gacha-page' }, machine, reveal,
-      h('button', { class: 'chip big primary', disabled: !!spin || S.coins < GACHA_COST || !!(Rewards.W && Rewards.W.pend), onclick: () => { Rewards.gacha(null, 0); this.refresh('shop'); } }, ico('i_coin', 20), I18n.t('eco.gachaBtn', [GACHA_COST])),
+      h('button', { class: 'chip big primary', 'data-short': S.coins < GACHA_COST ? GACHA_COST - S.coins : null, disabled: !!spin || S.coins < GACHA_COST || !!(Rewards.W && Rewards.W.pend), onclick: () => { Rewards.gacha(null, 0); this.refresh('shop'); } }, ico('i_coin', 20), I18n.t('eco.gachaBtn', [GACHA_COST])),
       h('p', { class: 'hint center', text: I18n.t('eco.gachaHint2') }), h('p', { class: 'gacha-odds', text: I18n.t('eco.gachaOdds', [odds]) })));
   },
   // ---------- storage ----------
@@ -534,7 +534,7 @@ const UI = {
     if (tab === 'bag') {
       const ids = Object.keys(SUPPLIES).filter(k => (Life.L.bag[k] || 0) > 0);
       for (const id of ids) { const d = SUPPLIES[id]; cards.push(h('div', { class: 'card' }, h('div', { class: 'pvbox' }, sprPreview(SPR.get(d.spr), 60, 5, 80)), h('div', { class: 'cn', text: d.n }), h('p', { class: 'cdesc', text: d.desc }), h('div', { class: 'cfoot' }, h('span', { class: 'own', text: '×' + Life.L.bag[id] }), h('button', { class: 'chip sm', onclick: () => Life.use(id) }, I18n.s("u_cdfd0b34e491"))))); }
-      if (!ids.length) cards.push(h('div', { class: 'empty' }, ico('i_bag', 48), h('p', { text: I18n.s("u_a5654463ba2a") }), h('button', { class: 'chip', onclick: () => this.openWin('learn') }, ico('i_learn', 20), I18n.s("u_917fefb6e3fb"))));
+      if (!ids.length) cards.push(h('div', { class: 'empty' }, ico('i_bag', 48), h('p', { text: I18n.s("u_a5654463ba2a") }), h('button', { class: 'chip', 'data-en': 'bag_empty', onclick: () => this.openWin('learn') }, ico('i_learn', 20), I18n.s("u_917fefb6e3fb"))));
       return [h('div', { class: 'row between' }, tabs), h('div', { class: 'scroll grid' }, ...cards)];
     }
     if (tab === 'view') {

@@ -354,7 +354,7 @@ Object.assign(UI, {
         const def = TASK_DEFS[t.k], rw = Life.taskReward(t), done = t.prog >= t.need;
         let goBtn = null;
         const tier = def.tiers ? Challenge.tierOf(t) : null, info = def.tiers ? Challenge.info(t.k) : null;
-        if (!done && def.go) goBtn = h('button', { class: 'chip sm', onclick: () => { if (def.go === 'shopItem') { this.shopTab = ITEMS[t.item] ? ITEMS[t.item].cat : 'furniture'; this.shopFocus = t.item; this.openWin('shop'); } else this.go(def.go, t); } }, def.go === 'chal' ? (t.prog > 0 || (t.got && t.got.length) ? I18n.s("u_d9d1f08fa5ce") : I18n.s("u_cc147e162c82")) : I18n.s("u_fa96079c3b2f"));
+        if (!done && def.go) goBtn = h('button', { class: 'chip sm', 'data-en': ['learn', 'chal', 'grade', 'contest'].includes(def.go) ? 'task_' + t.k : null, onclick: () => { if (def.go === 'shopItem') { this.shopTab = ITEMS[t.item] ? ITEMS[t.item].cat : 'furniture'; this.shopFocus = t.item; this.openWin('shop'); } else this.go(def.go, t); } }, def.go === 'chal' ? (t.prog > 0 || (t.got && t.got.length) ? I18n.s("u_d9d1f08fa5ce") : I18n.s("u_cc147e162c82")) : I18n.s("u_fa96079c3b2f"));
         // tasks with tiers: pick normal or hard first (hard = x1.5 reward); fixed for the day once chosen
         if (def.tiers && !tier && !t.claimed) {
           const base = TASK_DEFS[t.k].rw || t.rw;
@@ -413,8 +413,8 @@ Object.assign(UI, {
       for (const alt of def.alt || []) if (Life.L.bag[alt]) out.push(h('button', { class: 'chip', onclick: forPet && SUPPLIES[alt].pet ? take(alt) : () => { Life.use(alt, n); } }, ico(SUPPLIES[alt].spr, 22), I18n.s("u_bd00da1153b8", [forPet ? I18n.s("u_8d261136317d") : I18n.s("u_9369ac8db7c9"), SUPPLIES[alt].n, Life.L.bag[alt]])));
       if (n.type === 'pet_dirty' && Pets.Z.tools.brush) out.push(h('button', { class: 'chip', onclick: take('brush') }, ico('t_brush', 22), I18n.s("u_300814c1ae42")));
       if (n.type === 'cat_play') for (const t of ['wand', 'yarn', 'ball']) if (Pets.Z.tools[t]) { out.push(h('button', { class: 'chip', onclick: take(t) }, ico(PET_TOOLS[t].spr, 22), I18n.s("u_0cabb48b4b6d", [PET_TOOLS[t].n]))); break; }
-      out.push(h('button', { class: 'chip', onclick: () => { this.closeWin('need'); Learn.start('need', { item: def.item, needId: n.id }); } }, ico('i_learn', 22), I18n.s("u_e31c3c0817cf", [sup.n])));
-      out.push(h('button', { class: 'chip', disabled: Game.S.coins < sup.price, onclick: () => { Life.buySupply(def.item, 1); } }, ico('i_coin', 20), I18n.s("u_6d192649509f", [sup.price])));
+      out.push(h('button', { class: 'chip', 'data-en': 'need_learn', onclick: () => { this.closeWin('need'); Learn.start('need', { item: def.item, needId: n.id }); } }, ico('i_learn', 22), I18n.s("u_e31c3c0817cf", [sup.n])));
+      out.push(h('button', { class: 'chip', disabled: Game.S.coins < sup.price, 'data-short': Game.S.coins < sup.price ? sup.price - Game.S.coins : null, onclick: () => { Life.buySupply(def.item, 1); } }, ico('i_coin', 20), I18n.s("u_6d192649509f", [sup.price])));
     } else {
       if (n.type === 'cat_pet') {
         const pp = Pets.get(n.pet), a = pp && Pets.actor(pp), busy = a && ['eat', 'zoom', 'trick'].includes(a.state);

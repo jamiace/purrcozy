@@ -322,7 +322,7 @@ Object.assign(UI.WIN, {
 Object.assign(UI, {
   wq: '', wf: 'all', wt: 0,
   swapOptions() {
-    return h('div', { class: 'swap' }, ...Object.keys(SUPPLIES).map(k => h('button', { class: 'swapbtn', title: SUPPLIES[k].desc, onclick: () => { this.closeWin('swap'); Learn.start('need', { item: k }); } }, ico(SUPPLIES[k].spr, 32), h('span', { text: SUPPLIES[k].n }), h('em', { class: 'num', text: '×' + (Life.L.bag[k] || 0) }))));
+    return h('div', { class: 'swap' }, ...Object.keys(SUPPLIES).map(k => h('button', { class: 'swapbtn', 'data-en': 'swap', title: SUPPLIES[k].desc, onclick: () => { this.closeWin('swap'); Learn.start('need', { item: k }); } }, ico(SUPPLIES[k].spr, 32), h('span', { text: SUPPLIES[k].n }), h('em', { class: 'num', text: '×' + (Life.L.bag[k] || 0) }))));
   },
   w_swap() {
     const t = Challenge.task('l_swap'), hard = t && Challenge.tierOf(t) === 'h';
@@ -336,7 +336,7 @@ Object.assign(UI, {
     const preview = h('div', { class: 'wchips' }, ...L.dailyWords.slice(0, 8).map(w => h('span', { class: 'wchip', text: w })), L.dailyWords.length > 8 ? h('span', { class: 'hint', text: I18n.s("u_84515a556895", [L.dailyWords.length]) }) : null);
     const today = h('div', { class: 'lcard' }, h('div', { class: 'lhead' }, h('b', { text: I18n.s("u_520b669f7f3e") }), h('span', { class: 'hint', text: done ? I18n.s("u_6652ba2ec4e7", [L.dailyScore]) : rev >= Learn.DAILY ? I18n.s("u_4a871e9ab4af") : I18n.s("u_093339fa02fb", [rev]) })),
       h('div', { class: 'lsteps' }, step(1, I18n.s("u_e056822f6361"), rev >= Learn.DAILY, rev < Learn.DAILY), step(2, I18n.s("u_24f699917a5d"), done, rev >= Learn.DAILY && !done), step(3, I18n.s("u_ffdcd522f85e"), done && Life.L.daily && Life.L.daily.tasks[0].claimed, done)), preview,
-      done ? h('button', { class: 'chip', onclick: () => Learn.start('redo') }, ico('i_reset', 20), I18n.s("u_ffae5de7b95d")) : h('button', { class: 'chip big primary', onclick: () => Learn.start('daily') }, ico('i_learn', 22), rev >= Learn.DAILY ? I18n.s("u_621b53c8d4a3") : rev > 0 ? I18n.s("u_847050f5fd0c", [rev]) : I18n.s("u_c69404c0634c")));
+      done ? h('button', { class: 'chip', 'data-en': 'daily_redo', onclick: () => Learn.start('redo') }, ico('i_reset', 20), I18n.s("u_ffae5de7b95d")) : h('button', { class: 'chip big primary', 'data-en': 'daily', onclick: () => Learn.start('daily') }, ico('i_learn', 22), rev >= Learn.DAILY ? I18n.s("u_621b53c8d4a3") : rev > 0 ? I18n.s("u_847050f5fd0c", [rev]) : I18n.s("u_c69404c0634c")));
     const tot = VOCAB.length;
     const stat = (n, label) => h('div', { class: 'lstat' }, h('b', { class: 'num', text: String(n) }), h('span', { text: label }));
     const stats = h('div', { class: 'lstats' }, stat(Learn.countSeen(), I18n.s("u_c6db6723c33c")), stat(Learn.countLearned(), I18n.s("u_7e02b75bee98")), stat(Learn.countFamiliar(), I18n.s("u_963d09bf058c")), stat(Learn.countMastered(), I18n.s("u_d93677166837")), stat(Learn.streakNow(), I18n.s("u_4bca91e71efd")));
@@ -347,7 +347,7 @@ Object.assign(UI, {
     const swap = this.swapOptions();
     return [today, stats, h('div', { class: 'sub', text: I18n.s("u_7000eb20ceea") }), tiers,
       h('div', { class: 'sub', text: I18n.s("u_b86787cac8d4") }), swap,
-      h('div', { class: 'row wrap' }, h('button', { class: 'chip', onclick: () => Learn.start('practice') }, ico('i_sparkle', 20), I18n.s("u_a6a356cb54c8", [left])), h('button', { class: 'chip', onclick: () => this.openWin('words') }, ico('i_book', 20), I18n.s("u_16719b915698", [tot]))),
+      h('div', { class: 'row wrap' }, h('button', { class: 'chip', 'data-en': 'practice', onclick: () => Learn.start('practice') }, ico('i_sparkle', 20), I18n.s("u_a6a356cb54c8", [left])), h('button', { class: 'chip', onclick: () => this.openWin('words') }, ico('i_book', 20), I18n.s("u_16719b915698", [tot]))),
       h('p', { class: 'hint', text: I18n.s("u_0f86034eca95") })];
   },
   w_study() {
@@ -447,13 +447,13 @@ Object.assign(UI, {
       s.wrong.length ? h('div', { class: 'wlist' }, ...s.wrong.map(i => h('div', { class: 'wrow' }, h('b', { text: VOCAB[i].w }), h('span', { class: 'qlv sm', text: 'L' + VOCAB[i].t }), h('span', { class: 'hint', text: VOCAB[i].p }), h('span', { text: VOCAB[i].z }), h('button', { class: 'xbtn', 'aria-label': I18n.s("u_07c1b097b4a1"), onclick: () => Learn.speak(VOCAB[i].w) }, ico('i_speaker', 18))))) : null,
       h('div', { class: 'row center wrap' },
         s.kind === 'need' && r.items.length && s.opts.needId && Life.L.needs.some(x => x.id === s.opts.needId) ? h('button', { class: 'chip primary', onclick: () => { const nd = Life.L.needs.find(x => x.id === s.opts.needId); this.closeWin('study'); if (nd) Life.use(s.opts.item, nd); } }, ico(SUPPLIES[s.opts.item].spr, 20), I18n.s("u_22a970cc999a")) : null,
-        s.kind === 'need' ? h('button', { class: 'chip primary', onclick: () => Learn.start('need', s.opts) }, ico('i_reset', 20), r.items.length ? I18n.s("u_a53cdc600e62") : I18n.s("u_2f5a858ab28f")) : null,
+        s.kind === 'need' ? h('button', { class: 'chip primary', 'data-en': 'again', onclick: () => Learn.start('need', s.opts) }, ico('i_reset', 20), r.items.length ? I18n.s("u_a53cdc600e62") : I18n.s("u_2f5a858ab28f")) : null,
         s.kind === 'need' && r.taskNote ? h('button', { class: 'chip', onclick: () => { this.closeWin('study'); this.openTasks('daily'); } }, ico('i_task', 20), I18n.s("u_731ccb418eab")) : null,
         s.kind === 'daily' || (s.kind === 'chal' && s.task.prog >= s.task.need) ? h('button', { class: 'chip primary', onclick: () => { this.closeWin('study'); this.openTasks('daily'); } }, ico('i_task', 20), I18n.s("u_0105098a9af9")) : null,
         s.kind === 'story' ? h('button', { class: 'chip primary', onclick: () => { this.closeWin('study'); Story.open(); } }, ico('i_shop', 20), I18n.s("u_0956b0fb5251", [MERCHANTS[Story.week().mk].n])) : null,
-        s.kind === 'chal' && s.task.prog < s.task.need ? h('button', { class: 'chip primary', onclick: () => Learn.start('chal', s.opts) }, ico('i_reset', 20), I18n.s("u_c9ec7dfd33a7")) : null,
+        s.kind === 'chal' && s.task.prog < s.task.need ? h('button', { class: 'chip primary', 'data-en': 'again', onclick: () => Learn.start('chal', s.opts) }, ico('i_reset', 20), I18n.s("u_c9ec7dfd33a7")) : null,
         s.kind === 'train' ? h('button', { class: 'chip primary', onclick: () => { this.closeWin('study'); Pets.select(s.opts.pid, 'train'); } }, ico('i_paw', 20), I18n.s("u_b8a85ecdf2d2")) : null,
-        s.kind === 'help' && s.right < 3 ? h('button', { class: 'chip primary', onclick: () => Learn.start('help', s.opts) }, ico('i_reset', 20), I18n.s("u_2f5a858ab28f")) : null,
+        s.kind === 'help' && s.right < 3 ? h('button', { class: 'chip primary', 'data-en': 'again', onclick: () => Learn.start('help', s.opts) }, ico('i_reset', 20), I18n.s("u_2f5a858ab28f")) : null,
         s.kind === 'help' ? h('button', { class: 'chip', onclick: () => { this.closeWin('study'); if (Visit.active) Visit.refreshMarks(); else UI.openWin('visit'); } }, ico('i_people', 20), I18n.s("u_7507b3066073")) : null,
         h('button', { class: 'chip', onclick: () => this.closeWin('study') }, I18n.s("u_c0b3fbff51cc")))];
   },

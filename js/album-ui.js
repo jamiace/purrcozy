@@ -59,7 +59,7 @@ const AlbumUI = {
     catch (e) { box.classList.add('empty'); box.replaceChildren(h('span', { class: 'al-photo-empty', text: at('noPhoto') })); }
   },
   stamp(dn) { const [y, m, d] = AlbumDate.ymd(dn); return h('span', { class: 'al-stamp', 'aria-label': at('stamped', [m, d]) }, h('b', { text: m + '.' + d }), h('small', { text: String(y) })); },
-  btn(label, fn, cls = '', icon) { return h('button', { class: 'chip ' + cls, type: 'button', onclick: fn }, icon ? this.icon(icon, 20) : null, label); },
+  btn(label, fn, cls = '', icon, en) { return h('button', { class: 'chip ' + cls, 'data-en': en, type: 'button', onclick: fn }, icon ? this.icon(icon, 20) : null, label); },
   evText(e) {
     const T = (typeof TRICKS !== 'undefined' && TRICKS.find(x => x.id === e.tid)) || null;
     switch (e.t) {
@@ -362,7 +362,7 @@ const AlbumUI = {
     const pr = (E.practice || [])[0];
     return h('div', { class: 'al-page al-eng' }, h('span', { class: 'sub', text: at('s4') }), h('h4', { class: 'al-big', text: lead }), example ? h('p', { text: example }) : null,
       pr ? h('p', { class: 'hint', text: at('eAction', [pr.w]) }) : null,
-      h('div', { class: 'row wrap center' }, this.btn(at('engBtn'), () => this.go('eng', d.key), 'primary', 'i_learn'), pr && typeof Learn !== 'undefined' ? this.btn(at('tryOne'), () => this.tryWord(pr.w), '') : null),
+      h('div', { class: 'row wrap center' }, this.btn(at('engBtn'), () => this.go('eng', d.key), 'primary', 'i_learn'), pr && typeof Learn !== 'undefined' ? this.btn(at('tryOne'), () => this.tryWord(pr.w), '', null, 'album') : null),
       h('p', { class: 'hint', text: at('engSep') }));
   },
   tryWord(w) { try { UI.closeWin('album'); Learn.start('practice'); } catch (e) { } },
@@ -402,7 +402,7 @@ const AlbumUI = {
         : h('p', { text: at('dCmpNone') }), d.stats && d.stats.hx ? h('p', { class: 'hint', text: at('dHint', [d.stats.hx]) }) : null));
     // still practising
     const pr = E.practice || [];
-    box.append(h('section', { class: 'al-sec' }, h('h4', { text: at('dPractice') }), pr.length ? h('div', { class: 'row wrap' }, ...pr.map(r => h('span', { class: 'al-wchip', lang: 'en', text: r.w }))) : h('p', { text: at('dPracticeNone') }), pr.length ? h('div', { class: 'row' }, this.btn(at('tryOne'), () => this.tryWord(pr[0].w), 'sm')) : null));
+    box.append(h('section', { class: 'al-sec' }, h('h4', { text: at('dPractice') }), pr.length ? h('div', { class: 'row wrap' }, ...pr.map(r => h('span', { class: 'al-wchip', lang: 'en', text: r.w }))) : h('p', { text: at('dPracticeNone') }), pr.length ? h('div', { class: 'row' }, this.btn(at('tryOne'), () => this.tryWord(pr[0].w), 'sm', null, 'album')) : null));
     // months
     const range = this.range || 3, M = (E.months || []).slice(-range);
     const max = Math.max(1, ...M.map(m => m.n));

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>隱私說明｜Purr Cozy 呼嚕小窩</title>
+<link rel="icon" href="favicon.ico">
+<style>
+:root{--bg:#f6ecdc;--paper:#fffaf0;--ink:#4a3428;--sub:#7a5f4e;--line:#d9c2a3;--accent:#a4552f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Noto Sans TC","PingFang TC","Microsoft JhengHei","Hiragino Sans",system-ui,sans-serif}
+main{max-width:760px;margin:24px auto;padding:28px clamp(18px,5vw,44px) 40px;background:var(--paper);border:2px solid var(--line);border-radius:14px}
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:8px}
+h1{font-size:26px;margin:0}
+h2{font-size:18px;margin:30px 0 8px;color:var(--accent)}
+p{margin:0 0 10px}ul{margin:0;padding-left:1.3em}li{margin:4px 0}
+.sub{color:var(--sub);font-size:14px}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}th{color:var(--sub);font-weight:600}td:first-child{min-width:7em;font-weight:600}
+nav button{font:inherit;font-size:14px;min-height:36px;padding:4px 12px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
+nav button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+a{color:var(--accent)}
+@media(max-width:800px){main{margin:0;border:0;border-radius:0;min-height:100vh}}
+</style>
+</head>
+<body>
+<main>
+<header><h1 id="t"></h1><nav aria-label="Language"><button data-l="zh-TW">繁體中文</button> <button data-l="zh-CN">简体中文</button> <button data-l="ja">日本語</button></nav></header>
+<div id="c"></div>
+</main>
+<script>
+(function(){
+var LINE='https://lin.ee/rnel1Wq';
+var T={
+'zh-TW':{t:'隱私說明',d:'Purr Cozy 呼嚕小窩。版本 2026-12，2026/12/22 起適用。',s:[
+ ['我們記錄什麼',{h:['項目','內容','用途'],r:[
+  ['帳號','登入用的 Email、暱稱、註冊時間、登入方式。登入時 Google 也會提供帳號名稱，只顯示在你自己的帳號畫面','登入、保存進度、處理客服問題'],
+  ['遊戲進度','小窩佈置、寵物、金幣、單字進度、好友名單、你寫的待辦和便條','換裝置也能接著玩'],
+  ['學習紀錄','每一題的單字、對錯、花的時間，拼字時打的答案','安排複習、改善題目'],
+  ['遊玩紀錄','用了哪些功能、停留多久、點了哪些英文練習、從哪個連結來到遊戲','改善遊戲'],
+  ['裝置','手機或電腦的種類、系統、瀏覽器、語言、畫面大小、錯誤訊息','修正問題'],
+  ['成長相簿','遊戲裡小窩的畫面，不是你手機裡的照片','製作週記和月刊']]}],
+ ['我們不收什麼',['不要求填寫真實姓名、地址、電話、學校或生日。','不讀取你的相簿和通訊錄。','不放廣告，不出售資料，也不把資料用在廣告。']],
+ ['誰看得到',['好友和同一張排行榜的玩家：暱稱、頭像、小窩和遊戲成績。','營運團隊中有權限的人員：處理客服和改善遊戲需要的資料。','Google Firebase：提供登入和資料儲存。Google Analytics：提供使用統計，廣告功能已關閉。','播放 YouTube 音樂時，YouTube 會依它自己的規則處理資料。','你選擇顯示當地天氣時，大概位置會傳給天氣服務 Open-Meteo 查詢，只存在你的裝置。','我們可能用 AI 工具分析統計結果，內容只有加總後的數字，不含帳號資料。']],
+ ['保存多久',['帳號、遊戲進度、學習紀錄：帳號使用期間。','逐筆的遊玩紀錄：14 個月後刪除。','成長相簿：36 個月。','刪除帳號時，以上資料會一起刪除。依法必須保存的除外。']],
+ ['你可以怎麼做',['關閉分享：遊戲的「設定」裡，把「分享學習與遊玩紀錄」改成「不分享」，之後就不再記錄，遊戲照常玩。帳號、進度和同意紀錄是遊戲運作需要的，仍會保存。','查看、更正、刪除資料，或撤回同意：從<a href="'+LINE+'">官方 LINE</a> 告訴我們，30 天內處理完成。撤回同意後，帳號和資料會刪除，也無法再登入遊玩。']],
+ ['未滿 18 歲的玩家',['請和家長（監護人）一起看過這份說明，由家長同意後再開始玩。','家長可以隨時從<a href="'+LINE+'">官方 LINE</a> 查看、更正或刪除孩子的資料。']],
+ ['說明有更新時',['重要的更改會在遊戲裡請你重新確認。']],
+ ['聯絡我們',['呼嚕小窩營運團隊，<a href="'+LINE+'">官方 LINE</a>。']]]},
+'zh-CN':{t:'隐私说明',d:'Purr Cozy 呼噜小窝。版本 2026-12，2026/12/22 起适用。',s:[
+ ['我们记录什么',{h:['项目','内容','用途'],r:[
+  ['账号','登录用的 Email、昵称、注册时间、登录方式。登录时 Google 也会提供账号名称，只显示在你自己的账号画面','登录、保存进度、处理客服问题'],
+  ['游戏进度','小窝布置、宠物、金币、单词进度、好友名单、你写的待办和便条','换设备也能接着玩'],
+  ['学习记录','每一题的单词、对错、花的时间，拼写时打的答案','安排复习、改善题目'],
+  ['游玩记录','用了哪些功能、停留多久、点了哪些英文练习、从哪个链接来到游戏','改善游戏'],
+  ['设备','手机或电脑的种类、系统、浏览器、语言、画面大小、错误信息','修正问题'],
+  ['成长相册','游戏里小窝的画面，不是你手机里的照片','制作周记和月刊']]}],
+ ['我们不收什么',['不要求填写真实姓名、地址、电话、学校或生日。','不读取你的相册和通讯录。','不放广告，不出售资料，也不把资料用在广告。']],
+ ['谁看得到',['好友和同一张排行榜的玩家：昵称、头像、小窝和游戏成绩。','运营团队中有权限的人员：处理客服和改善游戏需要的资料。','Google Firebase：提供登录和资料存储。Google Analytics：提供使用统计，广告功能已关闭。','播放 YouTube 音乐时，YouTube 会依它自己的规则处理资料。','你选择显示当地天气时，大概位置会传给天气服务 Open-Meteo 查询，只存在你的设备。','我们可能用 AI 工具分析统计结果，内容只有加总后的数字，不含账号资料。']],
+ ['保存多久',['账号、游戏进度、学习记录：账号使用期间。','逐笔的游玩记录：14 个月后删除。','成长相册：36 个月。','删除账号时，以上资料会一起删除。依法必须保存的除外。']],
+ ['你可以怎么做',['关闭分享：游戏的「设置」里，把「分享学习与游玩记录」改成「不分享」，之后就不再记录，游戏照常玩。账号、进度和同意记录是游戏运作需要的，仍会保存。','查看、更正、删除资料，或撤回同意：从<a href="'+LINE+'">官方 LINE</a> 告诉我们，30 天内处理完成。撤回同意后，账号和资料会删除，也无法再登录游玩。']],
+ ['未满 18 岁的玩家',['请和家长（监护人）一起看过这份说明，由家长同意后再开始玩。','家长可以随时从<a href="'+LINE+'">官方 LINE</a> 查看、更正或删除孩子的资料。']],
+ ['说明有更新时',['重要的更改会在游戏里请你重新确认。']],
+ ['联系我们',['呼噜小窝运营团队，<a href="'+LINE+'">官方 LINE</a>。']]]},
+ja:{t:'プライバシーについて',d:'Purr Cozy。バージョン 2026-12、2026/12/22 から適用。',s:[
+ ['記録するもの',{h:['項目','内容','目的'],r:[
+  ['アカウント','ログイン用のメール、ニックネーム、登録日時、ログイン方法。Google からはアカウント名も届きますが、自分のアカウント画面に表示するだけです','ログイン、進み具合の保存、お問い合わせ対応'],
+  ['ゲームの進み具合','お部屋、ペット、コイン、単語の進み具合、フレンド、書いたToDoとメモ','別の端末でも続きから遊ぶため'],
+  ['学習の記録','各問題の単語、正誤、かかった時間、つづりの入力','復習の計画、問題の改善'],
+  ['遊びの記録','使った機能、時間、押した英語練習、どのリンクから来たか','ゲームの改善'],
+  ['端末','端末の種類、OS、ブラウザ、言語、画面サイズ、エラー','不具合の修正'],
+  ['成長アルバム','ゲーム内のお部屋の画像。端末の写真ではありません','週記と月刊の作成']]}],
+ ['集めないもの',['本名、住所、電話番号、学校、誕生日の入力は求めません。','端末の写真と連絡先は読み取りません。','広告はなく、データを売ることも、広告に使うこともありません。']],
+ ['見ることができる人',['フレンドと同じランキングのプレイヤー：ニックネーム、アバター、お部屋、ゲームの成績。','権限のある運営スタッフ：お問い合わせ対応と改善に必要なデータ。','Google Firebase：ログインとデータ保存。Google Analytics：利用統計（広告機能はオフ）。','YouTube の音楽を再生すると、YouTube の規約に従ってデータが扱われます。','現地の天気を表示すると、おおよその位置が天気サービス Open-Meteo に送られます。保存先は端末だけです。','統計の分析に AI ツールを使うことがあります。渡すのは集計した数字だけで、アカウント情報は含みません。']],
+ ['保存期間',['アカウント、進み具合、学習の記録：アカウントの利用中。','遊びの個々の記録：14 か月後に削除。','成長アルバム：36 か月。','アカウントを削除すると、上のデータも削除します。法律で保存が必要なものを除きます。']],
+ ['できること',['共有をオフにする：ゲームの「設定」で「学習と遊びの記録を共有」を「共有しない」にすると、それ以降は記録しません。ゲームはそのまま遊べます。アカウント、進み具合、同意の記録はゲームに必要なため保存します。','確認、訂正、削除、同意の取り消し：<a href="'+LINE+'">公式 LINE</a> でご連絡ください。30 日以内に対応します。同意を取り消すとアカウントとデータは削除され、ログインできなくなります。']],
+ ['18歳未満の方',['保護者と一緒にこの説明を読み、保護者の同意を得てから始めてください。','保護者はいつでも<a href="'+LINE+'">公式 LINE</a> から、お子さまのデータの確認、訂正、削除ができます。']],
+ ['変更があるとき',['大切な変更は、ゲーム内でもう一度確認をお願いします。']],
+ ['お問い合わせ',['Purr Cozy 運営チーム、<a href="'+LINE+'">公式 LINE</a>。']]]}};
+var q='';try{q=new URL(location.href).searchParams.get('lang')||localStorage.getItem('purr-cozy.language')||''}catch(e){}
+if(!T[q]){var n=(navigator.language||'').toLowerCase();q=n.indexOf('ja')===0?'ja':/^zh-(cn|sg|hans)/.test(n)?'zh-CN':'zh-TW'}
+function show(l){var x=T[l],o='<p class="sub">'+x.d+'</p>';document.documentElement.lang=l;document.title=x.t+'｜Purr Cozy';document.getElementById('t').textContent=x.t;
+ x.s.forEach(function(s){o+='<h2>'+s[0]+'</h2>';var b=s[1];if(b.r)o+='<div class="tw"><table><tr>'+b.h.map(function(c){return '<th>'+c+'</th>'}).join('')+'</tr>'+b.r.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+c+'</td>'}).join('')+'</tr>'}).join('')+'</table></div>';else o+='<ul>'+b.map(function(c){return '<li>'+c+'</li>'}).join('')+'</ul>'});
+ document.getElementById('c').innerHTML=o;document.querySelectorAll('nav button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.l===l?'true':'false')})}
+document.querySelectorAll('nav button').forEach(function(b){b.onclick=function(){show(b.dataset.l)}});show(q);
+})();
+</script>
+</body>
+</html>

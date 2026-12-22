@@ -246,9 +246,9 @@ Object.assign(UI, {
       if (Contest.scrollNow) { Contest.scrollNow = false; setTimeout(() => { const el = body.querySelector('.lc-step.now') || body.querySelector('.lc-step.fail') || body.querySelector('.lc-step.done'); if (el) body.scrollTop = Math.max(0, el.offsetTop - body.clientHeight / 2 + el.offsetHeight / 2); }, 30); }
       // the one big button
       let btn, note = '';
-      if (!Z.on) { btn = h('button', { class: 'chip big primary lc-go', onclick: () => Contest.join() }, ico('i_star', 22), ct('join')); note = ct('joinNote', [CONTEST.N, CONTEST.PASS]); }
-      else if (R && !R.over) { const mid = R.qs && R.qi > 0; btn = h('button', { class: 'chip big primary lc-go', onclick: () => { this.closeWin('contest'); Contest.play(); } }, ico('i_play', 22), mid ? ct('resume', [R.l, R.qi + 1]) : ct('go', [R.l])); note = mid ? ct('resumeNote') : ct('goNote', [CONTEST.N, CONTEST.PASS]); }
-      else { const top6 = T && T.l >= 6; btn = h('button', { class: 'chip big primary lc-go', onclick: () => Contest.join() }, ico('i_reset', 22), top6 ? ct('againTop') : ct('again')); note = top6 ? ct('againTopNote') : ct('againNote'); }
+      if (!Z.on) { btn = h('button', { class: 'chip big primary lc-go', 'data-en': 'contest', onclick: () => Contest.join() }, ico('i_star', 22), ct('join')); note = ct('joinNote', [CONTEST.N, CONTEST.PASS]); }
+      else if (R && !R.over) { const mid = R.qs && R.qi > 0; btn = h('button', { class: 'chip big primary lc-go', 'data-en': 'contest', onclick: () => { this.closeWin('contest'); Contest.play(); } }, ico('i_play', 22), mid ? ct('resume', [R.l, R.qi + 1]) : ct('go', [R.l])); note = mid ? ct('resumeNote') : ct('goNote', [CONTEST.N, CONTEST.PASS]); }
+      else { const top6 = T && T.l >= 6; btn = h('button', { class: 'chip big primary lc-go', 'data-en': 'contest', onclick: () => Contest.join() }, ico('i_reset', 22), top6 ? ct('againTop') : ct('again')); note = top6 ? ct('againTopNote') : ct('againNote'); }
       out.push(h('div', { class: 'lc-cta' }, btn, h('p', { class: 'hint center', text: note }), !Contest.canSpeak() ? h('p', { class: 'hint center warn', text: ct('noSpeak') }) : null));
     } else if (tab === 'board') out.push(...this.ctBoard());
     else out.push(this.ctRewards());
@@ -357,7 +357,7 @@ Object.assign(UI, {
           r.first ? null : h('p', { class: 'hint center', text: ct('noRepeatRw') }),
           h('div', { class: 'row center wrap lc-actions' },
             top ? h('button', { class: 'chip big primary', onclick: () => { this.closeWin('study'); Contest.open('board'); } }, ico('i_people', 20), ct('seeBoard'))
-              : h('button', { class: 'chip big primary lc-go', onclick: () => Contest.play() }, '▲ ', ct('toNext', [nextL])),
+              : h('button', { class: 'chip big primary lc-go', 'data-en': 'again', onclick: () => Contest.play() }, '▲ ', ct('toNext', [nextL])),
             h('button', { class: 'chip', onclick: () => { this.closeWin('study'); Contest.open('climb'); } }, ct('rest'))));
       }
       const T = Z.top;
@@ -367,7 +367,7 @@ Object.assign(UI, {
         T && T.l ? h('div', { class: 'lc-keep' }, CtArt.badge(T.l), h('span', { class: 'hint', text: ct('keepBest', [Contest.pct(T.a)]) })) : h('p', { class: 'hint center', text: ct('firstTry') }),
         s.wrong.length ? h('div', { class: 'wlist' }, ...s.wrong.slice(0, 6).map(i => h('div', { class: 'wrow' }, h('b', { text: VOCAB[i].w }), h('span', { class: 'hint', text: VOCAB[i].p }), h('span', { text: VOCAB[i].z }), h('button', { class: 'xbtn', 'aria-label': 'speak', onclick: () => Learn.speak(VOCAB[i].w) }, ico('i_speaker', 18))))) : null,
         h('div', { class: 'row center wrap lc-actions' },
-          h('button', { class: 'chip big primary', onclick: () => { Contest.join(); Contest.play(); } }, ico('i_reset', 20), ct('again')),
+          h('button', { class: 'chip big primary', 'data-en': 'again', onclick: () => { Contest.join(); Contest.play(); } }, ico('i_reset', 20), ct('again')),
           h('button', { class: 'chip', onclick: () => { this.closeWin('study'); Contest.open('board'); } }, ct('seeBoard')),
           h('button', { class: 'chip', onclick: () => { this.closeWin('study'); Contest.open('climb'); } }, ct('rest'))));
     },
