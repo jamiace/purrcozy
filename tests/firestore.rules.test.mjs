@@ -241,3 +241,19 @@ test('其他路徑一律拒絕', async () => {
   await assertFails(setDoc(doc(alice(), 'leaderboard/alice'), { score: 1 }));
   await assertFails(getDoc(doc(alice(), 'config/admin')));
 });
+test('成長相簿：只有本人能讀寫自己的週記與月刊', async () => {
+  const issue = { key: 'w2026-12-28', kind: 'w', pubTs: Date.now(), cards: [], owner: 'alice', upd: Date.now() };
+  await assertSucceeds(setDoc(doc(alice(), 'saves/alice/album/w2026-12-28'), issue));
+  await assertSucceeds(setDoc(doc(alice(), 'saves/alice/album/m2026-12'), { ...issue, key: 'm2026-12', kind: 'm' }));
+  await assertSucceeds(setDoc(doc(alice(), 'saves/alice/album/m2026-12-t'), { ...issue, key: 'm2026-12-t', kind: 'm' }));
+  await assertSucceeds(updateDoc(doc(alice(), 'saves/alice/album/w2026-12-28'), { cover: 'e1', upd: Date.now() }));
+  await assertSucceeds(getDocs(collection(alice(), 'saves/alice/album')));
+  await assertFails(getDoc(doc(bob(), 'saves/alice/album/w2026-12-28')));
+  await assertFails(getDocs(collection(bob(), 'saves/alice/album')));
+  await assertFails(setDoc(doc(bob(), 'saves/alice/album/w2027-01-04'), { ...issue, owner: 'bob' }));
+  await assertFails(setDoc(doc(alice(), 'saves/alice/album/anything'), issue));
+  await assertFails(setDoc(doc(alice(), 'saves/alice/album/w2027-01-04'), { ...issue, owner: 'bob' }));
+  await assertFails(getDoc(doc(guest(), 'saves/alice/album/w2026-12-28')));
+  await assertFails(deleteDoc(doc(bob(), 'saves/alice/album/w2026-12-28')));
+  await assertSucceeds(deleteDoc(doc(alice(), 'saves/alice/album/w2026-12-28')));
+});

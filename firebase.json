@@ -3,11 +3,26 @@
     "rules": "firestore.rules"
   },
   "emulators": {
-    "firestore": { "port": 8080 },
-    "ui": { "enabled": false }
+    "firestore": {
+      "port": 8080
+    },
+    "ui": {
+      "enabled": false
+    }
   },
   "hosting": {
     "public": ".",
-    "ignore": ["firebase.json", "firestore.rules", "package.json", "tests/**", "**/.*", "**/node_modules/**"]
+    "ignore": [
+      "firebase.json",
+      "firestore.rules",
+      "storage.rules",
+      "package.json",
+      "tests/**",
+      "**/.*",
+      "**/node_modules/**"
+    ]
+  },
+  "storage": {
+    "rules": "storage.rules"
   }
 }
