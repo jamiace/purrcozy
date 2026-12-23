@@ -14,7 +14,8 @@
      social {kind ok code type team n mine}   kind: friend_ask friend_yes friend_drop visit help helped team_new team_join team_leave
        team_invite team_full team_done team_claim team_end   (ok is set only when the server accepted it)
      contest {step join|level|rank|board lvl pass rank}   story {step start|done ch mk}   album {step new|open|read|download key kind}
-     share {what how}   setting {id v}   support {step open|sent cat}   perf {fps low mem heap cores w h dpr}
+     focus {step start|pause|stop|done min left}   todo {step add|done}   memo {step add}   song {type lib|own|yt id (built-in songs only)}
+     lore {lvl mk ch}   trick {id}   install {step ask|done}   share {what how}   setting {id v}   support {step open|sent cat}   perf {fps low mem heap cores w h dpr}
    Reserved for features the game does not have yet (the back office already reads them; see docs/analytics-data.md):
      parent_view parent_child parent_consent · class_create class_join class_view · push_send push_open · invite_send invite_join
      event_view event_join event_done · offer_view offer_open checkout pay_result deliver refund sub_start sub_renew sub_cancel · survey */
@@ -59,7 +60,7 @@ const EvMore = {
   requestAnimationFrame(step);
  },
  settings() {
-  const st = Game.S && Game.S.settings; if (!st) return; const now = {}; for (const k of this.SETS) if (k in st) now[k] = st[k]; now.lang = typeof I18n !== 'undefined' ? I18n.lang : '';
+  const st = Game.S && Game.S.settings; if (!st) return; const now = {}; for (const k of this.SETS) if (k in st) now[k] = st[k]; now.grade = (Game.S.grade || {}).declared | 0; now.lang = typeof I18n !== 'undefined' ? I18n.lang : '';
   const was = this.sets && this.sets.S === Game.S ? this.sets.v : null; this.sets = { S: Game.S, v: now }; if (!was) return;
   for (const k in now) if (now[k] !== was[k]) this.ev('setting', { id: k, v: typeof now[k] === 'boolean' ? (now[k] ? 'on' : 'off') : String(now[k]).slice(0, 12) });
  },
@@ -182,6 +183,21 @@ const EvMore = {
   wrap(Report, 'open', function (f, a) { ev('support', { step: 'open', cat: typeof a[0] === 'string' ? a[0] : '' }); return f.apply(this, a); });
   wrap(Report, 'submit', async function (f, a) { const v = this.view, r = await f.apply(this, a); if (v && v.step === 'done') ev('support', { step: 'sent', cat: v.cat }); return r; });
  }
+
+ // ---------- focus timer, lists, music, reading, tricks, installing ----------
+ const left = t => t.running ? Math.max(0, (t.endsAt - Date.now()) / 1000) : t.remain, foc = (step, t) => ev('focus', { step, min: t.focus, left: step === 'start' ? '' : left(t) });
+ const begun = t => t.mode === 'focus' && (t.running || t.credited > 0 || left(t) < t.focus * 60 - 2);
+ wrap(Game, 'start', function (f, a) { const t = this.T(), was = t.running, r = f.apply(this, a); if (!was && t.running && t.mode === 'focus') foc('start', t); return r; });
+ wrap(Game, 'pause', function (f, a) { const t = this.T(); if (t.running && t.mode === 'focus') foc('pause', t); return f.apply(this, a); });
+ for (const n of ['resetTimer', 'setMode', 'skip']) wrap(Game, n, function (f, a) { const t = this.T(); if (begun(t)) foc('stop', t); return f.apply(this, a); });
+ wrap(Game, 'complete', function (f, a) { const t = this.T(); if (t.mode === 'focus' && !a[0]) ev('focus', { step: 'done', min: t.focus }); return f.apply(this, a); });
+ wrap(Game, 'addTodo', function (f, a) { if (String(a[0] || '').trim()) ev('todo', { step: 'add' }); return f.apply(this, a); });
+ wrap(Game, 'toggleTodo', function (f, a) { const r = f.apply(this, a), x = Game.S.todos.find(t => t.id === a[0]); if (x && x.done && !x.ex) ev('todo', { step: 'done' }); return r; });
+ wrap(Game, 'addMemo', function (f, a) { const n = Game.S.memos.length, r = f.apply(this, a); if (Game.S.memos.length > n) ev('memo', { step: 'add' }); return r; });
+ if (has('Music')) wrap(Music, 'playAt', function (f, a) { const r = f.apply(this, a), c = this.cur; if (c) ev('song', this.isLib(c) ? { type: 'lib', id: c.title } : { type: c.type === 'yt' ? 'yt' : 'own' }); return r; });
+ if (has('Lore')) wrap(Lore, 'mark', function (f, a) { const was = f.apply(this, a); if (a[1] > was) ev('lore', { lvl: a[1], mk: a[0].mk, ch: a[0].i + 1 }); return was; });
+ if (has('TrickShow')) wrap(TrickShow, 'start', function (f, a) { const r = f.apply(this, a); if (r) ev('trick', { id: a[1] }); return r; });
+ addEventListener('beforeinstallprompt', () => ev('install', { step: 'ask' })); addEventListener('appinstalled', () => ev('install', { step: 'done' }));
 
  // ---------- clock ----------
  setInterval(() => { if (!Ev.S || !Ev.S.room) return; M.coin('other'); M.scanGoods(); M.perf(); }, 1000);

@@ -4,13 +4,14 @@
    cont · dev os br pwa · ver lang env test · n t0 t1 at exp (deleted after 14 months by a Firestore TTL policy on exp).
    Events:
      page_open {src med camp cont ref inapp}      load_step {p ms | fail code}       gate_view            auth_result {ok how new code}
-     room_ready {ms lms re}  re: '' first, back = after 30 min away, day = the game day changed while playing
+     consent {step ask|agree|no who sec}   room_ready {ms (own waiting only, js/purr-boot.js spent) all lms re}  re: '' first, back = after 30 min away, day = the game day changed while playing
      onboard_step {step s}   activity_start {act from prev}   activity_end {act dur on idle n done res how}
      trigger {kind obj short}   entry_show / entry_click / entry_close {en pos act nth}
      english_start {rid kind sub en pos prev gap trig total first} (on the first answer)   english_end {rid kind sub en done stop n ok type coins xp dur first}
      session_end {on dur first last eng how}      error {kind code ms act}
    activities: decor shop pet train mini furn music focus visit team avatar album story contest tasks settings room
      ('english' is never reported as an activity: it has its own events.)
+   People who leave before signing in or agreeing never send these events: opens/ (js/purr-boot.js) counts them without any identifier.
    The rest (coins, goods, levels, tasks, friends, contest …) is in js/events-more.js.
    Entries are the buttons marked data-en; shop buttons that are off because of missing coins carry data-short (how many).
    Nothing is recorded while "share play records" is off, before the account has agreed (kept on the device until then),
@@ -67,13 +68,10 @@ const Ev = {
  wipe() { this.q = []; this.put(this.KEY, null); this.put(this.KEY_OUT, null); this.put(this.KEY_BOOT, null); },
  // device, browser and account facts, the same for every event of a batch
  common() {
-  const ua = navigator.userAgent || '', S = Game.S || {}, g = S.grade || {}, A = (S.acq && S.acq.first) || (window.PURR_UTM && PURR_UTM.first) || {}, D = UserStat.doc || {};
-  const ipad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), phone = /iPhone|iPod|Android.*Mobile/.test(ua);
+  const S = Game.S || {}, g = S.grade || {}, A = (S.acq && S.acq.first) || (window.PURR_UTM && PURR_UTM.first) || {}, D = UserStat.doc || {};
   return { v: this.V, vid: this.vid(), role: this.str(D.cwho, 12), grade: g.theta != null ? Math.max(1, Math.min(12, Math.round(g.theta))) : g.declared | 0,
    src: this.str(A.src, 100), med: this.str(A.med, 100), camp: this.str(A.camp, 100), cont: this.str(A.cont, 100),
-   dev: phone ? 'phone' : ipad || /Android/.test(ua) ? 'tablet' : 'desktop', os: ipad || /iPhone|iPod/.test(ua) ? 'ios' : /Android/.test(ua) ? 'android' : /Windows/.test(ua) ? 'windows' : /Macintosh/.test(ua) ? 'mac' : /CrOS/.test(ua) ? 'chromeos' : 'other',
-   br: /Edg/.test(ua) ? 'edge' : /SamsungBrowser/.test(ua) ? 'samsung' : /OPR\//.test(ua) ? 'opera' : /Firefox|FxiOS/.test(ua) ? 'firefox' : /Chrome|CriOS/.test(ua) ? 'chrome' : /Safari/.test(ua) ? 'safari' : 'other',
-   pwa: !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true,
+   ...PurrBoot.device(),
    ver: this.str((window.PURR_BUILD || {}).version, 16), lang: this.str(typeof I18n !== 'undefined' && I18n.lang, 8), env: window.PurrEnv ? PurrEnv.env : 'prod', test: !!(S.flags && (S.flags.tester || S.flags.dev)) };
  },
  // The next batch is fixed (id and content) before it is sent and kept until the server has it, so sending twice changes nothing.
@@ -121,8 +119,8 @@ const Ev = {
  },
  room(re) {
   if (!this.uid()) return; this.S.room = true; this.S.uid = this.uid(); this.S.day = UserStat.day();
-  this.ev('room_ready', re ? { re } : { ms: performance.now(), lms: this.loginAt ? Date.now() - this.loginAt : 0 });
-  UserStat.seen(); UserStat.step('room');
+  this.ev('room_ready', re ? { re } : { ms: PurrBoot.spent(), all: performance.now(), lms: this.loginAt ? Date.now() - this.loginAt : 0 });
+  UserStat.seen(); UserStat.step('room'); if (!re) { clearInterval(PurrBoot.clock); PurrBoot.open('room'); }
  },
 
  // ---------- activities ----------
@@ -234,14 +232,15 @@ const Ev = {
  // ---------- sign-in, room ----------
  wrap(Cloud, 'auth', async function (f, a) {
   const kind = a[0], had = E.uid(), r = await f.apply(this, a); if (kind === 'reset') return r; const how = kind === 'google' ? 'google' : 'email';
-  if (E.uid() && E.uid() !== had) { E.ev('auth_result', { ok: true, how, new: !!this.lastNew }); E.tryRoom(); }
-  else if (!E.uid() && this.lastAuthErr) E.ev('auth_result', { how, code: this.lastAuthErr });
+  if (E.uid() && E.uid() !== had) { E.ev('auth_result', { ok: true, how, new: !!this.lastNew }); PurrBoot.open('login', { nw: !!this.lastNew }); E.tryRoom(); }
+  else if (!E.uid() && this.lastAuthErr) { E.ev('auth_result', { how, code: this.lastAuthErr }); PurrBoot.open('authfail', { code: this.lastAuthErr }); }
   return r;
  });
  wrap(Cloud, 'onUser', function (f, a) { if (a[0] && !E.uid()) E.loginAt = Date.now(); return f.apply(this, a); });
  wrap(Cloud, 'signOut', async function (f, a) { const s = E.S, had = E.uid(); if (had) { E.endSession('signout', Date.now()); E.flush(true); } const r = await f.apply(this, a); if (had && s === E.S) { if (E.uid()) s.over = false; else { E.S = E.session(); E.shown = {}; } } return r; });
  Consent.onDone = () => { E.tryRoom(); E.flush(); };
- wrap(UI, 'openWin', function (f, a) { const was = E.visible(a[0]), r = f.apply(this, a); if (!was && a[0] === 'logingate' && E.visible('logingate')) E.ev('gate_view'); return r; });
+ wrap(UI, 'openWin', function (f, a) { const was = E.visible(a[0]), r = f.apply(this, a); if (!was && a[0] === 'logingate' && E.visible('logingate')) { E.ev('gate_view'); PurrBoot.open('gate'); } if (!was && a[0] === 'consent' && E.visible('consent')) { E.askAt = Date.now(); E.ev('consent', { step: 'ask' }); PurrBoot.open('ask'); } return r; });
+ for (const [n, step] of [['agree', 'agree'], ['decline', 'no']]) wrap(Consent, n, function (f, a) { if (this.pending) { E.ev('consent', { step, who: step === 'agree' ? a[0] : '', sec: E.askAt ? (Date.now() - E.askAt) / 1000 : '' }); PurrBoot.open(step); } return f.apply(this, a); });
  wrap(UI, 'closeWin', function (f, a) { const was = E.visible(a[0]), r = f.apply(this, a); if (was) E.closed(a[0]); return r; });
 
  // ---------- English ----------

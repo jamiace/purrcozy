@@ -56,7 +56,7 @@
     Game.startRendering();
     if (typeof Gate !== 'undefined') Gate.start();   // 0.93.12: signed out → login window; signed in → this build's notice once
     // 0.93.12: how long this launch took to reach the room (back office: median entry time); 'fallback' = previous build
-    B.trouble('enter', window.PURR_FALLBACK ? 'fallback' : outcome === 'timeout' ? 'cloud-timeout' : 'ok', '', Math.round(performance.now()));
+    B.trouble('enter', window.PURR_FALLBACK ? 'fallback' : outcome === 'timeout' ? 'cloud-timeout' : 'ok', '', B.spent());
     if (outcome === 'timeout') UI.toast(I18n.s("u_1c228083f513"), 'i_cloud', 7);
   } catch (error) {
     console.error('[Purr Cozy startup]', error);

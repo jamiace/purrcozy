@@ -1,12 +1,13 @@
 # 數據紀錄與計算
 
-遊戲 0.96.0、後台 0.6.1。給開發看；後台每個區塊旁的 i 是給使用者看的說明。
+遊戲 0.97.0、後台 0.7.0。
 
 ## 1. 資料流
 
 | 步驟 | 位置 | 說明 |
 |---|---|---|
 | 事件 | `js/events.js`、`js/events-more.js` → `evt/{批次}` | 同意後才送；關閉分享就不記。欄位清單在兩個檔案開頭。14 個月後由 Firestore TTL（欄位 `exp`）刪除 |
+| 打開遊戲 | `js/purr-boot.js` 的 `open()` → `opens/{亂數}_{步驟}` | 登入、同意前就送，用 REST 直接新增。步驟：open、load、gate、login、ask、agree、room，另有 fail、authfail、no、left。沒有帳號、裝置或訪客編號，亂數只在這次打開有效。關閉分享就不送。14 個月後由 TTL（`exp`）刪除 |
 | 玩家摘要 | `js/user-stat.js` → `users_stat/{uid}` | 註冊時間與方式、來源、里程碑、上線與做英文天數、同意狀態 |
 | 同意紀錄 | `js/consent.js` → `consent/{uid}/log` | 只能新增 |
 | 每日彙總 | `tools/admin-data.js` 的 `DT.job` → `stat_day/{日期}_{份}` | 後台監控分頁每天 06:30 後計算，重算最近 4 天。缺的日子在有「資料與匯出」修改權限的人打開數據頁時補上 |
@@ -22,7 +23,7 @@
 
 - 改公式：把 `V` 加 1，舊版本的日子會重算。
 - 超過 14 個月（425 天）：只留 `sum`，玩家列清空。
-- 刪除帳號：刪除 `evt`（uid）、`users_stat/{uid}`、`consent/{uid}`、`tickets`（uid）後，重算這個帳號上線過的日子，彙總裡就沒有他的列。
+- 刪除帳號：刪除 `evt`（uid）、`users_stat/{uid}`、`consent/{uid}` 後，重算這個帳號上線過的日子，彙總裡就沒有他的列。
 
 ## 3. 公式
 
@@ -45,32 +46,17 @@
 
 | 集合 | 頁面 | 可以改的內建角色 |
 |---|---|---|
-| `milestones` | 實驗與大事記（`_conf` 存階段條件的人工確認） | 管理者、企劃 |
-| `experiments` | 實驗與大事記 | 管理者、企劃 |
+| `milestones` | 大事記 | 管理者、企劃 |
 | `mkt_spend` | 宣傳 | 管理者、行銷 |
-| `costs` | 財務 | 管理者、財務 |
-| `tickets` | 客服 | 管理者、客服 |
 
-## 5. 還沒有的功能
+## 5. 警報
 
-頁面顯示「尚未開始收集」。做功能時送出下面的事件或寫入集合，再在 `StatCore.build` 加上彙總。
+由監控分頁檢查，門檻在「自動警報」頁調整：每日彙總到 08:00 還沒完成、DAU 比上週同一天少 30%（上週至少 20 人）、每人事件量比前 7 天少 50%。
 
-| 功能 | 事件或集合 |
-|---|---|
-| 付費 | `offer_view`、`offer_open`、`parent_consent`、`checkout`、`pay_result`、`deliver`、`refund`、`sub_start`、`sub_renew`、`sub_cancel`；`orders`、`ledger`、`refunds`（只有伺服器能寫） |
-| 家長 | `parent_view`、`parent_child`、`survey` |
-| 班級 | `class_create`、`class_join`、`class_view` |
-| 推播、邀請、活動 | `push_send`、`push_open`；`invite_send`、`invite_join`；`event_view`、`event_join`、`event_done` |
-
-`orders` 至少要有 `state`（`paid` → `delivered`）和 `paidAt`，付款 5 分鐘後還沒發貨會發警報。
-
-## 6. 警報
-
-由監控分頁檢查，門檻在「自動警報」頁調整：每日彙總到 08:00 還沒完成、DAU 比上週同一天少 30%（上週至少 20 人）、每人事件量比前 7 天少 50%、費用到達預算 50%／80%／100%、付款後沒發貨。
-
-## 7. 改版時
+## 6. 改版時
 
 - 新的英文入口按鈕加 `data-en`；因為金幣不夠而不能按的購買按鈕加 `data-short`；商店裡的商品卡加 `data-goods`。
 - 事件參數不能用 `e`、`k`、`t`、`q`（系統保留）。不能放姓名、Email、玩家輸入的文字。
 - 新增商品或任務後執行 `node tools/build-item-names.cjs`，後台才有中文名稱。
+- `purr-boot.js` 的 Firebase 金鑰要和 `firebase-config.js` 一樣（`tests/events.test.cjs` 會檢查）。
 - 測試：`node --test tests/events.test.cjs tests/stat-core.test.cjs`、`node tests/events-walk.cjs`、`node tests/admin-pages.cjs`、`npm run test:rules`。
