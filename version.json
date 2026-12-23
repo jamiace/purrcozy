@@ -1,7 +1,7 @@
 {
   "version": "0.97.0",
   "date": "2026/12/23",
-  "cdnRef": "50e0e99da7eac018594e6a0afdabfe1cad2ff2f4",
+  "cdnRef": "0df6a77366be01dcf3a35988f936e73be6a34c2a",
   "resources": {
     "manifest": "build-manifests/800c0f43.json",
     "checksum": "800c0f43"
