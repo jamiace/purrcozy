@@ -16,10 +16,10 @@
      gc [抽,重複,重複後保留] · gt {稀有度:次數} · go {稀有度:每次抽時公告的千分比加總} · cp [得到,用掉,過期,省下]
      lu [主人升級,寵物升級,到幾級,註冊後第幾天] · lx [考,過] · ts [今天的任務] · td [做完] · tc [領獎] · ta 全部領完 · ah 成就
      so {種類:[成功,失敗]} · tm [[隊伍,類型,成功,出力,人數]] · ct [報名,打到,通過最高階] · st [開始,完成] · al [新一期,打開,看完,下載]
-     gm {小遊戲:[局,過關,中途離開,秒]} · sh {分享:次數} · sp 求助次數 · er {錯誤:次數} · fps [平均,最低] · set {設定:值} · ck 裝置時間偏差（分）
-   訪客列 v：v 訪客 · u 帳號 · s · d · ver · st 走到哪（0 打開 1 載入完 2 看到登入 3 登入 4 進房間）· lp 載入到幾 % · ms 載入毫秒 · nw 新註冊 · ia 內建瀏覽器 · fl 登入失敗代碼 */
+     gm {小遊戲:[局,過關,中途離開,秒]} · sh {分享:次數} · sp 求助次數 · er {錯誤:次數} · fps [平均,最低] · fc 番茄鐘 {start,pause,stop,done:次數, left:停掉時剩幾秒加總} · sg {歌:次數} · ot {其他動作:次數} · set {設定:值} · ck 裝置時間偏差（分）
+   訪客列 v：有 opens 的日子每次打開一列（v＝這次打開的亂數，認不出是誰），以前的日子每位訪客一列。w new 第一次打開・re 打開過但沒登入過・known 登入過 · sec 停了幾秒 · ak 看到同意說明 · no 不同意 · v 訪客 · u 帳號 · s · d · ver · st 走到哪（0 打開 1 載入完 2 看到登入 3 登入 4 同意 5 進房間）· lp 載入到幾 % · ms 載入毫秒 · nw 新註冊 · ia 內建瀏覽器 · fl 登入失敗代碼 */
 (function (root) {
-const V = 1, MIN = 60e3, DAY = 864e5;
+const V = 2, MIN = 60e3, DAY = 864e5;
 const gday = t => new Date(t + 2 * 36e5).toISOString().slice(0, 10);
 const addDay = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * DAY).toISOString().slice(0, 10);
 const diff = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / DAY);
@@ -34,7 +34,7 @@ const ENT_ACT = { room: 1 };   // 待在房間不算「做完一件事」
 const SELF = { learn_menu: 1, practice: 1, again: 1, daily: 1, words: 1 };
 
 // ---------- 一個遊戲日 ----------
-// src: evts（evt 文件）、bday、lsess（都已經是這一天的）、users（Map uid → users_stat）、info（Map uid → {test,group}）、prev（上次算好的列）
+// src: evts（evt 文件）、opens（opens 文件）、bday、lsess（都已經是這一天的）、users（Map uid → users_stat）、info（Map uid → {test,group}）、prev（上次算好的列）
 function build(day, src) {
  const users = src.users || new Map(), info = src.info || new Map(), rows = new Map(), vis = new Map(), S = { day, v: V, ev: 0, batches: 0, errAnon: 0, pcu: 0, acu: 0 };
  const row = u => { let r = rows.get(u); if (!r) { r = { u }; const s = users.get(u), i = info.get(u); if ((s && s.test) || (i && i.test)) r.t = 1; if (i && i.group) r.g = i.group; if (s) { if (s.cwho) r.rl = s.cwho; if (s.grade) r.gr = s.grade; if (s.src || s.camp) r.s = [s.src || '', s.med || '', s.camp || '', s.cont || '']; if (s.lvl) r.lv = s.lvl; } rows.set(u, r); } return r; };
@@ -49,15 +49,17 @@ function build(day, src) {
  for (const L of per.values()) L.ev.sort((a, b) => a.t - b.t || a.q - b.q);
  // 訪客：同一個訪客編號一天一列，取走到最遠
  for (const L of per.values()) for (const e of L.ev) {
-  if (!['page_open', 'load_step', 'gate_view', 'auth_result', 'room_ready'].includes(e.k)) continue;
+  if (!['page_open', 'load_step', 'gate_view', 'auth_result', 'consent', 'room_ready'].includes(e.k)) continue;
   const D = e.D; let v = vis.get(e.vid); if (!v) vis.set(e.vid, v = { v: e.vid, st: 0, lp: 0, s: [D.src, D.med, D.camp, D.cont], d: [D.dev, D.os, D.br, D.pwa ? 1 : 0], ver: D.ver }); if (D.test) v.t = 1; if (D.uid) v.u = D.uid;
   if (e.k === 'page_open') { if (e.inapp) v.ia = String(e.inapp); if (e.src) v.s = [e.src, e.med || '', e.camp || '', e.cont || '']; }
   if (e.k === 'load_step' && !e.fail) { v.lp = Math.max(v.lp, e.p || 0); if (e.p >= 100) { v.st = Math.max(v.st, 1); v.ms = v.ms ? Math.min(v.ms, e.ms || v.ms) : e.ms; } }
   if (e.k === 'load_step' && e.fail) v.lf = 1;
   if (e.k === 'gate_view') v.st = Math.max(v.st, 2);
   if (e.k === 'auth_result') { if (e.ok) { v.st = Math.max(v.st, 3); if (e.new) v.nw = 1; } else v.fl = e.code || 'fail'; }
-  if (e.k === 'room_ready') v.st = 4;
+  if (e.k === 'consent') { v.ak = 1; if (e.step === 'agree') v.st = Math.max(v.st, 4); }
+  if (e.k === 'room_ready') v.st = 5;
  }
+ if ((src.opens || []).length) { vis.clear(); openRows(src.opens, vis); }
  for (const L of per.values()) { if (!L.uid) { for (const e of L.ev) if (e.k === 'error') S.errAnon++; continue; } if (L.ev.some(e => e.k === 'room_ready' || e.k === 'activity_start' || e.k === 'english_start' || e.k === 'session_end')) person(row(L.uid), L.ev, minutes); }
 
  // 使用行為摘要：在線、主動、時段、音樂（分享開著的帳號才有）
@@ -91,6 +93,17 @@ function build(day, src) {
  return { rows: out, vis: [...vis.values()], sum: S };
 }
 
+// 每次打開遊戲（opens）→ 走到最遠的一步
+const OPEN_ST = { open: 0, load: 1, gate: 2, login: 3, agree: 4, room: 5 };
+function openRows(docs, vis) {
+ for (const d of docs) {
+  let v = vis.get(d.o); if (!v) vis.set(d.o, v = { v: d.o, st: 0, lp: 0, s: [d.src, d.med, d.camp, d.cont], d: [d.dev, d.os, d.br, d.pwa ? 1 : 0], ver: d.ver, w: d.who, sec: 0 });
+  v.st = Math.max(v.st, OPEN_ST[d.st] || 0); v.sec = Math.max(v.sec, d.sec || 0); if (d.ver) v.ver = d.ver; if (d.ia) v.ia = d.ia; if (d.test) v.t = 1; if (d.nw) v.nw = 1;
+  if (d.st === 'load') v.ms = d.ms; v.lp = v.st >= 1 ? 100 : Math.max(v.lp, d.p || 0);
+  if (d.st === 'fail') v.lf = 1; if (d.st === 'authfail') v.fl = d.code || 'fail'; if (d.st === 'ask') v.ak = 1; if (d.st === 'no') v.no = 1;
+ }
+}
+
 // 一位玩家一天的事件 → 一列
 function person(r, ev, minutes) {
  const D = ev[ev.length - 1].D; if (ev.some(e => e.D.test)) r.t = 1; if (D.role) r.rl = D.role; if (D.grade) r.gr = D.grade; if (D.src || D.camp) r.s = [D.src, D.med, D.camp, D.cont]; r.d = [D.dev, D.os, D.br, D.pwa ? 1 : 0]; r.ver = D.ver; if (D.lang) r.lang = D.lang;
@@ -110,6 +123,7 @@ function person(r, ev, minutes) {
   case 'english_end': { const x = A('e', 4), k = at(O('ek'), e.kind || 'other', 4); if (e.done) { x[1]++; k[1]++; at(O('eo'), e.en || 'other', 2)[1]++; const s = ev.find(z => z.k === 'english_start' && z.rid === e.rid); if (s && s.en && s.en !== 'other') at(O('x'), s.en + '|' + (s.pos || ''), 5)[3]++; } else if (e.stop) inc(O('es'), String(e.stop).slice(0, 24)); x[2] += e.n || 0; x[3] += e.ok || 0; k[2] += e.n || 0; k[3] += e.ok || 0; r.em = (r.em || 0) + (e.dur || 0) / 60;
    if (e.done) { let nx = 'leave'; for (let j = i + 1; j < ev.length; j++) { const z = ev[j]; if (z.sid !== e.sid || z.k === 'session_end') break; if (z.k === 'english_start') { nx = 'again'; break; } if (z.k === 'activity_start' && z.act !== 'room') { nx = z.act; break; } } inc(O('af'), nx); } break; }
   case 'session_end': r._on = Math.max(r._on || 0, 0); r._d = (r._d || 0) + (e.dur || 0); if (e.on != null) r._a = (r._a || 0) + e.on; if ((e.dur || 0) < 60) r.q1 = (r.q1 || 0) + 1; break;
+  case 'focus': inc(O('fc'), e.step); if (e.step === 'stop') inc(O('fc'), 'left', e.left || 0); break; case 'song': inc(O('sg'), e.id || e.type); break; case 'todo': case 'memo': case 'install': inc(O('ot'), e.k + '_' + e.step); break; case 'lore': case 'trick': inc(O('ot'), e.k); break;
   case 'coin': inc(O(e.amt > 0 ? 'ci' : 'co'), e.why || 'other', Math.abs(e.amt || 0)); r.bl = e.bal; r.lv = e.lvl || r.lv; break;
   case 'goods_seen': for (const k in e.ids || {}) { const g = O('gs'); if (Object.keys(g).length < 150 || k in g) g[k] = e.ids[k]; } break;
   case 'buy': inc(O('by'), e.kind + ':' + e.id, e.n || 1); break;
@@ -123,10 +137,11 @@ function person(r, ev, minutes) {
   case 'story': { const s = A('st', 2); if (e.step === 'start') s[0]++; if (e.step === 'done') s[1]++; break; }
   case 'album': { const a = A('al', 4), i = ['new', 'open', 'read', 'download'].indexOf(e.step); if (i >= 0) a[i]++; break; }
   case 'game': { const g = at(O('gm'), e.id, 4); g[0]++; if (e.res === 'win') g[1]++; if (e.res === 'quit') g[2]++; g[3] += e.sec || 0; break; }
-  case 'share': inc(O('sh'), e.what); break; case 'support': r.sp = (r.sp || 0) + 1; break; case 'error': inc(O('er'), e.kind || 'other'); break; case 'perf': r.fps = [e.fps || 0, e.low || 0]; break; case 'setting': O('set')[e.id] = e.v; break;
-  // 還沒有的功能：先收進同一格，後台有資料就會顯示
-  default: if (/^(parent_|class_|push_|invite_|event_|offer_|sub_|checkout|pay_result|deliver|refund|survey)/.test(e.k)) inc(O('fx'), e.k); }
+  case 'share': inc(O('sh'), e.what); break; case 'support': r.sp = (r.sp || 0) + 1; if (e.step === 'open') inc(O('ot'), 'report'); break; case 'error': inc(O('er'), e.kind || 'other'); break; case 'perf': r.fps = [e.fps || 0, e.low || 0]; break; case 'setting': O('set')[e.id] = e.v; break;
+  }
  }
+ // 沒有送到「離開」的那幾次（分頁還開著、被系統關掉）：用最後一個事件的時間
+ const ended = new Set(ev.filter(e => e.k === 'session_end').map(e => e.sid)); for (const sid of sids) if (!ended.has(sid)) { const l = ev.filter(e => e.sid === sid); r._d = (r._d || 0) + (l[l.length - 1].t - l[0].t) / 1000; }
  r.se = sids.size; r.on = (r._d || 0) / 60; r.ac = Math.max(r._a || 0, r._s || 0) / 60; for (const k of ['_d', '_a', '_s', '_on']) delete r[k];
 }
 // 做完一件事（或觸發）之後，有沒有看到入口、1／3／10 分鐘內有沒有開始當天第一次英文

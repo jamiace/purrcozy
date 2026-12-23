@@ -8,7 +8,7 @@ function load() {
   const ctx = { console: { warn() { } }, setTimeout: () => 0, clearTimeout() { }, crypto: crypto.webcrypto, navigator: { userAgent: 'iPhone', onLine: true, maxTouchPoints: 5 }, performance: { now: () => 1234 },
     localStorage: { getItem: k => ls.has(k) ? ls.get(k) : null, setItem: (k, v) => ls.set(k, String(v)), removeItem: k => ls.delete(k) },
     document: { hidden: false, addEventListener() { } }, addEventListener() { }, Game: { S }, isFreshSave: () => true, Consent: { ok: () => true }, Cloud: { mode: 'firebase', user: { uid: 'u1', provider: 'google.com', created: 1797000000000 } } };
-  ctx.window = ctx; ctx.PURR_BUILD = { version: '0.95.0' };
+  ctx.window = ctx; ctx.PurrBoot = { device: () => ({ dev: 'phone', os: 'ios', br: 'safari', pwa: false }), open() { }, spent: () => 1234, clock: 0 }; ctx.clearInterval = () => { }; ctx.PURR_BUILD = { version: '0.95.0' };
   ctx.LearnLog = { lid: 'anon', ready: async () => !ctx.down, F: { doc: (d, ...p) => p.join('/'), serverTimestamp: () => 'now', setDoc: async (p, d) => { if (sent[p]) throw { code: 'permission-denied' }; sent[p] = d; if (ctx.cut) throw { code: 'unavailable' }; } } };
   vm.createContext(ctx); vm.runInContext(read('js/user-stat.js') + read('js/events.js') + ';globalThis.X={UserStat,Ev};', ctx);
   return Object.assign(ctx.X, { ctx, ls, sent, S });
@@ -35,4 +35,10 @@ test('sharing off: nothing is recorded and what was waiting is thrown away', asy
 test('openings that never finished loading are visits of their own', () => {
   const { Ev, ls } = load(); ls.set('purr-cozy.evt.boot', JSON.stringify([{ k: 'page_open', p: {}, t: 1 }, { k: 'load_step', p: { p: 25 }, t: 2 }, { k: 'page_open', p: {}, t: 3 }, { k: 'load_step', p: { p: 25 }, t: 4 }]));
   Ev.open(); Ev.boot(); const s = Ev.list().map(e => e._s); assert.strictEqual(s[0], s[1]); assert.notStrictEqual(s[1], s[2]); assert.strictEqual(s[2], Ev.S.sid); assert.strictEqual(s[3], Ev.S.sid);
+});
+test('打開遊戲的紀錄：欄位符合規則、沒有編號，金鑰和 firebase-config.js 一樣', () => {
+  const boot = read('js/purr-boot.js'), conf = read('js/firebase-config.js'), get = (t, k) => (t.match(new RegExp(k + "['\"]?\\s*:\\s*['\"]([^'\"]+)")) || [])[1];
+  assert.ok(get(conf, 'apiKey')); assert.strictEqual(get(boot, 'key'), get(conf, 'apiKey')); assert.strictEqual(get(boot, 'project'), get(conf, 'projectId'));
+  const i = boot.indexOf('const d = Object.assign({ v: 1'), body = boot.slice(i, boot.indexOf('}, this.device())', i)); for (const [, k] of body.matchAll(/[{,]\s*(\w+):/g)) if (!['v'].includes(k)) assert.ok(only('validOpen').has(k), k);
+  assert.ok(!/uid|vid|email/.test([...only('validOpen')].join()));
 });

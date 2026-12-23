@@ -8,7 +8,7 @@
 <script>try{const t=localStorage.getItem('purr-admin.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="../js/firebase-config.js"></script>
-<script src="stat-core.js?v=061"></script>
+<script src="stat-core.js?v=070"></script>
 <style>
 :root{color-scheme:light;--hl:#fff3c4;--bg:#f6f2ee;--card:#fffdf9;--ink:#2f2433;--ink2:#6b5a6e;--line:#e6dcd2;--acc:#8c5aa8;--acc2:#d9566f;--good:#3f8a4f;--warn:#b86a12;--chip:#f1e7f6;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--blue:#2f6fc8;--on-acc:#ffffff}
 /* 0.5.12 theme: follows the system until the person picks 淺色／深色 (stored per browser, html[data-theme]) */
@@ -77,7 +77,7 @@ td:first-child,th:first-child{text-align:left}
 .op-light i{width:12px;height:12px;border-radius:50%}.op-light span{font-size:13px;font-weight:700}.op-light small{grid-column:1/-1;color:var(--ink2);font-size:12px}
 .op-f{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 10px}.op-f.op-alert{border-color:var(--acc2)}
 .op-fh{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.op-t{color:var(--on-acc)}
-.op-ev{margin:6px 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.op-why{color:var(--ink2);font-size:13px;margin:4px 0}
+.op-ev{margin:6px 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .op-next{margin:6px 0;padding-left:18px;font-size:14px}.op-next li{margin:3px 0}.op-next .tag{margin-right:6px}.op-f button{margin-top:6px}
 .hidden{display:none!important}
 .mono{font-family:var(--mono);font-size:12px}
@@ -150,7 +150,7 @@ i.cd-p{background:var(--card);border:3px solid var(--ink)}i.cd-a{background:var(
 <body>
 <div id="login">
  <div class="logincard">
-  <h1>呼嚕小窩・後台</h1><p class="muted">學習分析與帳號管理 <span id="ver-login"></span></p>
+  <h1>呼嚕小窩・後台</h1><p class="muted"><span id="ver-login"></span></p>
   <div id="login-inapp" class="note hidden" style="text-align:left"></div>
   <div class="row"><button id="btn-g" class="primary">用 Google 登入</button><button id="btn-email-show">用 Email 登入</button><button id="btn-off">離線模式</button><button class="btn-theme" type="button" aria-label="切換淺色／深色"></button></div>
   <div id="login-msg"></div>
@@ -177,42 +177,38 @@ i.cd-p{background:var(--card);border:3px solid var(--ink)}i.cd-a{background:var(
    <label>年級帶 <select id="f-grade"><option value="">全部</option><option value="e">國小</option><option value="j">國中</option><option value="s1">高一</option><option value="s2">高二</option><option value="s3">高三</option></select></label>
    <label>版本 <select id="f-app"><option value="">全部</option></select></label>
    <label>帳號 <select id="f-acct"><option value="">全部帳號</option></select></label>
-   <label>玩家 <select id="f-who"><option value="all">全部（真人與測試帳號）</option><option value="real" selected>真實玩家</option><option value="test">測試帳號</option></select></label>
+   <label>玩家 <select id="f-who"><option value="all">全部</option><option value="real" selected>真實玩家</option><option value="test">測試帳號</option></select></label>
    <label title="玩家帳號的「群組」欄位；先到玩家帳號頁按「讀取玩家」">批次 <select id="f-cohort"><option value="">全部批次</option></select></label>
    <label>單字最少作答數 <input type="number" id="f-min" value="20" min="1" style="width:70px"></label>
    <button id="btn-apply" class="primary">套用</button>
   </div>
 </div></details></section>
    <section id="dt-bar" class="hidden"><div class="row"><select id="dt-span" aria-label="期間"></select><button id="dt-prev" aria-label="往前">◀</button><input type="date" id="dt-from" aria-label="開始"><span>–</span><input type="date" id="dt-to" aria-label="結束"><button id="dt-next" aria-label="往後">▶</button><span class="muted" id="dt-range-note"></span><button id="dt-reload">更新數字</button><span class="muted" id="dt-msg"></span></div>
-    <div class="row"><select id="dt-who" aria-label="玩家"></select><select id="dt-src" aria-label="來源"></select><select id="dt-role" aria-label="身分"></select><select id="dt-gr" aria-label="年級"></select><select id="dt-grp" aria-label="批次"></select><select id="dt-dev" aria-label="裝置"></select><select id="dt-ver" aria-label="版本"></select><select id="dt-nu" aria-label="新舊玩家"></select><select id="dt-how" aria-label="加入方式"></select><select disabled aria-label="付費"><option>付費：尚未開始收集</option></select><button id="dt-clear">清除篩選</button></div><p class="why" id="dt-note2" style="margin:0"></p></section>
+    <div class="row"><select id="dt-who" aria-label="玩家"></select><select id="dt-src" aria-label="來源"></select><select id="dt-role" aria-label="身分"></select><select id="dt-gr" aria-label="年級"></select><select id="dt-grp" aria-label="批次"></select><select id="dt-dev" aria-label="裝置"></select><select id="dt-ver" aria-label="版本"></select><select id="dt-nu" aria-label="新舊玩家"></select><select id="dt-how" aria-label="加入方式"></select><button id="dt-clear">清除篩選</button></div><p class="why" id="dt-note2" style="margin:0"></p></section>
    <div class="page hidden dt-page" data-page="ov"><div id="ov-body"></div></div>
    <div class="page hidden dt-page" data-page="retain"><div id="retain-body"></div></div>
    <div class="page hidden dt-page" data-page="conv"><div id="conv-body"></div></div>
    <div class="page hidden dt-page" data-page="content"><div id="content-body"></div></div>
    <div class="page hidden dt-page" data-page="mkt"><div id="mkt-body"></div></div>
    <div class="page hidden dt-page" data-page="qa"><div id="qa-body"></div></div>
-   <div class="page hidden dt-page" data-page="cs"><div id="cs-body"></div></div>
    <div class="page hidden dt-page" data-page="plan"><div id="plan-body"></div></div>
-   <div class="page hidden dt-page" data-page="fin"><div id="fin-body"></div></div>
-   <div class="page hidden dt-page" data-page="family"><div id="family-body"></div></div>
    <div class="page hidden" data-page="dashboard">
     <section id="empty-dash"><h2>還沒有資料</h2><button class="primary" onclick="Admin.go('data')">前往資料與匯出</button></section>
     <section id="s-overview"><h2>總覽</h2><div class="kpis" id="kpis"></div><div class="chart" style="margin-top:12px"><canvas id="c-daily"></canvas></div></section>
-    <section><h2>快速前往</h2><div class="cards"><div class="card" onclick="Admin.go('analysis','s-calib')"><b>模型校正</b><span class="muted">預測準不準、偏在哪、建議怎麼調</span></div><div class="card" onclick="Admin.go('analysis','s-words')"><b>單字難度</b><span class="muted">每個字的實測答對率與程度是否標錯</span></div><div class="card" onclick="Admin.go('analysis','s-forget')"><b>遺忘曲線</b><span class="muted">複習間隔是否合適</span></div><div class="card" onclick="Admin.go('analysis','s-retain')"><b>留存</b><span class="muted">新玩家有沒有回來</span></div><div class="card" onclick="Admin.go('analysis','s-confuse')"><b>易混淆與拼錯</b><span class="muted">最常選錯、拼錯的字</span></div></div></section>
    </div>
    <div class="page hidden" data-page="oprep">
     <section><h2>營運報告</h2>
-     <div class="row"><label>報告 <select id="op-mode"><option value="day">每日</option><option value="week">每週（週一起）</option></select></label><button id="op-prev" aria-label="上一期">◀</button><input type="date" id="op-day" aria-label="日期"><button id="op-next" aria-label="下一期">▶</button><label>對象 <select id="op-who"><option value="all">全部（真人與測試帳號）</option><option value="real" selected>真實玩家</option><option value="test">測試帳號</option></select></label><button id="op-copy">複製成文字</button><button id="op-dl">下載文字檔</button><span class="muted" id="op-msg"></span></div>
+     <div class="row"><label>報告 <select id="op-mode"><option value="day">每日</option><option value="week">每週（週一起）</option></select></label><button id="op-prev" aria-label="上一期">◀</button><input type="date" id="op-day" aria-label="日期"><button id="op-next" aria-label="下一期">▶</button><label>對象 <select id="op-who"><option value="all">全部</option><option value="real" selected>真實玩家</option><option value="test">測試帳號</option></select></label><button id="op-copy">複製成文字</button><button id="op-dl">下載文字檔</button><span class="muted" id="op-msg"></span></div>
      <div id="op-src" class="row" style="margin-top:8px"></div></section>
     <div id="op-out"></div>
    </div>
-   <div class="page hidden" data-page="analysis"><div class="sub" data-sub="s-words"><section id="s-words"><h2>單字實測難度<span class="tip" tabindex="0" data-tip="可能標錯＝答對率和同程度、同題型的平均差很多（已依題型組合算期望）。點表頭排序。">i</span></h2>
+   <div class="page hidden" data-page="analysis"><div class="sub" data-sub="s-words"><section id="s-words"><h2>單字實測難度<span class="tip" tabindex="0" data-tip="可能標錯＝和同程度、同題型的平均差很多">i</span></h2>
   <div class="row" style="margin-bottom:8px"><input type="text" id="w-search" placeholder="搜尋單字"><label><input type="checkbox" id="w-flag"> 只看可能標錯的</label><button id="w-csv">下載 CSV</button></div>
   <div class="tbl"><table id="t-words"></table></div></section></div>
 <div class="sub" data-sub="s-matrix"><section id="s-matrix"><h2>程度 × 題型</h2><p class="note hidden" id="matrix-need"></p><div class="grid2"><div class="tbl"><table id="t-matrix"></table></div><div class="chart"><canvas id="c-level"></canvas></div></div><h3>年級帶 × 題型<span class="tip" tabindex="0" data-tip="只含 0.92.45 以後的紀錄">i</span></h3><div class="tbl"><table id="t-grade"></table></div></section></div>
 <div class="sub" data-sub="s-confuse"><section id="s-confuse"><h2>易混淆字與拼錯</h2><div class="grid2"><div><h3>選擇題：答案 → 被誤選的字</h3><p class="why" id="pairs-note"></p><div class="tbl"><table id="t-pairs"></table></div><h3 style="margin-top:12px">最常被誤選的字（不論題目）</h3><div class="tbl"><table id="t-lure"></table></div></div><div><h3>拼字：常見錯誤類型</h3><div class="chart"><canvas id="c-spell"></canvas></div><div class="tbl" style="margin-top:8px"><table id="t-spell"></table></div></div></div></section></div>
-<div class="sub" data-sub="s-forget"><section id="s-forget"><h2>遺忘曲線<span class="tip" tabindex="0" data-tip="到期時答對率理想 80–90%：太高可拉長間隔，太低要縮短。目前間隔：盒1→1天、2→2、3→4、4→7、5→15。">i</span></h2><p class="note hidden" id="forget-need"></p><div class="chart" style="height:300px"><canvas id="c-forget"></canvas></div><div class="tbl" style="margin-top:8px"><table id="t-forget"></table></div></section></div>
-<div class="sub" data-sub="s-calib"><section id="s-calib"><h2>模型校正<span class="tip" tabindex="0" data-tip="比較遊戲出題前猜的答對率和實際結果">i</span></h2>
+<div class="sub" data-sub="s-forget"><section id="s-forget"><h2>遺忘曲線<span class="tip" tabindex="0" data-tip="理想 80–90%。目前間隔：盒1→1天、2→2、3→4、4→7、5→15">i</span></h2><p class="note hidden" id="forget-need"></p><div class="chart" style="height:300px"><canvas id="c-forget"></canvas></div><div class="tbl" style="margin-top:8px"><table id="t-forget"></table></div></section></div>
+<div class="sub" data-sub="s-calib"><section id="s-calib"><h2>模型校正</h2>
   <div class="row calib-ctl"><label>資料 <select id="cal-scope"><option value="all">全部作答</option><option value="adaptive">只看平常練習（不含升級考、故事、重練）</option></select></label>
    <label>分組 <select id="cal-bins"><option value="10">10 組</option><option value="15" selected>15 組</option><option value="20">20 組</option></select></label></div>
   <div id="cal-verdict" class="cal-verdict"></div>
@@ -220,10 +216,10 @@ i.cd-p{background:var(--card);border:3px solid var(--ink)}i.cd-a{background:var(
   <h3 style="margin-top:18px">各題型：遊戲猜的 vs 實際</h3>
   <p class="why"><span class="cd-key"><i class="cd-p"></i>遊戲猜的答對率</span><span class="cd-key"><i class="cd-a"></i>實際答對率</span>　● 在左＝<b class="cd-o">太樂觀</b>、在右＝<b class="cd-u">太悲觀</b></p>
   <div id="cal-dumb" class="cal-dumb"></div>
-  <h3 style="margin-top:18px">依猜的答對率分組<span class="tip" tabindex="0" data-tip="柱＝實際答對率，◆＝遊戲猜的；柱比 ◆ 矮＝比預期難。題數少的組僅供參考。">i</span></h3>
+  <h3 style="margin-top:18px">依猜的答對率分組</h3>
   <div class="row" id="cal-tabs" style="margin-bottom:6px"></div>
   <div class="chart chart-lg"><canvas id="c-calib"></canvas></div>
-  <h3 style="margin-top:18px">每週變化<span class="tip" tabindex="0" data-tip="兩條線越近越好">i</span></h3>
+  <h3 style="margin-top:18px">每週變化</h3>
   <div class="chart chart-lg"><canvas id="c-calib-trend"></canvas></div>
   <h3 style="margin-top:18px">建議怎麼調</h3>
   <div id="cal-actions" class="note"></div>
@@ -232,16 +228,15 @@ i.cd-p{background:var(--card);border:3px solid var(--ink)}i.cd-a{background:var(
   <details class="cal-adv"><summary>進階數據</summary>
    <div class="kpis" id="calib-kpis-adv" style="margin-top:10px"></div>
    <div id="calib-text" class="note" style="margin-top:12px"></div>
-   <p class="why"><b>名詞</b>：偏差＝實際 − 預測（百分點，負＝高估）；95% 區間沒碰到 0 才算「確定」；Brier 越小越好，要和「只猜平均」的基準比；BSS＞0 才比只猜平均準；校正斜率理想是 1（&lt;1 預測太極端、&gt;1 太保守）；ECE＝各組實際與預測差距的加權平均；HL χ² 的 p&lt;0.05 代表各組有系統性偏差。</p>
-   <h4>偏差圖：實際 − 預測<span class="tip" tabindex="0" data-tip="直線段＝95% 信賴區間，灰帶＝±5 點">i</span></h4>
+   <h4>偏差圖：實際 − 預測<span class="tip" tabindex="0" data-tip="直線段＝95% 信賴區間">i</span></h4>
    <div class="chart chart-xl"><canvas id="c-calib-gap"></canvas></div>
    <h4>預測值分布</h4>
    <div class="chart chart-lg"><canvas id="c-calib-hist"></canvas></div>
    <h4>依技能</h4><div class="tbl"><table id="t-calib-skill"></table></div>
-   <h4>依單字程度<span class="tip" tabindex="0" data-tip="建議 Δd 正值＝比模型以為的難，d 應加大（d 刻度，難度項 0.75 × d）">i</span></h4>
+   <h4>依單字程度<span class="tip" tabindex="0" data-tip="正值＝比模型以為的難">i</span></h4>
    <div class="tbl"><table id="t-calib-level"></table></div>
    <h4>依年級帶</h4><div class="tbl"><table id="t-calib-grade"></table></div>
-   <h4>依入口<span class="tip" tabindex="0" data-tip="升級考、故事刻意加難，預測通常偏高，不列入 85% 目標">i</span></h4><div class="tbl"><table id="t-calib-kind"></table></div>
+   <h4>依入口<span class="tip" tabindex="0" data-tip="升級考、故事不列入 85% 目標">i</span></h4><div class="tbl"><table id="t-calib-kind"></table></div>
    <h4>整體修正公式</h4><div id="calib-fix" class="note"></div>
   </details>
  </section></div>
@@ -253,30 +248,28 @@ i.cd-p{background:var(--card);border:3px solid var(--ink)}i.cd-a{background:var(
   </div>
   <h3 style="margin-top:16px">每週趨勢與成長<span class="tip" tabindex="0" data-tip="左：每週平均；右：相隔 7 天以上玩家的變化（正＝進步）">i</span></h3>
   <div class="grid2"><div class="chart chart-lg"><canvas id="c-grade-trend"></canvas></div><div class="chart chart-lg"><canvas id="c-grade-growth"></canvas></div></div>
-  <h3 style="margin-top:16px">每日完成率<span class="tip" tabindex="0" data-tip="當天有學習的玩家中完成小測的比例">i</span></h3><div class="chart"><canvas id="c-grade-daily"></canvas></div>
-  <h3 style="margin-top:16px">題目難度是否標得準<span class="tip" tabindex="0" data-tip="橫軸＝b − θ（年級）。實線＝實際、虛線＝預測；實線偏低＝單字比標的難">i</span></h3>
+  <h3 style="margin-top:16px">每日完成率</h3><div class="chart"><canvas id="c-grade-daily"></canvas></div>
+  <h3 style="margin-top:16px">題目難度是否標得準<span class="tip" tabindex="0" data-tip="實線＝實際，虛線＝預測">i</span></h3>
   <p class="note hidden" id="fit-need"></p><div class="chart chart-lg"><canvas id="c-grade-fit"></canvas></div>
-  <h3 style="margin-top:16px">單字年級修正建議<span class="tip" tabindex="0" data-tip="Δg 正＝應調高；至少 12 次作答。CSV 可套回 vocab.json 的 grade_num">i</span></h3>
+  <h3 style="margin-top:16px">單字年級修正建議<span class="tip" tabindex="0" data-tip="正＝應調高；至少 12 次作答">i</span></h3>
   <div class="row" style="margin-bottom:8px"><label><input type="checkbox" id="gw-flag"> 只看 |Δg| ≥ 1 的字</label><button id="gw-csv">下載 CSV</button><span class="muted" id="gw-note"></span></div>
   <div class="tbl"><table id="t-grade-words"></table></div>
  </section></div>
 <div class="sub" data-sub="s-kinds"><section id="s-kinds"><h2>哪個入口學得最好</h2><div class="tbl"><table id="t-kinds"></table></div></section></div>
-<div class="sub" data-sub="s-drop"><section id="s-drop"><h2>在哪裡放棄</h2><div class="grid2"><div class="chart"><canvas id="c-drop"></canvas></div><div class="tbl"><table id="t-drop"></table></div></div><h3 style="margin-top:16px">放棄時正在作答的題型<span class="tip" tabindex="0" data-tip="離開率＝未作答就離開 ÷（已作答＋未作答就離開）">i</span></h3><p class="note hidden" id="dropq-need"></p><div class="tbl"><table id="t-dropq"></table></div></section></div>
-<div class="sub" data-sub="s-retain"><section id="s-retain"><h2>留存與習慣<span class="tip" tabindex="0" data-tip="期間內首次學習的玩家，看隔天、第 7–13 天、第 28–34 天有沒有回來">i</span></h2><div class="grid2"><div class="tbl"><table id="t-retain"></table></div><div class="chart"><canvas id="c-hour"></canvas></div></div>
-<h3 style="margin-top:14px">依批次與年級：第 1／7／14 天回來率<span class="tip" tabindex="0" data-tip="目標：第 1 天 ≥ 40%、第 7 天 ≥ 20%。需先讀取玩家">i</span></h3><div class="tbl"><table id="t-retain-co"></table></div></section></div>
+<div class="sub" data-sub="s-drop"><section id="s-drop"><h2>在哪裡放棄</h2><div class="grid2"><div class="chart"><canvas id="c-drop"></canvas></div><div class="tbl"><table id="t-drop"></table></div></div><h3 style="margin-top:16px">放棄時正在作答的題型<span class="tip" tabindex="0" data-tip="離開率＝沒作答就離開的比例">i</span></h3><p class="note hidden" id="dropq-need"></p><div class="tbl"><table id="t-dropq"></table></div></section></div>
 <div class="sub" data-sub="s-typo"><section id="s-typo"><h2>貓咪打字（Meow Typo）</h2><div class="kpis" id="typo-kpis"></div><p class="why" id="typo-note" style="margin-top:8px"></p><div class="tbl" style="margin-top:8px"><table id="t-typo"></table></div></section></div>
 <div class="sub" data-sub="s-keep"><div id="dt-keep"></div></div>
-<div class="sub" data-sub="s-help"><section id="s-help"><h2>提示與重聽<span class="tip" tabindex="0" data-tip="0.92.45 前無法區分首字母提示和無提示，單獨列一行；重聽不含自動播放">i</span></h2><div class="tbl"><table id="t-help"></table></div></section></div></div>
+<div class="sub" data-sub="s-help"><section id="s-help"><h2>提示與重聽<span class="tip" tabindex="0" data-tip="重聽不含自動播放">i</span></h2><div class="tbl"><table id="t-help"></table></div></section></div></div>
    <div class="page hidden" data-page="behavior">
     <section><h2>使用行為<span class="tip" tabindex="0" data-tip="人次＝一人一天算一次">i</span></h2>
      <div class="row" style="margin-bottom:8px"><label>期間 <select id="bh-span"></select></label><button id="bh-prev" title="往前一段">◀</button><label>從 <input type="date" id="bh-from"></label><label>到 <input type="date" id="bh-to"></label><button id="bh-next" title="往後一段">▶</button><span class="muted" id="bh-range-note"></span></div>
-     <div class="row" style="margin-bottom:8px"><label>對象 <select id="bh-who"><option value="all">全部（真人與測試帳號）</option><option value="real" selected>真實玩家</option><option value="test">測試帳號</option></select></label>
+     <div class="row" style="margin-bottom:8px"><label>對象 <select id="bh-who"><option value="all">全部</option><option value="real" selected>真實玩家</option><option value="test">測試帳號</option></select></label>
       <label>玩家 <select id="bh-user"><option value="">全部玩家（綜合）</option></select></label>
       <button id="bh-reload" class="primary">從 Firestore 讀取</button><button id="bh-demo">示範資料</button><button id="bh-csv">下載玩家表（CSV）</button></div>
      <p class="muted" id="bh-note">尚未載入</p><p class="note" id="bh-sel-note"></p><div class="kpis" id="bh-kpis"></div></section>
-    <section><h2>每天有多少人、玩多久<span class="tip" tabindex="0" data-tip="超過 92 天改成每週一根；在線＝畫面開著的時間">i</span></h2><div class="chart" style="height:260px"><canvas id="c-bh-daily"></canvas></div></section>
-    <section><h2>玩的時候在做什麼<span class="tip" tabindex="0" data-tip="只算主動操作時間，每分鐘算正在用的視窗；括號＝人數，灰色＝全體">i</span></h2><p class="muted" id="bh-share-note"></p><div class="chart" style="height:320px"><canvas id="c-bh-share"></canvas></div></section>
-    <section><h2>背景陪伴：音樂與番茄鐘<span class="tip" tabindex="0" data-tip="音樂＝實際播放分鐘（背景也算），可能比在線長">i</span></h2><div class="chart" style="height:240px"><canvas id="c-bh-bg"></canvas></div></section>
+    <section><h2>每天有多少人、玩多久<span class="tip" tabindex="0" data-tip="在線＝畫面開著的時間">i</span></h2><div class="chart" style="height:260px"><canvas id="c-bh-daily"></canvas></div></section>
+    <section><h2>玩的時候在做什麼<span class="tip" tabindex="0" data-tip="只算主動操作的時間；括號＝人數，灰色＝全體">i</span></h2><p class="muted" id="bh-share-note"></p><div class="chart" style="height:320px"><canvas id="c-bh-share"></canvas></div></section>
+    <section><h2>背景陪伴：音樂與番茄鐘<span class="tip" tabindex="0" data-tip="背景播放也算">i</span></h2><div class="chart" style="height:240px"><canvas id="c-bh-bg"></canvas></div></section>
     <section><h2>上線時段（星期 × 小時）</h2><div class="row" style="margin-bottom:8px"><label>格子顯示 <select id="bh-heat-mode"><option value="people">不重複人數</option><option value="min">在線分鐘</option></select></label></div><div class="tbl" style="max-height:none"><table id="bh-heat" class="heat"></table></div></section>
     <section><h2>玩法細節<span class="tip" tabindex="0" data-tip="長條＝次數，括號＝人數">i</span></h2><div class="grid2">
      <div><h3>小遊戲（開局次數）</h3><div class="chart" style="height:260px"><canvas id="c-bh-mini"></canvas></div></div>
@@ -288,17 +281,17 @@ i.cd-p{background:var(--card);border:3px solid var(--ink)}i.cd-a{background:var(
     <section><h2>每位玩家<span class="tip" tabindex="0" data-tip="陪伴＝音樂占在線一半以上或番茄鐘占三成以上">i</span></h2><div class="tbl" style="max-height:640px"><table id="t-bh-users"></table></div></section>
    </div>
    <div class="page hidden" data-page="contest">
-    <section><h2>程度挑戰賽<span class="tip" tabindex="0" data-tip="每階 15 題答對 11 題突破。每讀一次＝參加人數次讀取">i</span></h2>
-     <div class="row" style="margin-bottom:8px"><label>週 <select id="ct-wk"></select></label><label>對象 <select id="ct-board"><option value="all">全部（真人與測試帳號）</option><option value="rows">真實玩家</option><option value="test">測試帳號</option></select></label>
+    <section><h2>程度挑戰賽<span class="tip" tabindex="0" data-tip="每階 15 題答對 11 題突破">i</span></h2>
+     <div class="row" style="margin-bottom:8px"><label>週 <select id="ct-wk"></select></label><label>對象 <select id="ct-board"><option value="all">全部</option><option value="rows">真實玩家</option><option value="test">測試帳號</option></select></label>
       <button id="ct-load" class="primary">從 Firestore 讀取</button><button id="ct-demo">示範資料</button><button id="ct-csv">下載 CSV</button></div>
      <p class="muted" id="ct-note">尚未載入</p><div class="kpis" id="ct-kpis"></div></section>
-    <section><h2>突破到哪一階<span class="tip" tabindex="0" data-tip="左：最好成績分布；右：突破到該階以上的比例">i</span></h2><div class="grid2"><div class="chart"><canvas id="c-ct-dist"></canvas></div><div class="chart"><canvas id="c-ct-reach"></canvas></div></div></section>
+    <section><h2>突破到哪一階</h2><div class="grid2"><div class="chart"><canvas id="c-ct-dist"></canvas></div><div class="chart"><canvas id="c-ct-reach"></canvas></div></div></section>
     <section><h2>排行<span class="tip" tabindex="0" data-tip="階數 → 答對率 → 先到">i</span></h2><p class="note" id="ct-rank-note"></p><div class="tbl" style="max-height:640px"><table id="t-ct"></table></div></section>
    </div>
    <div class="page hidden" data-page="reports">
-    <section><h2>問題回報<span class="tip" tabindex="0" data-tip="改狀態後玩家在遊戲裡看得到">i</span></h2>
+    <section><h2>問題回報</h2>
      <div class="row" style="margin-bottom:8px"><label>狀態 <select id="rp-status"><option value="">全部</option><option value="new" selected>新收到</option><option value="doing">處理中</option><option value="done">已處理</option><option value="wontfix">先不處理</option></select></label>
-      <label>類型 <select id="rp-cat"><option value="">全部</option></select></label><label>對象 <select id="rp-who"><option value="all">全部（真人與測試帳號）</option><option value="real">真實玩家</option><option value="test">測試帳號</option></select></label>
+      <label>類型 <select id="rp-cat"><option value="">全部</option></select></label><label>對象 <select id="rp-who"><option value="all">全部</option><option value="real">真實玩家</option><option value="test">測試帳號</option></select></label>
       <label>搜尋 <input type="text" id="rp-q" style="width:160px" placeholder="字、單字、編號"></label>
       <button id="rp-load" class="primary">從 Firestore 讀取</button><button id="rp-demo">示範資料</button><button id="rp-csv">下載 CSV</button><button id="rp-copy">複製成文字（給 AI 整理）</button></div>
      <p class="muted" id="rp-note">尚未載入</p><div class="kpis" id="rp-kpis"></div></section>
@@ -308,18 +301,18 @@ i.cd-p{background:var(--card);border:3px solid var(--ink)}i.cd-a{background:var(
       <label style="flex:1">備註（只有後台看得到） <textarea id="rp-d-note" rows="2" style="width:100%" maxlength="1000"></textarea></label><button id="rp-d-save" class="primary">儲存</button></div><p class="muted" id="rp-d-msg"></p></section>
    </div>
    <div class="page hidden" data-page="alerts">
-    <section><h2>自動警報<span class="tip" tabindex="0" data-tip="監控電腦開著後台時自動檢查，用 Telegram 通知；同種警報 30 分鐘內只通知一次">i</span></h2>
+    <section><h2>自動警報</h2>
      <div class="row" style="margin-bottom:8px"><label>狀態 <select id="al-status"><option value="">全部</option><option value="new" selected>未處理</option><option value="ack">處理中</option><option value="done">已處理</option></select></label>
       <label>等級 <select id="al-level"><option value="">全部</option><option value="urgent">緊急</option><option value="warn">警告</option><option value="info">資訊</option></select></label>
       <button id="al-load" class="primary">重新讀取</button></div>
      <p class="muted" id="al-note">尚未載入</p><div class="kpis" id="al-kpis"></div></section>
-    <section><h2>警報紀錄<span class="tip" tabindex="0" data-tip="最近 300 則；次數＝冷卻期間又發生的次數。勾選多則可以一次改狀態">i</span></h2>
+    <section><h2>警報紀錄</h2>
      <div class="row hidden" id="al-bulk" style="margin-bottom:8px"><b id="al-bulk-n">已選 0 則</b><label>改成 <select id="al-bulk-st"><option value="done">已處理</option><option value="ack">處理中</option><option value="new">未處理</option></select></label><button id="al-bulk-go" class="primary">套用到選取的警報</button><button id="al-bulk-clear">取消選取</button><span class="muted" id="al-bulk-msg"></span></div>
      <div class="tbl" style="max-height:460px"><table id="t-al"></table></div></section>
     <section id="al-detail" class="hidden"><h2 id="al-d-title">警報內容</h2><pre id="al-d-body" style="white-space:pre-wrap;margin:0"></pre><p class="muted" id="al-d-meta"></p>
      <div class="row" style="margin-top:10px;align-items:flex-start"><label>狀態 <select id="al-d-status"><option value="new">未處理</option><option value="ack">處理中</option><option value="done">已處理</option></select></label>
       <label style="flex:1">備註 <textarea id="al-d-note" rows="2" style="width:100%" maxlength="1000"></textarea></label><button id="al-d-save" class="primary">儲存</button></div><p class="muted" id="al-d-msg"></p></section>
-    <section><h2>我的接收設定<span class="tip" tabindex="0" data-tip="先綁定 Telegram 再發送測試。勿擾時段只發緊急">i</span></h2>
+    <section><h2>我的接收設定</h2>
      <div class="row"><label><input type="checkbox" id="al-s-on"> 接收警報</label>
       <label>最低等級 <select id="al-s-min"><option value="urgent">只收緊急</option><option value="warn">警告以上</option><option value="info">全部（資訊只在每日摘要）</option></select></label>
       <label>勿擾 <input type="time" id="al-s-qf" style="width:110px"> 到 <input type="time" id="al-s-qt" style="width:110px"></label></div>
@@ -328,7 +321,7 @@ i.cd-p{background:var(--card);border:3px solid var(--ink)}i.cd-a{background:var(
      <div class="row hidden"><label><input type="checkbox" id="al-s-lineon"> LINE</label><label><input type="checkbox" id="al-s-linewarn"> 警告也用 LINE</label><span class="muted" id="al-s-linest"></span><button id="al-s-linebind">綁定 LINE</button><button id="al-s-lineun">解除</button></div>
      <div id="al-s-code" class="hidden" style="border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin:8px 0"></div>
      <div class="row"><button id="al-s-save" class="primary">儲存設定</button><button id="al-s-test">發送測試給我</button></div><p class="muted" id="al-s-msg"></p></section>
-    <section><h2>系統狀態<span class="tip" tabindex="0" data-tip="每 5 分鐘回報；超過 10 分鐘沒回報＝監控電腦或分頁沒在跑">i</span></h2>
+    <section><h2>系統狀態<span class="tip" tabindex="0" data-tip="超過 10 分鐘沒回報＝監控沒在跑">i</span></h2>
      <div class="row"><button id="al-st-load">重新整理</button></div>
      <div class="kpis" id="al-st-kpis"></div><p class="muted" id="al-st-msg"></p>
      <div id="am-box" class="hidden" style="border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin-top:10px"><b>用這台電腦當監控主機</b>（只有最高管理者看得到）
@@ -341,26 +334,26 @@ i.cd-p{background:var(--card);border:3px solid var(--ink)}i.cd-a{background:var(
     <section><h2>玩家卡住事件（最近 24 小時）</h2>
      <div class="row"><button id="al-tr-load">讀取</button><label>種類 <select id="al-tr-kind"><option value="">全部（不含進房間）</option><option value="enter">進房間</option></select></label></div>
      <div class="kpis" id="al-tr-kpis"></div><div class="tbl" style="max-height:420px"><table id="t-al-tr"></table></div></section>
-    <section><h2>門檻設定<span class="tip" tabindex="0" data-tip="留空＝預設值（框內灰字）；最高管理者可改，約 5 分鐘生效">i</span></h2>
+    <section><h2>門檻設定<span class="tip" tabindex="0" data-tip="留空＝預設值">i</span></h2>
      <div id="al-cfg"></div>
      <div class="row" style="margin-top:8px"><button id="al-cfg-save" class="primary">儲存門檻</button></div><p class="muted" id="al-cfg-msg"></p></section>
    </div>
    <div class="page hidden" data-page="stress">
-    <section><h2>壓力測試<span class="tip" tabindex="0" data-tip="tools/stress/ 的 bot 每分鐘回報一筆數據（資料在壓測區 env/load/，和正式資料分開）。開著這頁每 30 秒自動更新">i</span></h2>
+    <section><h2>壓力測試</h2>
      <div class="row"><label>壓測 <select id="st-run" style="min-width:260px"></select></label><button id="st-load" class="primary">重新整理</button><button id="st-stop">停止這次壓測</button><button id="st-csv">下載 CSV</button></div>
      <p class="muted" id="st-note">尚未載入</p><div class="kpis" id="st-kpis"></div></section>
-    <section><h2>每個 bot 正在做什麼<span class="tip" tabindex="0" data-tip="每個 bot 每分鐘回報一次自己的狀態；點一列看細節">i</span></h2>
+    <section><h2>每個 bot 正在做什麼</h2>
      <div id="st-acts" style="display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px"></div>
      <div class="row"><input id="st-bq" placeholder="找 bot 編號或動作，例如 23" style="min-width:200px"><select id="st-bf"><option value="">全部</option><option value="on">在線</option><option value="off">不在線</option><option value="err">有錯誤</option></select><span class="muted" id="st-bn"></span></div>
      <div id="st-bd" class="note hidden"></div>
      <div class="tbl" style="max-height:520px"><table id="t-st-bots"></table></div></section>
     <section><h2>在線 bot</h2><div class="chart"><canvas id="c-st-bots"></canvas></div></section>
     <section><h2>Firestore 讀寫（每分鐘，計費次數）<span class="tip" tabindex="0" data-tip="讀＝讀到的文件數（查詢沒結果也算 1）；寫＝寫入的文件數">i</span></h2><div class="chart"><canvas id="c-st-rw"></canvas></div></section>
-    <section><h2>回應時間 p95（毫秒）與錯誤<span class="tip" tabindex="0" data-tip="每分鐘各組 bot 的 p95 取最大值；長條＝這分鐘的錯誤次數">i</span></h2><div class="chart"><canvas id="c-st-lat"></canvas></div></section>
-    <section><h2>各種操作<span class="tip" tabindex="0" data-tip="整次壓測累計；p50／p95／p99＝各分鐘數值的中位數，最大＝整次最慢的一次">i</span></h2><div class="tbl" style="max-height:460px"><table id="t-st-ops"></table></div></section>
+    <section><h2>回應時間 p95（毫秒）與錯誤<span class="tip" tabindex="0" data-tip="長條＝錯誤次數">i</span></h2><div class="chart"><canvas id="c-st-lat"></canvas></div></section>
+    <section><h2>各種操作<span class="tip" tabindex="0" data-tip="各分鐘數值的中位數；最大＝最慢的一次">i</span></h2><div class="tbl" style="max-height:460px"><table id="t-st-ops"></table></div></section>
     <section><h2>錯誤代碼</h2><div class="tbl"><table id="t-st-codes"></table></div></section>
    </div>
-   <div class="page hidden" data-page="ai"><section id="s-ai"><h2>AI 分析報告<span class="tip" tabindex="0" data-tip="只送統計摘要（不含玩家 ID）；金鑰只存在這台電腦">i</span></h2>
+   <div class="page hidden" data-page="ai"><section id="s-ai"><h2>AI 分析報告</h2>
   <div class="row">
    <label>服務 <select id="ai-provider"><option value="anthropic">Claude（Anthropic）</option><option value="openai">ChatGPT（OpenAI）</option></select></label>
    <label>模型 <input type="text" id="ai-model" list="ai-models" style="width:220px"></label><datalist id="ai-models"></datalist>
@@ -369,7 +362,7 @@ i.cd-p{background:var(--card);border:3px solid var(--ink)}i.cd-a{background:var(
   </div>
   <div class="row" style="margin-top:8px">
    <label>報告重點 <select id="ai-focus"><option value="all">完整報告</option><option value="content">給編輯：單字與題目</option><option value="product">給產品：留存與玩法</option><option value="model">給工程：模型與複習間隔</option></select></label>
-   <label>補充說明 <input type="text" id="ai-extra" style="width:360px" placeholder="例如：這週剛把每日任務從 20 字改成 15 字"></label>
+   <label>補充說明 <input type="text" id="ai-extra" style="width:360px" ></label>
    <button id="ai-go" class="primary">產生 AI 報告</button><button id="ai-preview">先看要送出的摘要</button><button id="ai-dl" disabled>下載報告（.md）</button>
   </div>
   <pre id="ai-summary" class="mono hidden" style="white-space:pre-wrap;max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px"></pre>
@@ -383,17 +376,17 @@ i.cd-p{background:var(--card);border:3px solid var(--ink)}i.cd-a{background:var(
    <div class="page hidden" data-page="players">
     <section><h2>玩家列表</h2>
      <div class="row" style="margin-bottom:8px"><button id="pl-reload" class="primary">讀取玩家</button><button id="pl-full" title="清除玩家存檔的快取，全部重新讀取">全部重新讀取</button><input type="text" id="pl-q" placeholder="搜尋名稱、Email、UID、群組">
-      <select id="pl-kind"><option value="">全部（真人與測試帳號）</option><option value="real">真實玩家</option><option value="test">測試帳號</option><option value="none">尚未登入遊戲</option><option value="admin">後台改過的</option><option value="dev">用過開發者模式</option></select>
+      <select id="pl-kind"><option value="">全部</option><option value="real">真實玩家</option><option value="test">測試帳號</option><option value="none">尚未登入遊戲</option><option value="admin">後台改過的</option><option value="dev">用過開發者模式</option></select>
       <span class="muted" id="pl-count"></span><span class="muted" id="pl-note"></span></div>
      <div class="tbl" style="max-height:520px"><table id="t-players"></table></div></section>
     <section id="pl-detail" class="hidden"></section>
-    <section id="su-sec"><h2>報名資料與批次<span class="tip" tabindex="0" data-tip="CSV 至少要有 email 欄；年級填 1–12（國一＝7）。只存在這台電腦，套用批次只寫入群組欄位">i</span></h2>
+    <section id="su-sec"><h2>報名資料與批次<span class="tip" tabindex="0" data-tip="至少要有 email 欄；年級填 1–12">i</span></h2>
      <div class="row"><input type="file" id="su-file" accept=".csv,text/csv"><button id="su-clear">清除這台電腦的報名資料</button><span class="muted" id="su-note"></span></div>
      <textarea id="su-text" rows="4" style="width:100%;margin-top:8px" placeholder="email,批次,年級,成績年級,學校,裝置,家長同意"></textarea>
      <div class="row" style="margin-top:8px"><button id="su-parse">讀入貼上的內容</button><button id="su-apply" class="primary pl-edit-only">套用批次到玩家帳號</button><span class="muted" id="su-msg"></span></div>
-     <h3 style="margin-top:12px">程度測驗 vs 學校成績<span class="tip" tabindex="0" data-tip="差 1 個年級內算準；需先讀取玩家">i</span></h3><div class="kpis" id="su-kpis"></div>
+     <h3 style="margin-top:12px">程度測驗 vs 學校成績<span class="tip" tabindex="0" data-tip="差 1 個年級內算準">i</span></h3><div class="kpis" id="su-kpis"></div>
      <div class="tbl" style="max-height:420px"><table id="t-signup"></table></div></section>
-    <section class="pl-edit-only"><h2>建立玩家帳號<span class="tip" tabindex="0" data-tip="密碼只顯示一次，不存資料庫">i</span></h2>
+    <section class="pl-edit-only"><h2>建立玩家帳號<span class="tip" tabindex="0" data-tip="密碼只顯示一次">i</span></h2>
      <div class="form"><label>Email<input type="email" id="pc-email" autocomplete="off" placeholder="student01@example.com"></label><label>密碼<input type="text" id="pc-pw" autocomplete="off" placeholder="留空自動產生"></label><div class="row"><button id="pc-gen">產生密碼</button></div>
       <label>名稱<input type="text" id="pc-name" maxlength="20"></label><label>群組<input type="text" id="pc-group" maxlength="40" placeholder="例如：三年二班"></label><label>備註<input type="text" id="pc-note" maxlength="200"></label>
       <label>初始金幣<input type="number" id="pc-coins" min="0" placeholder="不設定"></label><label>初始等級<input type="number" id="pc-lvl" min="1" max="99" placeholder="不設定"></label>
@@ -401,7 +394,7 @@ i.cd-p{background:var(--card);border:3px solid var(--ink)}i.cd-a{background:var(
       <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="pc-test"> 測試帳號</label></div>
      <p style="margin:10px 0 4px">出題程度（不勾＝遊戲預設）</p><div class="row"><label style="display:flex;gap:4px;align-items:center"><input type="checkbox" class="pc-lv" value="1"> L1</label><label style="display:flex;gap:4px;align-items:center"><input type="checkbox" class="pc-lv" value="2"> L2</label><label style="display:flex;gap:4px;align-items:center"><input type="checkbox" class="pc-lv" value="3"> L3</label><label style="display:flex;gap:4px;align-items:center"><input type="checkbox" class="pc-lv" value="4"> L4</label><label style="display:flex;gap:4px;align-items:center"><input type="checkbox" class="pc-lv" value="5"> L5</label><label style="display:flex;gap:4px;align-items:center"><input type="checkbox" class="pc-lv" value="6"> L6</label></div>
      <div class="row" style="margin-top:10px"><button id="pc-go" class="primary">建立帳號</button></div><p id="pc-msg" class="muted"></p></section>
-    <section class="pl-edit-only"><h2>批次建立測試帳號<span class="tip" tabindex="0" data-tip="完成後自動下載 accounts.json，放到 .sim/accounts.json（不要 commit）。00＝雲端模擬控制帳號">i</span></h2>
+    <section class="pl-edit-only"><h2>批次建立測試帳號<span class="tip" tabindex="0" data-tip="00＝模擬控制帳號">i</span></h2>
      <div class="form"><label>數量<input type="number" id="pt-n" min="1" max="50" value="30"></label><label>起始編號<input type="number" id="pt-start" min="1" value="1"></label>
       <label>Email 前綴<input type="text" id="pt-prefix" value="claude-test"></label><label>Email 網域<input type="text" id="pt-domain" value="purrcozy.test"></label>
       <label>群組<input type="text" id="pt-group" value="claude"></label><label>名稱前綴<input type="text" id="pt-name" value="測試"></label>
@@ -410,37 +403,36 @@ i.cd-p{background:var(--card);border:3px solid var(--ink)}i.cd-a{background:var(
       <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="pt-ctl" checked> 同時建立模擬控制帳號（編號 00）</label></div>
      <p style="margin:10px 0 4px">出題程度（不勾＝遊戲預設）</p><div class="row"><label style="display:flex;gap:4px;align-items:center"><input type="checkbox" class="pt-lv" value="1"> L1</label><label style="display:flex;gap:4px;align-items:center"><input type="checkbox" class="pt-lv" value="2"> L2</label><label style="display:flex;gap:4px;align-items:center"><input type="checkbox" class="pt-lv" value="3"> L3</label><label style="display:flex;gap:4px;align-items:center"><input type="checkbox" class="pt-lv" value="4"> L4</label><label style="display:flex;gap:4px;align-items:center"><input type="checkbox" class="pt-lv" value="5"> L5</label><label style="display:flex;gap:4px;align-items:center"><input type="checkbox" class="pt-lv" value="6"> L6</label></div>
      <div class="row" style="margin-top:10px"><button id="pt-go" class="primary">開始建立</button><button id="pt-ctl-only">只建立模擬控制帳號（00）</button><button id="pt-names">套用模擬人物暱稱</button><button id="pt-dl" class="hidden">再次下載 accounts.json</button><button id="pt-csv" class="hidden">下載 CSV</button></div><p id="pt-msg" class="muted"></p></section>
-    <section class="pl-edit-only pl-super-only"><h2>和測試帳號互加好友<span class="tip" tabindex="0" data-tip="直接成為好友，不用確認；每人最多 100 位">i</span></h2>
+    <section class="pl-edit-only pl-super-only"><h2>和測試帳號互加好友</h2>
      <div class="form"><label>帳號<select id="pf-me"><option value="">（先讀取玩家名單）</option></select></label>
       <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="pf-mesh"> 測試帳號之間也彼此互加</label></div>
      <div class="row" style="margin-top:10px"><button id="pf-go" class="primary">互加好友</button></div><p id="pf-msg" class="muted"></p></section>
    </div>
    <div class="page hidden" data-page="accounts">
     <section id="acct-sec"><h2>後台帳號</h2><p class="why" id="acct-count"></p><div class="row" style="margin-bottom:8px"><button id="btn-acct-reload">重新整理</button><span class="muted" id="acct-note"></span></div><div class="tbl" style="max-height:none"><table id="t-staff"></table></div></section>
-    <section id="acct-form"><h2>新增或編輯後台帳號<span class="tip" tabindex="0" data-tip="對方用這個 Gmail 以 Google 登入後套用角色">i</span></h2>
+    <section id="acct-form"><h2>新增或編輯後台帳號</h2>
      <div class="form"><label>Gmail<input type="email" id="f-email" placeholder="someone@gmail.com" autocomplete="off"></label><label>名稱<input type="text" id="f-name" maxlength="40" placeholder="顯示用，可留空"></label>
       <label>角色<select id="f-role"></select></label><label>備註<input type="text" id="f-note" maxlength="200" placeholder="例如：教學團隊"></label>
       <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="f-active" checked> 啟用</label>
       <div class="row"><button id="f-submit" class="primary">新增帳號</button><button id="f-cancel" class="hidden">取消</button></div></div>
      <p id="f-msg" class="muted"></p></section>
-    <section id="roles-sec"><h2>角色與權限<span class="tip" tabindex="0" data-tip="權限同時由 firestore.rules 把關；最高管理者在 Firebase 的 admins 集合設定">i</span></h2>
+    <section id="roles-sec"><h2>角色與權限</h2>
      <div class="row" style="margin-bottom:8px"><button id="role-new" class="primary">新增角色</button><span class="muted" id="role-note"></span></div>
      <div class="tbl" style="max-height:none"><table id="t-roles"></table></div>
      <div id="role-edit" class="hidden" style="margin-top:14px"><h3 id="role-edit-title" style="margin:0 0 8px">編輯角色</h3>
-      <div class="form"><label>代號（建立後不能改）<input type="text" id="re-id" maxlength="32" placeholder="例如 support"></label><label>名稱<input type="text" id="re-name" maxlength="40" placeholder="例如 客服"></label><label style="flex:1 1 100%">說明<input type="text" id="re-desc" maxlength="200" placeholder="這個角色負責什麼"></label></div>
+      <div class="form"><label>代號（建立後不能改）<input type="text" id="re-id" maxlength="32" placeholder="例如 teacher"></label><label>名稱<input type="text" id="re-name" maxlength="40" placeholder="例如 老師"></label><label style="flex:1 1 100%">說明<input type="text" id="re-desc" maxlength="200" placeholder="這個角色負責什麼"></label></div>
       <div class="tbl" style="max-height:none;margin-top:10px"><table id="t-role-perms"></table></div>
       <div class="row" style="margin-top:10px"><button id="re-save" class="primary">儲存角色</button><button id="re-cancel">取消</button><button id="re-reset" class="hidden">還原成內建預設</button><span class="muted" id="re-msg"></span></div></div>
      <h3 style="margin:16px 0 6px">各角色權限一覽</h3><div class="tbl" style="max-height:none"><table id="t-role-matrix"></table></div></section>
    </div>
    <div class="page hidden" data-page="audit">
-    <section><h2>操作紀錄<span class="tip" tabindex="0" data-tip="只能新增，不能修改或刪除">i</span></h2>
+    <section><h2>操作紀錄</h2>
      <div class="row" style="margin-bottom:8px"><input type="text" id="audit-q" placeholder="搜尋帳號、對象、說明"><select id="audit-act"><option value="">全部動作</option></select><button id="btn-audit-reload">重新整理</button><span class="muted" id="audit-note"></span></div>
      <div class="tbl" style="max-height:640px"><table id="t-audit"></table></div></section>
    </div>
    <div class="page hidden" data-page="me">
     <section><h2>我的帳號</h2><p id="me-info"></p></section>
     <section><h2>版本</h2><p class="why">後台 <span id="ver-me"></span></p><div class="tbl" style="max-height:none"><table id="t-changelog"></table></div></section>
-    <section><h2>設定說明</h2><p class="why">新增最高管理者：Firestore → <code>admins</code> 集合新增文件，ID＝Gmail（小寫）。</p></section>
    </div>
   </main>
  </div>
@@ -580,7 +572,7 @@ function demo(){
 // simulated students have a device id starting with sim (tools/sim), test runs with test-
 // the simulated students are also test accounts; they count as 模擬學生 (checked first), other test accounts as 測試
 const whoOf=r=>/^(test-)?sim\d/.test(r.dev||'')?'sim':/^test-/.test(r.dev||'')||(r.acct&&window.TEST_UIDS&&TEST_UIDS.has(r.acct))?'test':'real';
-// every 對象 menu works the same way: all = 全部（真人與測試帳號）, real = 真實玩家, test = 測試帳號 (the 30 simulated students and every other test account)
+// every 對象 menu works the same way: all = 全部, real = 真實玩家, test = 測試帳號 (the 30 simulated students and every other test account)
 const isTestRec=r=>!!r.tester||whoOf(r)!=='real';
 const whoMatch=(w,r)=>w==='real'?!isTestRec(r):w==='test'?isTestRec(r):true;
 // 0.5.18: 批次 = the player's group in players/{uid} (內測 / 小量 / 150 / 300 / 模擬 …); known after 玩家帳號 → 讀取玩家
@@ -709,10 +701,9 @@ function questionExitStats(sessions,tracked,questionFiltered=false){
  return {byType,questionFiltered,compatible,legacy,unknown,countable:compatible>0&&unknown===0};
 }
 function questionExitNote(stats){
- if(stats.questionFiltered)return '離開紀錄沒有題目的程度或年級帶。使用這兩種篩選時，只顯示已記錄的作答次數。';
- if(!stats.compatible)return '目前缺少可確認有追蹤離開題型的回合（'+fmt(stats.legacy)+' 個回合未確認支援題型追蹤），無法計算各題型離開率。';
- const coverage='可追蹤回合 '+fmt(stats.compatible)+' 個，另有 '+fmt(stats.legacy)+' 個回合無法確認追蹤格式。';
- return coverage+(stats.unknown?' 其中 '+fmt(stats.unknown)+' 個可追蹤回合缺少完整的題目結果，暫不顯示離開率。':' 離開率只使用可追蹤的題次。');
+ if(stats.questionFiltered)return '離開紀錄不能依程度或年級帶篩選。';
+ if(!stats.compatible)return '還沒有可以計算離開率的回合。';
+ return '依 '+fmt(stats.compatible)+' 個回合計算'+(stats.unknown?'；'+fmt(stats.unknown)+' 個回合缺少題目結果，暫不顯示離開率。':'。');
 }
 const placementMode=r=>r.pl?.m||r.sub;
 const completedPlacement=(r,mode)=>r.kind==='grade'&&r.done&&placementMode(r)===mode;
@@ -774,7 +765,7 @@ function analyse(){
  // The old fixed cut-off (3 or more) left this table empty on real data; the cut-off now follows the data size.
  const wrongPicks=[...pair.values()].reduce((s,n)=>s+n,0),minPair=wrongPicks>=20000?3:wrongPicks>=3000?2:1;
  const pairs=[...pair.entries()].map(([k,n])=>{const[w,g]=k.split('→');return{w,g,n,share:n/(pairTot[w]||1)}}).filter(p=>p.n>=minPair).sort((a,b)=>b.n-a.n||b.share-a.share);
- $('pairs-note').textContent=wrongPicks?`共 ${fmt(wrongPicks)} 次選錯；列出出現 ${minPair} 次以上的組合。干擾選項每次隨機抽，同一組合重複出現代表學生真的把這兩個字搞混。`:'還沒有選擇題答錯的紀錄。';
+ $('pairs-note').textContent=wrongPicks?`共 ${fmt(wrongPicks)} 次選錯；列出出現 ${minPair} 次以上的組合。`:'還沒有選擇題答錯的紀錄。';
  table('t-pairs',['正確答案','被誤選成','次數','佔該字作答'],pairs.slice(0,200).map(p=>[p.w,p.g,p.n,P(p.share)]));
  const lure=new Map(),shown=new Map();for(const a of ans)if(!a.ok&&a.g&&(a.q==='en2zh'||a.q==='zh2en'||a.q==='listen'))lure.set(a.g,(lure.get(a.g)||0)+1);
  const byLure=new Map();for(const [k,c] of pair){const i=k.indexOf('→'),w=k.slice(0,i),g=k.slice(i+1);(byLure.get(g)||byLure.set(g,[]).get(g)).push([w,c])}
@@ -909,12 +900,12 @@ function analyse(){
  table('t-calib-level-s',['程度','題數','遊戲猜的','實際','結論','建議'],lvRows.map(({k,c,J,d})=>[k,c.n,P(c.meanP),P(c.actual),{v:c.gap,h:`<b class="${J.cls}">${J.t}</b>`,n:false},
   {v:d??0,h:d==null?(J.k==='ok'?'不用調':'先不調'):`${k} 的字${d>0?'比遊戲以為的難':'比遊戲以為的簡單'}，難度 d ${d>0?'加':'減'} ${Math.abs(d).toFixed(2)}`,n:false}]));
  {const acts=[];
-  if(tgt&&tgt.t!=='剛好')acts.push(`<b>平常練習${tgt.t}</b>：目標答對約 85%，實際 ${pct(taAcc)}。${taAcc<.85?'出題可以再簡單一點（或先修正下面「太樂觀」的部分，出題自然會變簡單）。':'可以出難一點的題。'}`);
+  if(tgt&&tgt.t!=='剛好')acts.push(`<b>平常練習${tgt.t}</b>：目標答對約 85%，實際 ${pct(taAcc)}。${taAcc<.85?'出題可以再簡單一點。':'可以出難一點的題。'}`);
   for(const [k,c] of Object.entries(bySkill)){const J=judge(c);if(J.k==='o'||J.k==='u')acts.push(`<b>${SKN[k]}</b>：遊戲${J.k==='o'?'太樂觀':'太悲觀'}，實際比猜的${J.k==='o'?'差':'好'} ${Math.abs(c.gap*100).toFixed(1)} 點。`);
-   if(c.slope!=null&&c.n>=300&&c.slope<.8)acts.push(`<b>${SKN[k]}</b>：猜得太極端（很有把握的題其實沒那麼穩、沒把握的題其實沒那麼難），模型對這種題的信心要調低一點（校正斜率 ${f2(c.slope)}，見下方進階數據）。`);
-   else if(c.slope!=null&&c.n>=300&&c.slope>1.25)acts.push(`<b>${SKN[k]}</b>：猜得太保守（猜的都擠在中間），模型可以更有把握一點（校正斜率 ${f2(c.slope)}）。`)}
+   if(c.slope!=null&&c.n>=300&&c.slope<.8)acts.push(`<b>${SKN[k]}</b>：猜得太極端（校正斜率 ${f2(c.slope)}）。`);
+   else if(c.slope!=null&&c.n>=300&&c.slope>1.25)acts.push(`<b>${SKN[k]}</b>：猜得太保守（校正斜率 ${f2(c.slope)}）。`)}
   for(const r of lvRows)if(r.d!=null)acts.push(`<b>${r.k} 的字</b>：${r.d>0?'比遊戲以為的難':'比遊戲以為的簡單'}（實際 ${pct(r.c.actual)}，遊戲猜 ${pct(r.c.meanP)}）→ 這個程度單字的難度 d ${r.d>0?'加':'減'} <b>${Math.abs(r.d).toFixed(2)}</b>。`);
-  $('cal-actions').innerHTML=all?(acts.length?'<ul>'+acts.map(x=>'<li>'+x+'</li>').join('')+'</ul><span class="muted">要改哪個檔案、怎麼改，見最下方「進階數據 → 整體修正公式」。</span>':'目前不需要調整：各題型、各程度的差距都在 2 個百分點內，或還不能確定。'):'還沒有資料。'}
+  $('cal-actions').innerHTML=all?(acts.length?'<ul>'+acts.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'目前不需要調整。'):'還沒有資料。'}
  grpTable('t-calib-grade',a=>a.gr?(GBN[bandOf(a.gr)]||null):null,'年級帶',ks=>Object.values(GBN).filter(x=>ks.includes(x)));
  const KINDCAL={};for(const a of ans.filter(a=>typeof a.p==='number'&&a.p>=0&&a.p<=1))(KINDCAL[a.kind]||(KINDCAL[a.kind]=[])).push(a);
  table('t-calib-kind',['入口','題數','平均預測','實際','偏差（95% 區間）','Brier','參與 85% 目標'],Object.entries(KINDCAL).map(([k,l])=>{const c=calStats(l,10);return[KIND[k]||k,c.n,P(c.meanP),P(c.actual),ciCell(c),+c.brier.toFixed(3),ADAPTIVE.has(k)?'是':'否']}).sort((a,b)=>b[1]-a[1]));
@@ -922,10 +913,9 @@ function analyse(){
  const taBy={};for(const a of TA){const k=SK(a.q),x=taBy[k]||(taBy[k]={n:0,ok:0});x.n++;x.ok+=a.ok}
  const worstSig=Object.entries(bySkill).filter(([,c])=>sigTxt(c)==='顯著').sort((a,b)=>Math.abs(b[1].gap)-Math.abs(a[1].gap))[0];
  $('calib-text').innerHTML=all?`<b>判讀</b>：${verdict(all)}。${worstSig?`偏差最大的是<b>${SKN[worstSig[0]]}</b>（${pts(worstSig[1].gap)}）。`:''}
-  Brier ${all.brier.toFixed(3)}，只猜平均答對率的基準是 ${all.baseBrier.toFixed(3)}（答對率 85% 時，什麼都不會的模型也只有 0.13，所以 Brier 要和基準比，不能和固定數字比）。
+  Brier ${all.brier.toFixed(3)}，只猜平均答對率的基準是 ${all.baseBrier.toFixed(3)}。
   自適應入口的實際答對率 ${pct(taAcc)}（目標 85%）：${Object.entries(taBy).map(([k,x])=>SKN[k]+' '+pct(x.ok/x.n)).join('、')}。`:'';
- $('calib-fix').innerHTML=all&&all.slope!=null?`用整體校正斜率與截距修正預測：<code>p′ = 1 / (1 + e^−(${f2(all.intercept)} + ${f2(all.slope)} × logit p))</code>。各技能：${Object.entries(bySkill).filter(([,c])=>c.slope!=null).map(([k,c])=>`${SKN[k]} 截距 ${f2(c.intercept)}、斜率 ${f2(c.slope)}`).join('；')}。<br>
-  若要直接改遊戲：斜率明顯偏離 1 時，把 <code>adaptive.js</code> 的 <code>probability()</code> 裡 logistic 的指數乘上斜率、再加上截距（猜中下限另外保留）；各程度的偏差則用上表的「建議 Δd」加到該程度單字的 <code>d</code>（<code>tools/vocab.json</code> 的 <code>purr_cozy.adaptive_tier</code>），再執行 <code>tools/build-vocab.py</code>。`:'資料不足，無法估計修正公式（至少需要 30 題有預測值的作答）。';
+ $('calib-fix').innerHTML=all&&all.slope!=null?`用整體校正斜率與截距修正預測：<code>p′ = 1 / (1 + e^−(${f2(all.intercept)} + ${f2(all.slope)} × logit p))</code>。各技能：${Object.entries(bySkill).filter(([,c])=>c.slope!=null).map(([k,c])=>`${SKN[k]} 截距 ${f2(c.intercept)}、斜率 ${f2(c.slope)}`).join('；')}。`:'資料不足。';
  const pack=c=>c&&{n:c.n,meanPredicted:+c.meanP.toFixed(3),actual:+c.actual.toFixed(3),gap:+c.gap.toFixed(3),gap95:[+c.gapLo.toFixed(3),+c.gapHi.toFixed(3)],brier:+c.brier.toFixed(3),baseRateBrier:+c.baseBrier.toFixed(3),brierSkill:c.bss==null?null:+c.bss.toFixed(3),logLoss:+c.logloss.toFixed(3),calibrationSlope:c.slope==null?null:+c.slope.toFixed(2),calibrationIntercept:c.intercept==null?null:+c.intercept.toFixed(2),ece:+c.ece.toFixed(3),hosmerLemeshow:{chi2:+c.hl.toFixed(2),p:c.hlP==null?null:+c.hlP.toFixed(4)},bins:c.bins.map(b=>({predicted:+b.x.toFixed(3),actual:+b.y.toFixed(3),n:b.n}))};
  summary.modelCalibration={scope,overall:pack(all),bySkill:Object.fromEntries(Object.entries(bySkill).map(([k,c])=>[k,pack(c)])),byLevel:Object.fromEntries(Object.entries(LV).map(([k,L])=>{const c=calStats(L,10);return[k,{n:c.n,gap:+c.gap.toFixed(3),suggestedDeltaD:L.length>=150?+corr(L).toFixed(2):null}]})),byEntry:Object.fromEntries(Object.entries(KINDCAL).map(([k,l])=>[k,{n:l.length,meanPredicted:+(l.reduce((s,a)=>s+a.p,0)/l.length).toFixed(3),actual:+(l.reduce((s,a)=>s+a.ok,0)/l.length).toFixed(3)}])),target:{value:.85,adaptiveEntriesAccuracy:taAcc==null?null:+taAcc.toFixed(3),n:TA.length,bySkill:Object.fromEntries(Object.entries(taBy).map(([k,x])=>[k,+(x.ok/x.n).toFixed(3)]))},notes:'p 含選擇題 25% 猜中下限；升級考與故事的干擾選項較難，模型未建模，不納入目標檢查；建議 Δd 以 d 刻度（0.75/單位）表示'};
 
@@ -988,19 +978,7 @@ function analyse(){
   }
  }
  const cr=Object.entries(coh).sort();
- table('t-retain',['第一次學習那週','人數','隔天回來','第 2 週有回來','第 5 週有回來'],cr.map(([w,c])=>[w,c.n,...W3.map(([k])=>{
-  const n=c['e'+k]||0,back=c[k]||0;
-  return n?{v:back/n,h:pct(back/n)+' <span class="muted">('+fmt(back)+' / '+fmt(n)+')</span>'}:{v:-1,h:'還沒到'};
- })]));
- // 0.5.18: by 批次 × 年級帶, exact day 1 / 7 / 14
- {const BAND=d=>!d?'未填':d<=2?'小一～小二':d<=6?'小三～小六':d<=9?'國中':d<=12?'高中':'成人',D3=[1,7,14],rows=new Map();
-  for(const [pk,r] of first){const key=dayKey(r.t0);if((from&&key<from)||(to&&key>to)||(kind&&r.kind!==kind)||(app&&r.app!==app))continue;
-   const info=window.PLAYER_INFO&&PLAYER_INFO.get(r.acct)||{},k=(info.group||'（未分批）')+'\u0001'+BAND(info.declared||0),c=rows.get(k)||{n:0};rows.set(k,c);c.n++;const d0=dayNo(r.t0);
-   for(const n of D3){if(d0+n>observedThrough)continue;c['e'+n]=(c['e'+n]||0)+1;if(active.get(pk).has(d0+n))c[n]=(c[n]||0)+1}}
-  table('t-retain-co',['批次','年級','人數',...D3.map(n=>'第 '+n+' 天')],[...rows.entries()].sort().map(([k,c])=>{const [g,b]=k.split('\u0001');return [esc(g),b,c.n,...D3.map(n=>{const e=c['e'+n]||0,back=c[n]||0;return e?{v:back/e,h:pct(back/e)+' <span class="muted">('+fmt(back)+' / '+fmt(e)+')</span>'}:{v:-1,h:'還沒到'}})]}))}
  const H=Array.from({length:7},()=>Array(24).fill(0));for(const r of sess){const d=new Date(r.t0);H[d.getDay()][d.getHours()]++}
- const wd=['日','一','二','三','四','五','六'];
- chart('c-hour',{type:'bar',data:{labels:Array.from({length:24},(_,h)=>h+'時'),datasets:[{label:'平日',data:Array.from({length:24},(_,h)=>[1,2,3,4,5].reduce((s,d)=>s+H[d][h],0)),backgroundColor:'#8c5aa8'},{label:'週末',data:Array.from({length:24},(_,h)=>H[0][h]+H[6][h]),backgroundColor:'#d9566f'}]},options:{scales:{x:{stacked:true},y:{stacked:true,title:{display:true,text:'回合數'}}}}});
  const sum=k=>cr.reduce((s,[,c])=>s+(c[k]||0),0),rate=k=>sum('e'+k)?+(sum(k)/sum('e'+k)).toFixed(3):null;
  summary.retention={nextDay:rate('d1'),week2:rate('w2'),week5:rate('w5'),cohorts:cr.slice(-8).map(([w,c])=>({week:w,learners:c.n,windows:Object.fromEntries(W3.map(([k])=>[k,{returned:c[k]||0,eligible:c['e'+k]||0}]))}))};
  summary.sessionsByHour=Array.from({length:24},(_,h)=>H.reduce((s,d)=>s+d[h],0));
@@ -1133,29 +1111,32 @@ function md(src){const lines=esc(src).split('\n'),out=[];let list=null,tbl=null;
 
 
 /* ================= 後台：登入、角色、頁面切換、帳號管理、操作紀錄 ================= */
-const ADMIN_VERSION='0.6.1';
-const CHANGELOG=[['0.6.1','2026/12/22','修正舊的後台分頁還開著時，新版會停在「讀取玩家摘要」；歷史補算變快。'],
- ['0.6.0','2026/12/22','數據中心：總覽、留存、英文轉換、內容與金幣、宣傳、品質、客服、實驗與大事記、財務、家長與班級；每天 06:30 自動計算前一天並回補舊紀錄；玩家頁新增「紀錄與案件」；新增行銷、企劃、客服、財務角色，只有看得到玩家帳號的角色才看得到暱稱；新增 DAU 下降、事件量變少、彙總沒跑完、費用超標警報。'],
- ['0.5.32','2026/12/11','壓力測試頁：最新一分鐘還沒收齊每台機器的回報時先不顯示，在線 bot 不會再短暫顯示成 900 / 1000。'],['0.5.31','2026/12/11','和玩家有關的警報（卡住事件、問題回報）會附上玩家暱稱和登入信箱，客服不用自己查 UID。搭配遊戲 0.93.23：存檔一次只送一個，偶爾一次被拒、之後成功的情況不再發緊急警報。'],['0.5.30','2026/12/11','警報紀錄可以複選：每則前面有勾選框，表頭可以全選目前列出的警報，選好後一次改成已處理、處理中或未處理。'],['0.5.29','2026/12/11','監控分頁被瀏覽器或電腦暫停超過 5 分鐘時，醒來會發一則「監控暫停了幾分鐘」的通知，說明這段時間的警報有延遲。壓力測試頁：「已跑」改用實際經過的分鐘（不會出現 4 / 3 分）；沒有爬坡時寫「全部同時上線」。'],['0.5.28','2026/12/11','壓力測試頁新增「每個 bot 正在做什麼」：每個 bot 的目前動作（答題第幾題、哪種小遊戲、逛商店…）、做了多久、等級、金幣、答題數、存檔次數與錯誤，可以依動作分類、只看在線或有錯誤的 bot，點一列看細節（含最後一次錯誤）。'],['0.5.27','2026/12/11','新增「壓力測試」頁：tools/stress/ 的 bot 每分鐘回報在線人數、Firestore 讀寫次數、各操作回應時間與錯誤，畫成即時圖表，估算花費，可以按停止、下載 CSV。右上角環境多一個「壓測」，可以用原本的儀表板看 bot 的資料（env/load/，和正式資料分開）。自動警報多了壓測警報（開始、每小時摘要、結束、錯誤率、存檔變慢、bot 掉線、額度或限流、超過預算、壓測程式停止回報），Telegram 訊息開頭是「🧪【壓測】」。需要部署 0.93.22 的 firestore.rules。'],['0.5.26','2026/12/10','自動警報可以發到 Telegram 群組：最高管理者在「我的接收設定」按「綁定 Telegram」，點「發到群組」選要的群組，之後警報、每日心跳和你按的測試都會同時發到群組（個人私訊照舊）。群組裡傳 /stop 解除。群組升級成超級群組時自動跟上新的 chat id。不需要改 firestore.rules。'],['0.5.25','2026/12/09','網址改為 purrcozy.ltrust.tw：警報訊息裡的後台連結若還是舊的 github.io 網址，自動改用新網址；UAT 只用於本機測試。'],['0.5.24','2026/12/09','分開 UAT 與正式資料：右上角切換環境，UAT 讀寫 Firestore 的 env/uat/，現有資料都屬於正式；自動警報只在正式環境；UAT 時頁面加橘色標示。'],['0.5.23','2026/12/08','自動警報頁排版整理：門檻設定分組、欄位對齊；監控主機設定改成整齊的表單。'],['0.5.22','2026/12/08','精簡說明文字：各頁的長段說明刪除或改成標題旁的 ⓘ 提示，功能不變。'],['0.5.21','2026/12/07','自動警報重新設計：拿掉內測和 300 人測試期間不會發生的警報（同一人 5 分鐘登入失敗 3 次、單回合超過 300 題或 5000 金幣、需要 7 天歷史的學習歸零／暴增／答對率下降、同時在線人數、Firestore 用量）。新增：Firestore 額度用完、新版下載不到、多人連不上雲端存檔、有人在玩卻沒有學習紀錄、某種題型答對率異常低、多人回報同一題有錯、玩家回報進度或東西不見、監控讀不到 Firestore、監控中斷過多久。卡在載入不再要求「正在操作」；存檔權限被拒改成緊急；第一次啟動會補看最近 2 小時的問題回報；Firestore 寫不進去時直接用 Telegram 通知。單一帳號大量寫入門檻 500 → 60。需要部署新的 firestore.rules 才能儲存新門檻。'],['0.5.20','2026/12/04','自動警報改成在數據後台裡監控：最高管理者在一台不關機的電腦上，到「自動警報 → 系統狀態」勾選「啟用監控」、貼上 Telegram 機器人 token，之後只要那台電腦開著後台，就會自動判斷並用 Telegram（@PurrCozyAlertBot）通知，不需要伺服器、服務帳戶金鑰或另外執行程式。只讀「上次之後」新增的資料；同一台電腦開多個分頁只有一個在監控。Email 通知暫停（瀏覽器不能寄信）。'],['0.5.19','2026/12/04','新增「自動警報」頁：在一台不關機的電腦上執行遊戲資料夾的 monitor（本機監控程式，不需要伺服器）自動偵測玩家正在操作卻卡住（載入、存檔、登入、權限、程式錯誤、斷線）、數據異常（學習紀錄歸零或暴增、單一帳號大量寫入、數值不合理、回報暴增、答對率下降）與流量費用壓力（在線人數、Firestore 讀寫量、暴衝、預算），用 Telegram 機器人和 Email 通知，每天固定時間傳心跳確認監控還在跑。每位後台帳號自己設定管道、等級與勿擾時段，可綁定 Telegram、發送測試；警報可標處理中／已處理；最高管理者可改門檻。新權限「自動警報」：管理者可查看與修改、分析者可查看。設定方式見 docs/警報設定說明.md。'],['0.5.18','2026/12/04','內測與外測準備：玩家的「群組」當作報名批次（內測、小量、150、300、模擬），分析頁可依批次篩選；分析、營運報告、使用行為預設只看真實玩家；留存加上依批次與年級的第 1／7／14 天回來率；玩家帳號頁可匯入報名 CSV（只存在這台電腦）、一次設定批次，並比對程度測驗和學校成績。'],['0.5.17','2026/11/23','支援遊戲 0.93.10 的題型離開紀錄。區分未作答離開、作答後離開及等待出題，並支援可追蹤但沒有離開樣本時顯示 0%。'],['0.5.16','2026/11/23','修正題型離開率的資料覆蓋與分母、留存的首學分組、小測完成判定、使用行為人天統計，以及跨裝置的單字複習配對。'],['0.5.15','2026/11/20','三個小修正：程度挑戰賽選「全部」時，真實玩家和測試帳號各自排名（和遊戲一樣），名次和「榜外」不再被測試帳號擠掉；「訪客 N」改成依第一次出現在資料裡的時間編號，每一頁都是同一個號碼；複製網址失敗時的備用視窗恢復正常。'],['0.5.14','2026/11/20','放棄點看得出「停在哪種題型」：遊戲（learn-log.js 更新後）中途離開或改做別的學習時，會記下停在第幾題、是什麼題型，例如「測驗第 4 題（拼字）・改做別的學習」。「在哪裡放棄」新增「放棄時正在作答的題型」表（每種題型出現時有多少比例在這一題離開）；營運報告新增「在某種題型前放棄」判讀。舊紀錄沒有位置時，改顯示「答完幾題後」。'],['0.5.13','2026/11/20','讀取量大幅減少：學習紀錄、使用行為、玩家存檔第一次讀完後存在這台電腦的瀏覽器，之後只向 Firebase 要「上次之後」新上傳或有更新的資料（「資料與匯出」可以清除快取、全部重新讀取；登出時會清除快取）。玩家名單不再保留完整存檔，打開單一玩家時才讀。操作紀錄只在進入頁面或按「重新整理」時讀取，搜尋不再每打一個字就讀一次。「平均每天學習人數」只算有資料、而且已經過完的日子（原本連資料開始前和今天都算進去，數字被低估）。營運報告的每日基準改成「前 7 天平均」，題型答對率的基準加起來不到 300 題就不判斷，避免假警報。'],['0.5.12','2026/11/20','新增淺色／深色切換：右上角（登入畫面也有）的按鈕可以切換，選擇會記在這台電腦的瀏覽器；沒選過就跟著系統設定。切換時圖表會用新的顏色重畫。深色模式下問題回報選中的那一列、營運報告的燈號標籤也改成看得清楚的顏色。'],['0.5.11','2026/11/13','營運報告改用 0:00 換日（原本用遊戲任務刷新的早上 6 點），每日報告的 0–23 時圖表就是當天的 0 點到 23 點；每週報告從週一 0:00 起算。'],['0.5.10','2026/11/12','玩家帳號頁新增「和測試帳號互加好友」：選一個帳號，直接和所有測試帳號成為好友（可選測試帳號之間也互加）。只有最高管理者能用。'],['0.5.09','2026/11/12','模擬學生的裝置代號其實是 test-simNN 開頭，後台原本認不出來；現在不用等玩家名單也會顯示「測試-暱稱」。'],['0.5.08','2026/11/12','玩家名稱：還沒讀過名字的帳號，後台會自動從玩家名片讀取（每人一次）；模擬學生一律顯示「測試-暱稱」。「帳號」選單照名稱排序，真實玩家在前、測試帳號在後。不再出現一整排「名字還沒讀取」。'],['0.5.07','2026/11/12','所有「對象」選單統一成「全部（真人與測試帳號）／真實玩家／測試帳號」，預設是全部：儀表板與學習分析的篩選、營運報告、使用行為、程度挑戰賽（全部會同時讀兩個榜）、問題回報、玩家帳號。30 位模擬學生算在測試帳號裡。'],['0.5.06','2026/11/12','角色與權限：可以新增自己的角色，在每一頁勾選「查詢」或「修改」（伺服器規則同步把關，只能指派不超過自己權限的角色）。玩家帳號新增「封停與踢下線」：封停（可設期限、原因，玩家看得到）、解除、所有裝置立刻登出。報告與名單裡，30 位模擬學生顯示成「測試-暱稱」，沒登入的玩家顯示成「訪客 1、訪客 2」；放棄點改成「測驗第 4 題」這種說法。'],['0.5.05','2026/11/12','新增「營運報告」頁：每日／每週報告。用 21 條判讀規則自動整理這一天／這一週的參與、學習量、學習品質、體驗、留存，列出要處理和要注意的重點、判讀方式、下一步要觀察或調整什麼，以及要關心的個別玩家；可以複製成文字或下載。'],['0.5.04','2026/11/11','新增「問題回報」頁：看玩家在遊戲裡送出的回報（類型、玩家的答案和留言、版本、裝置、當時的畫面和題目、截圖），可以篩選、改處理狀態、寫備註、下載 CSV、複製成文字給 AI 整理。'],['0.5.03','2026/11/10','學習分析「模型校正」改成先講結論：一句話判讀、各題型「遊戲猜的 vs 實際」對照、依預測分組（一次看一種題型）、每週變化、條列的調整建議與各程度表；原本的統計指標、偏差圖、預測分布、各技能／年級帶／入口表與修正公式收在「進階數據」。玩家帳號：批次建立時可一起建立模擬控制帳號、套用模擬人物暱稱。圖表：長條＋折線時折線一律畫在上層，雙軸圖刻度帶單位。深色／淺色模式：主要按鈕、目前所在的選單、頁籤的文字改成和底色相反的顏色；太淡的背景長條、熱度表數字、圖上的預測點與線都改成兩種模式都看得清楚的顏色（所有頁面文字對比 ≥ 3:1）。'],['0.5.02','2026/11/07','儀表板、學習分析、使用行為都可以選期間：過去 7 天、一週（週日起）、過去 30 天、一個月、過去 90 天、過去一年或自訂（最短 7 天、最長 1 年，◀ ▶ 前後切換），超過 92 天改成每週一根。人數一律分成「不重複人數」和「人次」，人數的座標軸只有整數。學習分析：同一個人以登入帳號計算；聽寫、遺忘曲線、題目難度標準在資料不夠時說明原因和目前的量。使用行為重寫（需要遊戲 0.92.49）：音樂以真的在播放的分鐘計算、時間分配每分鐘只算正在用的那件事、名稱和遊戲一致、上線時段可看人數或分鐘、每位玩家用「主要在做／來的節奏／陪伴」描述。新增「程度挑戰賽」頁：每週成績分布、各階突破比例、完整排行與 CSV。'],['0.5.01','2026/11/07','玩家帳號：列出所有玩家、查看與修改存檔（先備份、玩家端自動採用）、備份還原、原始 JSON；建立玩家帳號與批次建立測試帳號（下載 accounts.json 給模擬程式）。使用行為：每人每天的遊玩摘要（時段、功能時間、小遊戲、寵物、音樂、佈置），全體與單一玩家並存檢視。學習分析可以只看單一帳號；測試帳號預設排除。'],['0.5.0','2026/11/06','後台改版：左側功能選單、帳號與權限（最高管理者／管理者／分析者）、操作紀錄、Email 登入與應用程式內瀏覽器相容、程度測驗分析頁、Meow Typo 單字清單修正、自適應模型校正圖表重做。']];
+const ADMIN_VERSION='0.7.0';
+const CHANGELOG=[['0.7.0','2026/12/23','宣傳漏斗加上登入前就離開的人；內容頁加上番茄鐘、待辦、日誌、音樂；拿掉客服、財務、家長與班級頁。'],
+ ['0.6.1','2026/12/22','舊的後台分頁開著時不再卡在讀取。'],
+ ['0.6.0','2026/12/22','新增數據頁：總覽、留存、英文轉換、內容與金幣、宣傳、品質、大事記。'],
+ ['0.5.32','2026/12/11','壓力測試頁的在線數字不再短暫變少。'],
+ ['0.5.31','2026/12/11','警報附上玩家暱稱和登入信箱。'],
+ ['0.5.30','2026/12/11','警報可以一次改多則狀態。'],
+ ['0.5.27','2026/12/11','新增壓力測試頁。'],
+ ['0.5.26','2026/12/10','警報可以發到 Telegram 群組。']];
 // 0.5.06 permissions: every role is a list of tokens「頁面.v」(查詢) /「頁面.e」(修改). firestore.rules checks the same tokens.
 const PERM_PAGES=[['dashboard','總覽、留存、品質','查看',''],['oprep','營運報告','查看',''],['analysis','學習分析','查看',''],['behavior','使用行為、英文轉換、內容與金幣','查看',''],
- ['contest','程度挑戰賽','查看','刪除成績'],['reports','問題回報','查看','改處理狀態、寫備註'],['alerts','自動警報','查看警報與玩家卡住事件','改警報處理狀態、寫備註'],['ai','AI 報告','產生報告',''],['mkt','宣傳','查看','登記花費'],['plan','實驗與大事記','查看','登記實驗、大事記、確認階段條件'],['cs','客服','查看案件（有暱稱、Email）','新增、修改、匯入案件'],['fin','財務','查看','登記成本與預算'],['data','資料與匯出','查看、下載','刪除學習紀錄、儲存每日彙總（刪除問題回報也需要）'],
+ ['contest','程度挑戰賽','查看','刪除成績'],['reports','問題回報','查看','改處理狀態、寫備註'],['alerts','自動警報','查看警報與玩家卡住事件','改警報處理狀態、寫備註'],['ai','AI 報告','產生報告',''],['mkt','宣傳','查看','登記花費'],['plan','大事記','查看','登記大事記'],['data','資料與匯出','查看、下載','刪除學習紀錄、儲存每日彙總（刪除問題回報也需要）'],
  ['players','玩家帳號','查看名單與存檔','修改存檔、建立與刪除帳號'],['pctl','封停與踢下線','查看狀態','封停、解除封停、踢下線'],
  ['accounts','後台帳號','查看','新增、修改、停用、刪除後台帳號'],['roles','角色與權限','查看','新增、修改、刪除角色'],['audit','操作紀錄','查看','']];
 const ALL_PERMS=PERM_PAGES.flatMap(([k,,v,e])=>[k+'.v',...(e?[k+'.e']:[])]);
 const BUILTIN_ROLES={
- manager:{name:'管理者',desc:'內建角色：看全部分析、管理玩家帳號（含封停、踢下線）、管理權限不超過自己的後台帳號、查看操作紀錄。',p:['dashboard.v','oprep.v','analysis.v','behavior.v','contest.v','contest.e','reports.v','reports.e','ai.v','data.v','data.e','players.v','players.e','pctl.v','pctl.e','accounts.v','accounts.e','roles.v','audit.v','alerts.v','alerts.e','mkt.v','mkt.e','plan.v','plan.e','cs.v','cs.e','fin.v','fin.e']},
- analyst:{name:'分析者',desc:'內建角色：看全部分析、下載資料、產生 AI 報告、處理問題回報。不能管理帳號。',p:['dashboard.v','oprep.v','analysis.v','behavior.v','contest.v','reports.v','reports.e','ai.v','data.v','alerts.v','mkt.v','plan.v']},
- marketing:{name:'行銷',desc:'內建角色：總覽、留存、宣傳，登記花費。看不到暱稱和 Email。',p:['dashboard.v','mkt.v','mkt.e']},
- planner:{name:'企劃',desc:'內建角色：總覽、留存、英文轉換、內容與金幣、學習分析、實驗。看不到暱稱和 Email。',p:['dashboard.v','behavior.v','analysis.v','plan.v','plan.e']},
- support:{name:'客服',desc:'內建角色：客服案件、問題回報、玩家資料（只能看）。',p:['dashboard.v','reports.v','reports.e','players.v','pctl.v','cs.v','cs.e']},
- finance:{name:'財務',desc:'內建角色：總覽、財務、宣傳花費。看不到暱稱和 Email。',p:['dashboard.v','fin.v','fin.e','mkt.v']}};
+ manager:{name:'管理者',desc:'看全部數據，管理玩家和後台帳號',p:['dashboard.v','oprep.v','analysis.v','behavior.v','contest.v','contest.e','reports.v','reports.e','ai.v','data.v','data.e','players.v','players.e','pctl.v','pctl.e','accounts.v','accounts.e','roles.v','audit.v','alerts.v','alerts.e','mkt.v','mkt.e','plan.v','plan.e']},
+ analyst:{name:'分析者',desc:'看全部數據，處理問題回報',p:['dashboard.v','oprep.v','analysis.v','behavior.v','contest.v','reports.v','reports.e','ai.v','data.v','alerts.v','mkt.v','plan.v']},
+ marketing:{name:'行銷',desc:'總覽、留存、宣傳；看不到暱稱和 Email',p:['dashboard.v','mkt.v','mkt.e']},
+ planner:{name:'企劃',desc:'數據、學習分析、大事記；看不到暱稱和 Email',p:['dashboard.v','behavior.v','analysis.v','plan.v','plan.e']}};
 const ROLES={super:{n:'最高管理者',lv:3,d:'在 Firebase 主控台的 admins 集合設定；擁有全部權限。'}};
 const PAGES=[
- {id:'ov',n:'總覽',i:'◎',lv:0},{id:'retain',n:'留存',i:'↻',lv:0},{id:'conv',n:'英文轉換',i:'⇢',lv:0},{id:'content',n:'內容與金幣',i:'¤',lv:0},{id:'mkt',n:'宣傳',i:'✧',lv:0},{id:'qa',n:'品質',i:'✓',lv:0},{id:'cs',n:'客服',i:'☏',lv:0},{id:'plan',n:'實驗與大事記',i:'⚑',lv:0},{id:'fin',n:'財務',i:'$',lv:0},{id:'family',n:'家長與班級',i:'⌂',lv:0},
+ {id:'ov',n:'總覽',i:'◎',lv:0},{id:'retain',n:'留存',i:'↻',lv:0},{id:'conv',n:'英文轉換',i:'⇢',lv:0},{id:'content',n:'內容與金幣',i:'¤',lv:0},{id:'mkt',n:'宣傳',i:'✧',lv:0},{id:'qa',n:'品質',i:'✓',lv:0},{id:'plan',n:'大事記',i:'⚑',lv:0},
  {id:'dashboard',n:'學習總覽',i:'◧',lv:0,group:'學習與行為'},
  {id:'oprep',n:'營運報告',i:'☀',lv:0,group:'學習與行為'},
- {id:'analysis',n:'學習分析',i:'▤',lv:0,group:'學習與行為',subs:[['s-words', '單字難度'], ['s-matrix', '程度 × 題型'], ['s-confuse', '易混淆與拼錯'], ['s-forget', '遺忘曲線'], ['s-calib', '模型校正'], ['s-grade', '程度測驗'], ['s-kinds', '入口成效'], ['s-drop', '放棄點'], ['s-retain', '留存'], ['s-typo', 'Meow Typo'], ['s-help', '提示與重聽'], ['s-keep', '學會與記得']]},
+ {id:'analysis',n:'學習分析',i:'▤',lv:0,group:'學習與行為',subs:[['s-words', '單字難度'], ['s-matrix', '程度 × 題型'], ['s-confuse', '易混淆與拼錯'], ['s-forget', '遺忘曲線'], ['s-calib', '模型校正'], ['s-grade', '程度測驗'], ['s-kinds', '入口成效'], ['s-drop', '放棄點'], ['s-typo', 'Meow Typo'], ['s-help', '提示與重聽'], ['s-keep', '學會與記得']]},
  {id:'behavior',n:'使用行為',i:'☷',lv:0,group:'學習與行為'},
  {id:'contest',n:'程度挑戰賽',i:'♛',lv:0,group:'學習與行為'},
  {id:'reports',n:'問題回報',i:'✉',lv:0,group:'系統'},
@@ -1174,7 +1155,7 @@ const Admin={
  // permissions of the signed-in account (offline: every analysis page, nothing to manage)
  canV(k){return this.me.role==='super'||!!(this.me.perms&&this.me.perms.has(k+'.v'))},
  canE(k){return this.me.role==='super'||!!(this.me.perms&&this.me.perms.has(k+'.e'))},
- canPage(id){const as={ov:'dashboard',retain:'dashboard',qa:'dashboard',family:'dashboard',conv:'behavior',content:'behavior'}[id];return id==='me'||(as?this.canV(as):id==='stress'?this.canV('alerts'):id==='accounts'?this.canV('accounts')||this.canV('roles'):this.canV(id))},
+ canPage(id){const as={ov:'dashboard',retain:'dashboard',qa:'dashboard',conv:'behavior',content:'behavior'}[id];return id==='me'||(as?this.canV(as):id==='stress'?this.canV('alerts'):id==='accounts'?this.canV('accounts')||this.canV('roles'):this.canV(id))},
  roleDef(id){return (this.roles||{})[id]||BUILTIN_ROLES[id]||null},
  roleName(id){return id==='super'?'最高管理者':(this.roleDef(id)||{}).name||id||''},
  permsOf(id){return id==='super'?ALL_PERMS:((this.roleDef(id)||{}).p||[])},
@@ -1263,7 +1244,7 @@ const Admin={
  dataLoaded(label){this.fillAcct();$('empty-dash').classList.add('hidden');if(this.page==='data'&&S.raw.length)setTimeout(()=>this.go('dashboard'),0);$('filterbar').classList.toggle('hidden',!(this.page==='dashboard'||this.page==='analysis'||this.page==='ai'));$('data-status').textContent=`${label}：${fmt(S.raw.length)} 個回合，${fmt(S.raw.reduce((n,r)=>n+(r.ans||[]).length,0))} 題作答`;},
  // ---------- audit log ----------
  async log(act,target,detail){if(this.me.offline)return;try{const {F,db}=await firebase();await F.addDoc(F.collection(db,'adminlog'),{by:this.me.email,role:this.me.role,act:String(act).slice(0,40),target:String(target||'').slice(0,120),detail:String(detail||'').slice(0,400),at:F.serverTimestamp()})}catch(e){console.warn('[adminlog]',e.code||e)}},
- ACT:{view:'查看玩家名單','plan.gate':'確認階段條件','milestones.add':'新增大事記','milestones.edit':'修改大事記','milestones.del':'刪除大事記','mkt_spend.add':'新增花費','mkt_spend.edit':'修改花費','mkt_spend.del':'刪除花費','experiments.add':'新增實驗','experiments.edit':'修改實驗','experiments.del':'刪除實驗','costs.add':'新增成本','costs.edit':'修改成本','costs.del':'刪除成本','tickets.add':'新增案件','tickets.edit':'修改案件','tickets.del':'刪除案件','tickets.import':'匯入案件','role.add':'新增角色','role.edit':'修改角色','role.del':'刪除角色','player.ban':'封停玩家','player.unban':'解除封停','player.kick':'踢下線',login:'登入',load:'讀取學習紀錄',friends:'互加好友',export:'下載資料',ai:'產生 AI 報告','staff.add':'新增帳號','staff.role':'變更角色','staff.on':'啟用帳號','staff.off':'停用帳號','staff.edit':'修改資料','staff.del':'刪除帳號'},
+ ACT:{view:'查看玩家名單','milestones.add':'新增大事記','milestones.edit':'修改大事記','milestones.del':'刪除大事記','mkt_spend.add':'新增花費','mkt_spend.edit':'修改花費','mkt_spend.del':'刪除花費','role.add':'新增角色','role.edit':'修改角色','role.del':'刪除角色','player.ban':'封停玩家','player.unban':'解除封停','player.kick':'踢下線',login:'登入',load:'讀取學習紀錄',friends:'互加好友',export:'下載資料',ai:'產生 AI 報告','staff.add':'新增帳號','staff.role':'變更角色','staff.on':'啟用帳號','staff.off':'停用帳號','staff.edit':'修改資料','staff.del':'刪除帳號'},
  // 0.5.13: read the newest 300 once (page open or 重新整理); searching and the action menu filter what is already here
  async loadAudit(force){if(!this.canV('audit'))return;if(this.auditRows&&!force)return this.renderAudit();$('audit-note').textContent='讀取中…';
   try{const {F,db}=await firebase();const snap=await F.getDocs(F.query(F.collection(db,'adminlog'),F.orderBy('at','desc'),F.limit(300)));const rows=[];snap.forEach(d=>rows.push(d.data()));this.auditRows=rows;this.renderAudit()}
@@ -1348,7 +1329,7 @@ $('ver').textContent='v'+ADMIN_VERSION;$('ver-me').textContent='v'+ADMIN_VERSION
 $('btn-g').onclick=()=>Admin.login();$('btn-off').onclick=()=>Admin.offline();$('btn-email-show').onclick=()=>$('login-email').classList.toggle('hidden');
 $('le-in').onclick=()=>Admin.emailAuth('in');$('le-up').onclick=()=>Admin.emailAuth('up');$('le-reset').onclick=()=>Admin.emailAuth('reset');$('le-pw').addEventListener('keydown',e=>{if(e.key==='Enter')Admin.emailAuth('in')});
 EnvUI.init();if(Admin.inApp())Admin.showInApp();$('btn-logout').onclick=()=>Admin.me.offline?location.reload():Admin.logout();
-$('btn-fs').onclick=()=>Admin.loadFirestore();$('btn-fs-full').onclick=()=>{if(confirm('清除這台電腦的快取，從 Firestore 全部重新讀取學習紀錄？（會用掉和第一次一樣多的讀取次數）'))Admin.loadFirestore(true)};$('btn-menu').onclick=()=>document.body.classList.toggle('navopen');
+$('btn-fs').onclick=()=>Admin.loadFirestore();$('btn-fs-full').onclick=()=>{if(confirm('清除這台電腦的快取，全部重新讀取學習紀錄？'))Admin.loadFirestore(true)};$('btn-menu').onclick=()=>document.body.classList.toggle('navopen');
 $('f-submit').onclick=()=>Admin.submitStaff();$('f-cancel').onclick=()=>Admin.resetForm();$('role-new').onclick=()=>Admin.editRole(null);$('re-cancel').onclick=()=>$('role-edit').classList.add('hidden');$('re-save').onclick=()=>Admin.saveRole();$('re-reset').onclick=()=>Admin.delRole(Admin.roleEditing,true);
 $('btn-acct-reload').onclick=()=>Admin.loadStaff();
 $('audit-q').oninput=()=>Admin.renderAudit();$('audit-act').onchange=()=>Admin.renderAudit();$('btn-audit-reload').onclick=()=>Admin.loadAudit(true);
@@ -1428,12 +1409,12 @@ Object.assign(Admin,{
   catch(e){box.innerHTML=`<p class="muted">讀取失敗：${esc(e.code||e.message)}</p>`}},
  renderPlayer(tab){const c=this.cur;if(!c)return;tab=tab||this.ptab||'sum';this.ptab=tab;const box=$('pl-detail'),S=c.S,doc=c.doc,r=c.reg,s=S?this.sumOf(S,doc):null,ts=n=>n?new Date(n).toLocaleString('zh-TW',{hour12:false}):'–';
   if(tab==='edit'&&!this.canE('players'))tab='sum';if(tab==='ctrl'&&!this.canV('pctl'))tab='sum';this.ptab=tab;
-  const tabs=[['sum','概覽'],['info','紀錄與案件'],...(this.canE('players')?[['edit','修改']]:[]),...(this.canV('pctl')?[['ctrl','封停與踢下線']]:[]),['backups','備份與還原'],['json','原始資料']].map(([k,n])=>`<button class="subtab${tab===k?' on':''}" data-ptab="${k}">${n}</button>`).join('');
+  const tabs=[['sum','概覽'],['info','紀錄'],...(this.canE('players')?[['edit','修改']]:[]),...(this.canV('pctl')?[['ctrl','封停與踢下線']]:[]),['backups','備份與還原'],['json','原始資料']].map(([k,n])=>`<button class="subtab${tab===k?' on':''}" data-ptab="${k}">${n}</button>`).join('');
   let html=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc((s&&s.name)||(r&&r.name)||'（未命名）')} <span class="muted mono" style="font-size:13px">${esc((doc&&doc.email)||(r&&r.email)||'')}</span></h2><button data-close>關閉</button></div>
    <p class="muted mono" style="font-size:12px">UID ${esc(c.uid)}${doc?`　rev ${doc.rev}　最後存檔 ${ts(doc.savedAt)}　裝置 ${esc(doc.device||'')}`:''}</p><div style="display:flex;gap:4px;border-bottom:1px solid var(--line);margin:8px 0 12px">${tabs}</div>`;
   if(tab==='ctrl'){html+=this.ctrlHtml(c.uid);box.innerHTML=html;return this.bindPlayer()}
   if(tab==='info'){box.innerHTML=html+'<div id="pl-info"></div>';this.bindPlayer();DT.player(c.uid,$('pl-info')).catch(e=>{$('pl-info').innerHTML=`<p class="note">讀取失敗：${esc(e.code||e.message)}</p>`});return}
-  if(!S){html+=`<p class="note">這個帳號還沒有進過遊戲（沒有雲端存檔）。${r&&r.seed?'第一次登入時會套用初始設定：'+esc(JSON.stringify(r.seed)):''}</p>`;box.innerHTML=html;return this.bindPlayer()}
+  if(!S){html+=`<p class="note">還沒有進過遊戲。${r&&r.seed?'第一次登入時會套用初始設定：'+esc(JSON.stringify(r.seed)):''}</p>`;box.innerHTML=html;return this.bindPlayer()}
   if(tab==='sum'){const lg=(S.learn&&S.learn.levels&&S.learn.levels.length?S.learn.levels:[1,2,3,4,5,6]).map(x=>'L'+x).join(' ');
    const k=(v,l)=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`;
    html+=`<div class="kpis">${k('Lv '+s.lvl,'等級（XP '+fmt(s.xp)+'）')}${k(fmt(s.coins),'金幣')}${k(s.grade!=null?gradeName(s.grade):'–','英文程度'+(s.grade!=null?`（θ ${s.grade.toFixed(2)}，測 ${s.tests} 次）`:''))}${k(fmt(s.seen),'看過的單字')}${k(fmt(s.mastered),'精熟的單字')}${k(s.streak,'連續天數（最佳 '+s.best+'）')}${k(s.pets,'寵物')}${k(s.items,'房間家具')}</div>
@@ -1442,7 +1423,7 @@ Object.assign(Admin,{
 `;
    const raw=ANALYTICS().raw||[];const mine=raw.filter(x=>x.acct===c.uid);
    if(mine.length){const ans=mine.flatMap(x=>x.ans||[]),ok=ans.filter(a=>a.ok).length;html+=`<p class="why">已載入的學習紀錄中：${mine.length} 個回合、${fmt(ans.length)} 題、答對率 ${ans.length?Math.round(ok/ans.length*100)+'%':'–'}、最後一次 ${ts(Math.max(...mine.map(x=>x.t0||0)))}</p>`}
-   else html+=`<p class="why">${raw.length?'已載入的學習紀錄裡沒有這位玩家（玩家沒登入時的紀錄不會連到帳號）。':'先到「資料與匯出」讀取學習紀錄，這裡會顯示這位玩家的回合數與答對率。'}</p>`}
+   else html+=`<p class="why">${raw.length?'沒有這位玩家的學習紀錄。':'學習紀錄還沒讀取。'}</p>`}
   if(tab==='edit'){const opt=(v,l,sel)=>`<option value="${v}"${sel?' selected':''}>${l}</option>`;
    html+=`<p class="why">修改前會自動備份。</p>
     <div class="form">
@@ -1570,7 +1551,7 @@ Object.assign(Admin,{
   if(!todo.length)return msg.textContent='沒有需要改名的測試帳號。';
   if(!confirm(`把 ${todo.length} 個測試帳號改成 people.json 的暱稱？\n`+todo.slice(0,8).map(([,r,nm])=>`${r.email} → ${nm}`).join('\n')+(todo.length>8?'\n…':'')))return;
   let n=0;const fail=[];for(const [uid,r,nm] of todo){try{await F.updateDoc(F.doc(db,'players',uid),{name:nm,seed:Object.assign({},r.seed||{},{name:nm}),updatedBy:this.me.email,updatedAt:F.serverTimestamp()});n++}catch(e){fail.push(r.email+'：'+(e.code||e.message))}msg.textContent=`改名中… ${n}/${todo.length}`}
-  await this.log('player.rename',prefix,`套用模擬暱稱 ${n} 個`);msg.innerHTML=`已改名 ${n} 個${fail.length?`，失敗 ${fail.length} 個：<br>${fail.map(esc).join('<br>')}`:''}<br><span class="muted">已經進過遊戲的帳號，存檔裡的名字由模擬程式在下一次上線時改成同一個暱稱。</span>`;this.loadPlayers()},
+  await this.log('player.rename',prefix,`套用模擬暱稱 ${n} 個`);msg.innerHTML=`已改名 ${n} 個${fail.length?`，失敗 ${fail.length} 個：<br>${fail.map(esc).join('<br>')}`:''}<br><span class="muted"></span>`;this.loadPlayers()},
  async createBatch(){const msg=$('pt-msg'),n=Math.max(1,Math.min(50,+$('pt-n').value||30)),start=Math.max(1,+$('pt-start').value||1),prefix=$('pt-prefix').value.trim().toLowerCase()||'claude-test',domain=$('pt-domain').value.trim().toLowerCase()||'purrcozy.test',group=$('pt-group').value.trim()||'claude',name=$('pt-name').value.trim()||'測試';
   if(!/^[a-z0-9._+-]+$/.test(prefix)||!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(domain))return msg.textContent='前綴或網域格式不正確。';
   if(!confirm(`建立 ${n} 個測試帳號：${prefix}${String(start).padStart(2,'0')}@${domain} ～ ${prefix}${String(start+n-1).padStart(2,'0')}@${domain}？`))return;
@@ -1595,7 +1576,7 @@ Object.assign(Admin,{
  banTag(uid){const c=(this.ctrl||{})[uid];if(!this.banned(c))return '';return `<span class="tag hard">${c.until?'封停到 '+new Date(c.until).toLocaleDateString('zh-TW'):'封停中'}</span>`},
  ctrlHtml(uid){const c=(this.ctrl||{})[uid]||null,b=this.banned(c),ed=this.canE('pctl'),ts=n=>n?new Date(n).toLocaleString('zh-TW',{hour12:false}):'–';
   const act={ban:'封停',unban:'解除封停',kick:'踢下線'};
-  let h=`<p class="why">封停：立刻登出且不能登入，到期自動解除。踢下線：登出一次，可再登入。存檔都不會刪除。</p>
+  let h=`<p class="why">封停：登出且不能登入，到期自動解除。踢下線：登出一次。</p>
    <div class="kpis"><div class="kpi ${b?'bad':'good'}"><b>${b?'封停中':'正常'}</b><span>${b?(c.until?'到 '+ts(c.until):'沒有期限'):'可以登入'}</span>${b&&c.reason?`<small>原因：${esc(c.reason)}</small>`:''}</div><div class="kpi"><b>${c&&c.kick?ts(c.kick):'–'}</b><span>最後一次踢下線</span></div></div>`;
   if(ed){h+=`<div class="form" style="margin-top:12px"><label style="flex:1 1 100%">原因（玩家會看到，最多 200 字）<input type="text" id="pk-reason" maxlength="200" placeholder="例如：使用不雅暱稱，請改名後再申請解除" value="${b?esc(c.reason||''):''}"></label>
     <label>封停多久<select id="pk-dur"><option value="1">1 天</option><option value="3">3 天</option><option value="7" selected>7 天</option><option value="30">30 天</option><option value="0">沒有期限</option><option value="date">到指定日期</option></select></label><label id="pk-date" class="hidden">到哪一天（含）<input type="date" id="pk-until"></label></div>
@@ -1711,7 +1692,7 @@ Object.assign(Admin,{
  styleOf(t,periodDays){
   const act=Object.entries(t.act).filter(([k])=>!['room','settings','other'].includes(k)).sort((a,b)=>b[1]-a[1]),tot=Object.values(t.act).reduce((a,b)=>a+b,0);
   let what='–';
-  if(tot>=5){const room=(t.act.room||0)/tot;if(room>=.6||!act.length)what='看房間、陪貓';else{const [k,v]=act[0];what=v/tot>=.45?BACT[k].replace(/（.*）/,'')+'為主':act.slice(0,2).map(([k])=>BACT[k].replace(/（.*）/,'')).join('＋')}}
+  if(tot>=5){const room=(t.act.room||0)/tot;if(room>=.6||!act.length)what='看房間、陪貓';else{const [k,v]=act[0];what=v/tot>=.45?(BACT[k]||k).replace(/（.*）/,'')+'為主':act.slice(0,2).map(([k])=>(BACT[k]||k).replace(/（.*）/,'')).join('＋')}}
   const days=t.pd,rate=days/Math.max(1,periodDays),perVisit=t.sess?t.vis/t.sess:0,visitsDay=days?t.sess/days:0;
   const often=days<=1?'只來過 1 天':rate>=.7?'幾乎每天':rate>=.35?'常常來':rate>=.12?'偶爾來':'很少來';
   const how=visitsDay>=3&&perVisit<12?'、一天開很多次、每次很短':perVisit>=60?'、一次待很久':perVisit<5&&t.sess?'、每次只看一下':'';
@@ -1761,7 +1742,7 @@ Object.assign(Admin,{
    return {u,name:this.nameOf(u),st:this.styleOf(t,Math.min(PD,pd)),days:t.pd,sess:t.sess,vis:t.vis,avg:t.vis/Math.max(1,t.pd),perVisit:t.sess?t.vis/t.sess:0,hrs:hrs.join('、'),mini:top(t.mini,BMINI),mus:t.mus,last:rs.map(r=>r.d).sort().pop(),test:rs.some(r=>r.tester||/^test-/.test(r.dev||''))}});
   B.per=perU;
   table('t-bh-users',['玩家','主要在做','來的節奏','陪伴','上線天數','打開次數','每天在線（分）','每次（分）','常上線時段','最常玩的小遊戲','音樂播放（分）','最後上線',''],perU.map(p=>[{v:p.name,h:esc(p.name)+(p.test?' <span class="tag easy">測試</span>':''),n:false},p.st.what,p.st.rhythm,p.st.company||'–',p.days,p.sess,Math.round(p.avg),Math.round(p.perVisit),p.hrs||'–',p.mini||'–',Math.round(p.mus),p.last||'',{v:0,h:`<button data-bhu="${esc(p.u)}">${p.u===cur?'看全部':'單獨看'}</button>`,n:false}]).sort((a,b)=>b[4]-a[4]||b[6]-a[6]));
-  $('bh-sel-note').textContent=cur?`目前只看「${this.nameOf(cur)}」；灰色是全體做比較。`:`目前是所有玩家的綜合結果（${nU} 位不重複玩家、${T.pd} 人次）；在下表按「單獨看」切換到一位玩家。`},
+  $('bh-sel-note').textContent=cur?`只看「${this.nameOf(cur)}」；灰色是全體。`:`${nU} 位玩家、${T.pd} 人次`},
  bhCsv(){const per=B.per||[];const csv='﻿玩家,主要在做,來的節奏,陪伴,上線天數,打開次數,每天在線分鐘,每次分鐘,常上線時段,最常玩的小遊戲,音樂播放分鐘,最後上線,測試\n'+per.map(p=>[p.name,p.st.what,p.st.rhythm,p.st.company,p.days,p.sess,Math.round(p.avg),Math.round(p.perVisit),p.hrs,p.mini,Math.round(p.mus),p.last,p.test?1:0].map(x=>`"${String(x).replace(/"/g,'""')}"`).join(',')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='behavior-players.csv';a.click();this.log('export','bday','behavior-players.csv')},
  // demo: 24 made-up players with different habits over the last 8 weeks (version-2 summaries)
@@ -1922,11 +1903,11 @@ Object.assign(Admin,{
  // status
  async alStatus(){const {F,db}=await firebase();$('al-st-msg').textContent='讀取中…';
   try{const d=await F.getDoc(F.doc(db,'alertcfg','health')),s=AL.status=d.exists()?d.data():null,kpi=(v,l)=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`,ok=v=>v?'✓':'✗',hm=t=>t?new Date(t).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}):'—';
-   if(!s||!['local','browser'].includes(s.mode)){$('al-st-kpis').innerHTML='';$('al-st-msg').textContent='還沒有收到監控的回報：最高管理者在要一直開著的電腦上，勾選下面的「啟用監控」並保持數據後台開著。';return}
+   if(!s||!['local','browser'].includes(s.mode)){$('al-st-kpis').innerHTML='';$('al-st-msg').textContent='還沒有電腦啟用監控。';return}
    const stale=Date.now()-(s.lastRun||0)>10*60e3,num=v=>typeof v==='number'&&v>=0;
    $('al-st-kpis').innerHTML=kpi(stale?'⚠ 停了':'✓ 運作中','監控程式'+(s.host?'（'+esc(s.host)+'）':''))+kpi(hm(s.lastRun),'最後回報')+kpi(ok(s.tg)+(s.tgBot?' @'+esc(s.tgBot):''),'Telegram 機器人')+kpi(s.group&&s.group.tg?'✓ '+esc(s.group.title||s.group.tg):'—','Telegram 群組')+(s.mode==='local'?kpi(ok(s.mail),'Email'+(s.mailFrom?'（'+esc(s.mailFrom)+'）':'')):'')+kpi(esc(s.heartbeat||'09:00'),'每日心跳')+
     (num(s.online)?kpi(s.online,'近 15 分鐘有使用紀錄'):'')+(num(s.sess1h)?kpi(s.sess1h,'近 1 小時學習回合'):'')+(s.failing?kpi('⚠ '+esc(s.failing),'讀取 Firestore 失敗'):'')+(num(s.readsDay)?kpi(fmt(s.readsDay),'今天讀取'):'')+(num(s.writesDay)?kpi(fmt(s.writesDay),'今天寫入'):'');
-   $('al-st-msg').textContent=stale?`監控從 ${hm(s.lastRun)} 之後就沒有回報：請確認那台電腦開著、沒有睡著、有網路，數據後台還開著並登入。`:`v${s.version||''}，${hm(s.startedAt)} 啟動。`}
+   $('al-st-msg').textContent=stale?`監控從 ${hm(s.lastRun)} 之後沒有回報，請確認監控電腦和後台分頁開著。`:`v${s.version||''}，${hm(s.startedAt)} 啟動。`}
   catch(e){AL.status=null;$('al-st-msg').textContent='讀取失敗：'+(e.code||e.message);$('al-st-kpis').innerHTML=''}},
  // trouble events
  async alTrouble(){const {F,db}=await firebase();try{const snap=await F.getDocs(F.query(F.collection(db,'trouble'),F.where('at','>=',F.Timestamp.fromMillis(Date.now()-864e5)),F.orderBy('at','desc'),F.limit(2000)));AL.tr=[];snap.forEach(d=>{const x=d.data();AL.tr.push(Object.assign({id:d.id},x,{at:msOf(x.at)}))});this.alTrRender()}
@@ -2201,7 +2182,7 @@ const AM={on:false,lock:null,stop:null,st:null,recent:[],repTimes:[],health:{},l
  // ---- 介面（系統狀態下方，只有最高管理者看得到）----
  ui(){const box=$('am-box');if(!box)return;const sup=Admin.me&&Admin.me.role==='super'&&!Admin.me.offline;box.classList.toggle('hidden',!sup);if(!sup)return;const s=this.set();
   $('am-on').checked=!!s.on;$('am-hb').value=s.hb||'09:00';$('am-tg').placeholder=this.usable()?'已儲存（要換才填）':'貼上 BotFather 給的 token';
-  $('am-state').textContent=this.on===true?`✓ 這個分頁正在監控（${this.tgBot?'@'+this.tgBot:'Telegram 連線中'}）`:this.on==='wait'?'待命：同一台電腦的另一個後台分頁正在監控（它關掉後這裡自動接手）':s.on?'待命：另一個分頁正在監控，或還沒啟動':'未啟用'},
+  $('am-state').textContent=this.on===true?`✓ 這個分頁正在監控（${this.tgBot?'@'+this.tgBot:'Telegram 連線中'}）`:this.on==='wait'?'待命：另一個分頁正在監控':s.on?'待命：另一個分頁正在監控，或還沒啟動':'未啟用'},
  saveUi(){const s=this.set(),tg=$('am-tg').value.trim(),hb=$('am-hb').value||'09:00';if(tg&&!/^\d+:[\w-]{20,}$/.test(tg)){$('am-msg').textContent='Telegram token 格式不對（應該像 123456:ABC…）';return}
   if(tg)s.tg=tg;s.hb=hb;const was=s.on;s.on=$('am-on').checked;this.saveSet(s);$('am-tg').value='';$('am-msg').textContent=s.on?(this.usable()?'已儲存。':'已儲存，但還沒有 Telegram token，只會記錄警報不會發送。'):'已儲存，監控已關閉。';
   if(this.on&&(!s.on||tg)){if(s.on)this.restart();else this.halt()}else if(s.on&&!this.on)this.start();this.ui();Admin.log('alertmon',Admin.me.email,s.on?'啟用':'關閉')}
@@ -2213,8 +2194,7 @@ $('t-ct').addEventListener('click',e=>{const b=e.target.closest('[data-ctp]');if
 
 /* ---------- 營運報告：每日／每週（0.5.05） ----------
    Built from the data already in this page: learning sessions (always), daily behaviour summaries, problem reports and the
-   contest board (loaded on demand). Reports use calendar days: a day starts at 00:00, a week on Monday 00:00 (06:00 is only the game's task reset).
-   Every rule lives in OP_RULES so the report and the "判讀規則" list at the bottom can never disagree. */
+   contest board (loaded on demand). Reports use calendar days: a day starts at 00:00, a week on Monday 00:00 (06:00 is only the game's task reset). */
 const OP={mode:'day',day:'',who:'all',ct:{},auto:false,idx:null,idxKey:'',last:null};
 const OP_H=0;
 // where an unfinished round stopped, in words
@@ -2229,31 +2209,6 @@ const OP_CHOICE=new Set(['en2zh','zh2en','listen']);
 const OP_LV={alert:{n:'要處理',c:'var(--acc2)',w:3},watch:{n:'要注意',c:'var(--warn)',w:2},good:{n:'做得好',c:'var(--good)',w:1},info:{n:'參考',c:'var(--blue)',w:0}};
 const OP_AREA={people:'參與',learn:'學習量',quality:'學習品質',exp:'體驗',keep:'留存'};
 
-// rule list: shown at the bottom of the report exactly as the engine uses it
-const OP_RULES=[
- ['people','活躍人數變化','不重複學習人數和基準比：每日報告的基準是「前 7 天」的平均（至少 3 天有資料），每週報告是前 4 週平均。基準至少 5 人才判斷。','少 30% 以上：要處理｜少 15–30%：要注意｜多 30% 以上：做得好'],
- ['people','新玩家','本期第一次出現學習紀錄的人，以及他們有沒有完成程度測驗和第一次每日單字。','新玩家 ≥ 3 人且完成每日單字的不到一半：要注意'],
- ['keep','新玩家有沒有回來','每日：前一天的新玩家今天有沒有回來。每週：上週的新玩家本週有沒有回來。至少 3 人才判斷。','回來不到 30%：要注意｜50% 以上：做得好'],
- ['keep','老玩家沒有回來','每日：前一天還在學、連續天數 ≥ 5 天的人這一天沒來。每週：上週來了 3 天以上、本週一天都沒來的人。','占上期活躍的 25% 以上：要處理；其他列在「個別玩家」'],
- ['keep','回流','隔了 7 天以上又回來學習的人。','有人回流：做得好（列出名字）'],
- ['learn','每人學習量','每位活躍玩家作答題數的中位數，和基準比。','少 25% 以上：要注意'],
- ['learn','每日單字完成','活躍玩家裡完成「今日單字」的比例。至少 5 位活躍玩家才判斷。','不到 40%：要注意｜70% 以上：做得好'],
- ['quality','整體答對率','只算練習（不含程度測驗、升級考、挑戰賽這些考試）。遊戲目標約 85%，健康範圍 70–90%。每日至少 200 題、每週至少 500 題。','低於 65%：要處理｜65–70%：要注意｜高於 90%：要注意'],
- ['quality','模型偏差','實際答對率 − 遊戲預測的答對率。正數＝實際比預測好（題目偏簡單），負數＝偏難。每日至少 300 題、每週至少 600 題。','差 5 個百分點以上：要注意｜8 個以上：要處理'],
- ['quality','到期複習','隔了 1 天以上、熟練盒 ≥ 1 的字再次出現時的答對率。理想 80–92%。每日至少 80 題、每週至少 200 題。','低於 75%：要注意（間隔太長）｜高於 94%：參考（間隔可拉長）'],
- ['quality','題型答對率變化','五種題型各自的答對率和基準比，本期每種至少 80 題、基準加起來至少 300 題。','差 8 個百分點以上：要注意'],
- ['quality','難字','本期答對率比「同程度、同題型」的平均低 25 個百分點以上的字。每日至少 12 次、每週至少 20 次作答。','列出最多 6 個：要注意'],
- ['quality','易混淆','選擇題的「答案 → 被選成的錯字」。每日至少 4 次、每週至少 6 次，且占這個字作答的 15% 以上。','列出：參考（可改干擾選項或做專題）'],
- ['exp','回合完成率','每個入口有多少回合沒做完。每日單字至少 10 個回合才判斷；放棄點有 40% 以上集中在同一步也會列出。','每日單字完成率低於 70%：要注意｜集中在同一步：要注意'],
- ['exp','看到某種題型就離開','只採用可追蹤題型的回合，比較未作答就離開的題次與總可追蹤題次。','同一種題型 ≥ 5 次且 ≥ 10%：要注意'],
- ['exp','作答時間','每題作答時間的中位數和基準比。','慢 30% 以上：要注意'],
- ['exp','疑似亂按','選擇題 0.7 秒內作答的比例。至少 100 題。','8% 以上：要注意（列出最多的玩家）'],
- ['exp','新版本','本期開始出現的版本，和舊版本比答對率、完成率、作答時間、問題回報。新版本至少 30 題才比較。','答對率低 5 點、完成率低 10 點、作答時間慢 30% 以上：要注意'],
- ['exp','問題回報','本期新回報、同一個錯誤訊息、同一題被回報、超過 3 天還沒處理的回報。','卡住 ≥ 3 份或同一錯誤 ≥ 2 份：要處理｜同一題 ≥ 2 份、積壓：要注意'],
- ['learn','使用行為','（載入使用行為後）主動時間裡「學英文」的比例、在線時間的變化、沒有行為摘要的玩家。','學英文低於 15%：要注意｜在線時間少 30%：要注意'],
- ['people','課堂使用','平日 07:00–17:00 之間，50 分鐘內有 6 位以上玩家同時開始學習。','列出：參考'],
- ['people','程度挑戰賽','（每週報告、載入挑戰賽後）參加人數占本週活躍玩家的比例、最多人卡住的那一階。','參加不到 15%：要注意'],
-];
 
 Object.assign(Admin,{
  opWho(r){return whoMatch(OP.who,r)},
@@ -2304,7 +2259,7 @@ Object.assign(Admin,{
   return OP.ct[key]},
 
  opRender(){if(this.page!=='oprep')return;const out=$('op-out');
-  if(!S.raw.length){out.innerHTML=`<section><h2>還沒有學習紀錄</h2><p class="why">登入後會自動讀取；離線模式請到「資料與匯出」開啟 JSON 檔或示範資料。</p></section>`;$('op-src').innerHTML='';return}
+  if(!S.raw.length){out.innerHTML=`<section><h2>還沒有學習紀錄</h2><p class="why">沒有資料。</p></section>`;$('op-src').innerHTML='';return}
   OP.mode=$('op-mode').value;OP.who=$('op-who').value;OP.day=$('op-day').value||OP.day;
   const R=this.opBuild();OP.last=R;out.innerHTML=R.html;$('op-src').innerHTML=R.src;
   if(R.chart)chart('c-op',R.chart);
@@ -2316,7 +2271,7 @@ Object.assign(Admin,{
   const base=PR.base.filter(([a])=>a>=I.lo).map(p=>this.opStats(...p));
   const day=OP.mode==='day',F=[],nm=k=>esc(this.nameOf(k)),names=(arr,max=8)=>arr.slice(0,max).map(nm).join('、')+(arr.length>max?` 等 ${arr.length} 人`:'');
   const P1=x=>x==null?'–':(x*100).toFixed(1)+'%',pt=d=>(d>0?'+':'')+(d*100).toFixed(1)+' 點',chg=(c,b)=>b?((c-b)/b*100>0?'+':'')+Math.round((c-b)/b*100)+'%':'';
-  const add=(lv,area,title,ev,why,next,go,w=0)=>F.push({lv,area,title,ev,why,next,go,w});
+  const add=(lv,area,title,ev,next,go,w=0)=>F.push({lv,area,title,ev,next,go,w});
   const today=gday(Date.now()),partial=day?OP.day>=today:PR.cur[1]>=today;
   const minAns=day?200:500,minBias=day?300:600,minDue=day?80:200,minWord=day?12:20,minPair=day?4:6;
   const bAvg=f=>this.opBase(base,f),baseOK=base.length>=(day?3:2)&&!partial;
@@ -2324,73 +2279,72 @@ Object.assign(Admin,{
   /* --- participation --- */
   const act=cur.ppl.size,actB=bAvg(s=>s.ppl.size);
   if(baseOK&&actB>=5){const r=(act-actB)/actB;
-   if(r<=-.3)add('alert','people','學習人數明顯變少',`${act} 人，${PR.baseLabel} ${fmt(actB,1)} 人（${chg(act,actB)}）`,'人數一下子少很多，常見原因依序是：假日或考試週、新版本載入失敗或卡住、上課沒有使用。先排除產品問題，再看是不是外部因素。',[['觀察','到「問題回報」看有沒有「卡住、當掉」或載入相關回報'],['觀察','看「版本」段落：人數變少是不是只發生在新版本'],['觀察',day?'明天同一時段的人數有沒有回來':'下週人數有沒有回到基準']],'reports',act);
-   else if(r<=-.15)add('watch','people','學習人數比平常少',`${act} 人，${PR.baseLabel} ${fmt(actB,1)} 人（${chg(act,actB)}）`,'少一些不一定是問題，連續兩期都偏少才代表趨勢。',[['觀察',day?'接下來 3 天是否持續偏低':'下週是否持續偏低']],'dashboard',act);
-   else if(r>=.3)add('good','people','學習人數明顯變多',`${act} 人，${PR.baseLabel} ${fmt(actB,1)} 人（${chg(act,actB)}）`,'人多的時候最該確認的是新玩家有沒有順利上手（程度測驗、第一次每日單字）。',[['觀察','看下面「新玩家」和「課堂使用」，找出人變多的來源']],'dashboard',act)}
+   if(r<=-.3)add('alert','people','學習人數明顯變少',`${act} 人，${PR.baseLabel} ${fmt(actB,1)} 人（${chg(act,actB)}）`,[],'reports',act);
+   else if(r<=-.15)add('watch','people','學習人數比平常少',`${act} 人，${PR.baseLabel} ${fmt(actB,1)} 人（${chg(act,actB)}）`,[],'dashboard',act);
+   else if(r>=.3)add('good','people','學習人數明顯變多',`${act} 人，${PR.baseLabel} ${fmt(actB,1)} 人（${chg(act,actB)}）`,[],'dashboard',act)}
   const np=cur.newP,npDaily=np.filter(p=>cur.kind.daily&&cur.kind.daily.donePpl.has(p)),firstCompleters=new Set(cur.sess.filter(r=>completedPlacement(r,'first')).map(r=>r.pk)),npGrade=np.filter(p=>firstCompleters.has(p));
-  if(np.length>=3&&npDaily.length/np.length<.5)add('watch','people','新玩家沒有完成第一次每日單字',`新玩家 ${np.length} 人：完成程度測驗 ${npGrade.length} 人、完成每日單字 ${npDaily.length} 人`,'新手流程是「看房間 → 程度測驗 → 每日單字」。第一次每日單字沒做完，隔天回來的機率會低很多。',[['觀察','到「在哪裡放棄」把入口選「每日複習」，看新玩家停在哪一步'],['調整','如果多數人停在程度測驗之後，考慮讓「去學今天的 10 個字」的提示更明顯']],'analysis/s-drop',np.length);
-  else if(np.length)add('info','people',`新玩家 ${np.length} 人`,`完成程度測驗 ${npGrade.length} 人、完成每日單字 ${npDaily.length} 人：${names(np)}`,'新玩家的前三天最關鍵，下一期報告會自動追蹤他們有沒有回來。',[['觀察',day?'明天的報告看這些人有沒有回來':'下週的報告看這些人有沒有回來']],null,np.length);
+  if(np.length>=3&&npDaily.length/np.length<.5)add('watch','people','新玩家沒有完成第一次每日單字',`新玩家 ${np.length} 人：完成程度測驗 ${npGrade.length} 人、完成每日單字 ${npDaily.length} 人`,['如果多數人停在程度測驗之後，考慮讓「去學今天的 10 個字」的提示更明顯'],'analysis/s-drop',np.length);
+  else if(np.length)add('info','people',`新玩家 ${np.length} 人`,`完成程度測驗 ${npGrade.length} 人、完成每日單字 ${npDaily.length} 人：${names(np)}`,[],null,np.length);
 
   /* --- retention --- */
   const prevNew=prev.newP,back=prevNew.filter(p=>cur.ppl.has(p));
   if(prevNew.length>=3){const r=back.length/prevNew.length;
-   if(r<.3&&!partial)add('watch','keep',`${day?'前一天':'上週'}的新玩家很少回來`,`${prevNew.length} 人裡回來 ${back.length} 人（${P1(r)}）`,'新玩家第一次體驗後沒有回來，通常是第一次太難、太長，或不知道明天要做什麼。',[['觀察','到「留存與習慣」看各週新玩家的隔天回來率是否也在下降'],['調整','檢查程度測驗結果和第一次每日單字的答對率，太低就把第一天的題目再放簡單']],'analysis/s-retain',prevNew.length);
-   else if(r>=.5)add('good','keep',`${day?'前一天':'上週'}的新玩家有一半以上回來`,`${prevNew.length} 人裡回來 ${back.length} 人（${P1(r)}）`,'新手體驗有效。可以記下這段期間做了什麼（課堂推廣、版本內容），之後重複使用。',[],null,back.length)}
-  else if(prevNew.length)add('info','keep',`${day?'前一天':'上週'}的新玩家回來 ${back.length}／${prevNew.length} 人`,names(back.length?back:prevNew),'人數太少，先記錄不判斷。',[],null,0);
+   if(r<.3&&!partial)add('watch','keep',`${day?'前一天':'上週'}的新玩家很少回來`,`${prevNew.length} 人裡回來 ${back.length} 人（${P1(r)}）`,['檢查程度測驗結果和第一次每日單字的答對率，太低就把第一天的題目再放簡單'],'retain',prevNew.length);
+   else if(r>=.5)add('good','keep',`${day?'前一天':'上週'}的新玩家有一半以上回來`,`${prevNew.length} 人裡回來 ${back.length} 人（${P1(r)}）`,[],null,back.length)}
+  else if(prevNew.length)add('info','keep',`${day?'前一天':'上週'}的新玩家回來 ${back.length}／${prevNew.length} 人`,names(back.length?back:prevNew),[],null,0);
   let lost=[];
   if(day){lost=[...prev.ppl].filter(p=>!cur.ppl.has(p)&&(prev.streak[p]||0)>=5)}
   else{lost=[...prev.ppl].filter(p=>!cur.ppl.has(p)&&prev.perP[p]&&prev.perP[p].days.size>=3)}
   if(lost.length&&!partial){const share=prev.ppl.size?lost.length/prev.ppl.size:0;
-   add(share>=.25&&lost.length>=3?'alert':'watch','keep',day?'連續天數斷掉的玩家':'上週常來、本週沒來的玩家',`${lost.length} 人：${names(lost)}`,day?'這些人前一天還在連續學習（5 天以上），這一天沒有來。一天沒來很正常，連續兩天沒來就值得關心。':'上週來了 3 天以上、本週一天都沒來。占上週活躍玩家的 '+P1(share)+'。',[['觀察',day?'明天這些人有沒有回來':'下週有沒有回來；如果是同一班的學生，可能是課程安排'],['調整','如果是固定流失，考慮連續天數斷掉時給一個「回來就補一天」的溫和機制']],null,lost.length)}
+   add(share>=.25&&lost.length>=3?'alert':'watch','keep',day?'連續天數斷掉的玩家':'上週常來、本週沒來的玩家',`${lost.length} 人：${names(lost)}`,['如果是固定流失，考慮連續天數斷掉時給一個「回來就補一天」的溫和機制'],null,lost.length)}
   const returned=[...cur.ppl].filter(p=>{const ds=[...I.days[p]].filter(d=>d<PR.cur[0]).sort();return ds.length&&kAdd(ds[ds.length-1],7)<=PR.cur[0]});
-  if(returned.length)add('good','keep','有玩家隔了一週以上又回來',`${returned.length} 人：${names(returned)}`,'回流代表房間、寵物或商人還吸引著他們。可以看看他們回來後先做了什麼。',[],null,returned.length);
+  if(returned.length)add('good','keep','有玩家隔了一週以上又回來',`${returned.length} 人：${names(returned)}`,[],null,returned.length);
 
   /* --- learning volume --- */
   const perB=bAvg(s=>s.perPN);
-  if(baseOK&&perB>=5&&cur.perPN!=null&&(cur.perPN-perB)/perB<=-.25)add('watch','learn','每人學習量變少',`每人作答中位數 ${fmt(cur.perPN)} 題，${PR.baseLabel} ${fmt(perB,1)} 題（${chg(cur.perPN,perB)}）`,'人有來，但學得比較少。可能是被別的內容吸引（小遊戲、佈置），或每日單字做不完。',[['觀察','載入使用行為，看主動時間裡「學英文」的比例'],['觀察','看「入口」表，是哪個入口的量變少']],'behavior',act);
-  if(act>=5&&cur.dailyRate!=null){if(cur.dailyRate<.4)add('watch','learn','完成每日單字的人偏少',`活躍 ${act} 人，完成每日單字 ${cur.dailyDone} 人（${P1(cur.dailyRate)}）`,'每日單字是最主要的學習入口，也是連續天數的來源。完成比例低，代表很多人上線卻沒有學到核心內容。',[['觀察','到「在哪裡放棄」看每日複習停在哪一步'],['調整','考慮讓房間裡的提示（行事曆、泡泡）更早引導到每日單字']],'analysis/s-drop',act);
-   else if(cur.dailyRate>=.7)add('good','learn','大部分玩家都完成每日單字',`活躍 ${act} 人，完成 ${cur.dailyDone} 人（${P1(cur.dailyRate)}）`,'核心學習習慣穩定。',[],null,cur.dailyDone)}
+  if(baseOK&&perB>=5&&cur.perPN!=null&&(cur.perPN-perB)/perB<=-.25)add('watch','learn','每人學習量變少',`每人作答中位數 ${fmt(cur.perPN)} 題，${PR.baseLabel} ${fmt(perB,1)} 題（${chg(cur.perPN,perB)}）`,[],'behavior',act);
+  if(act>=5&&cur.dailyRate!=null){if(cur.dailyRate<.4)add('watch','learn','完成每日單字的人偏少',`活躍 ${act} 人，完成每日單字 ${cur.dailyDone} 人（${P1(cur.dailyRate)}）`,['考慮讓房間裡的提示（行事曆、泡泡）更早引導到每日單字'],'analysis/s-drop',act);
+   else if(cur.dailyRate>=.7)add('good','learn','大部分玩家都完成每日單字',`活躍 ${act} 人，完成 ${cur.dailyDone} 人（${P1(cur.dailyRate)}）`,[],null,cur.dailyDone)}
 
   /* --- quality --- */
   if(cur.pracN>=minAns&&cur.acc!=null){const a=cur.acc;
-   if(a<.65)add('alert','quality','練習的答對率太低',`${P1(a)}（${fmt(cur.pracN)} 題，目標約 85%）`,'題目整體偏難，玩家容易挫折、放棄。先看是不是某個題型或某個程度拉低。',[['觀察','看下面「題型」表和「難字」'],['觀察','到「模型校正」看遊戲是否高估了玩家程度'],['調整','如果是新玩家拉低，檢查程度測驗是否把程度估太高']],'analysis/s-calib',cur.pracN);
-   else if(a<.7)add('watch','quality','練習的答對率偏低',`${P1(a)}（${fmt(cur.pracN)} 題，健康範圍 70–90%）`,'稍微偏難。連續偏低才需要調整。',[['觀察','看「題型」和「難字」是哪裡拉低']],'analysis/s-matrix',cur.pracN);
-   else if(a>.9)add('watch','quality','練習的答對率太高',`${P1(a)}（${fmt(cur.pracN)} 題，健康範圍 70–90%）`,'題目太簡單，玩家花時間卻學不到新東西。常見原因是程度勾太低，或一直在複習很熟的字。',[['觀察','到「英文程度測驗」看玩家勾選的程度是否低於實測'],['調整','提高新字比例，或建議玩家勾選更高的程度']],'analysis/s-grade',cur.pracN)}
+   if(a<.65)add('alert','quality','練習的答對率太低',`${P1(a)}（${fmt(cur.pracN)} 題，目標約 85%）`,['如果是新玩家拉低，檢查程度測驗是否把程度估太高'],'analysis/s-calib',cur.pracN);
+   else if(a<.7)add('watch','quality','練習的答對率偏低',`${P1(a)}（${fmt(cur.pracN)} 題，健康範圍 70–90%）`,[],'analysis/s-matrix',cur.pracN);
+   else if(a>.9)add('watch','quality','練習的答對率太高',`${P1(a)}（${fmt(cur.pracN)} 題，健康範圍 70–90%）`,['提高新字比例，或建議玩家勾選更高的程度'],'analysis/s-grade',cur.pracN)}
   if(cur.biasN>=minBias&&cur.bias!=null&&Math.abs(cur.bias)>=.05){const b=cur.bias;
-   add(Math.abs(b)>=.08?'alert':'watch','quality',b>0?'遊戲低估了玩家（題目偏簡單）':'遊戲高估了玩家（題目偏難）',`實際 − 預測 ＝ ${pt(b)}（${fmt(cur.biasN)} 題）`,b>0?'玩家實際答對的比遊戲以為的多，出題會比 85% 更簡單。':'玩家實際答對的比遊戲以為的少，出題會比 85% 更難，容易挫折。',[['觀察','到「模型校正」看偏差集中在哪個題型、哪個程度'],['調整','偏差連續兩週同方向時，依「模型校正」頁的建議調整題型難度參數']],'analysis/s-calib',cur.biasN)}
-  if(cur.dueN>=minDue&&cur.dueAcc!=null){if(cur.dueAcc<.75)add('watch','quality','到期複習答錯偏多',`隔天以上再出現的字答對 ${P1(cur.dueAcc)}（${fmt(cur.dueN)} 題，理想 80–92%）`,'複習間隔可能太長，玩家在複習前就忘了。',[['觀察','到「遺忘曲線」看是哪一個熟練盒掉最多'],['調整','把那一盒的間隔縮短一天']],'analysis/s-forget',cur.dueN);
-   else if(cur.dueAcc>.94)add('info','quality','到期複習幾乎都答對',`答對 ${P1(cur.dueAcc)}（${fmt(cur.dueN)} 題）`,'間隔可能可以拉長，讓玩家把時間花在新字。',[['觀察','到「遺忘曲線」確認各熟練盒的答對率']],'analysis/s-forget',0)}
+   add(Math.abs(b)>=.08?'alert':'watch','quality',b>0?'遊戲低估了玩家（題目偏簡單）':'遊戲高估了玩家（題目偏難）',`實際 − 預測 ＝ ${pt(b)}（${fmt(cur.biasN)} 題）`,['偏差連續兩週同方向時，依「模型校正」頁的建議調整題型難度參數'],'analysis/s-calib',cur.biasN)}
+  if(cur.dueN>=minDue&&cur.dueAcc!=null){if(cur.dueAcc<.75)add('watch','quality','到期複習答錯偏多',`隔天以上再出現的字答對 ${P1(cur.dueAcc)}（${fmt(cur.dueN)} 題，理想 80–92%）`,['把那一盒的間隔縮短一天'],'analysis/s-forget',cur.dueN);
+   else if(cur.dueAcc>.94)add('info','quality','到期複習幾乎都答對',`答對 ${P1(cur.dueAcc)}（${fmt(cur.dueN)} 題）`,[],'analysis/s-forget',0)}
   const qRows=Object.keys(QT).map(q=>{const c=cur.q[q],bn=base.reduce((t,s)=>t+(s.q[q]?s.q[q].n:0),0),bb=bn>=300?bAvg(s=>s.q[q]&&s.q[q].n>=30?s.q[q].ok/s.q[q].n:null):null;return {q,n:c?c.n:0,acc:c&&c.n?c.ok/c.n:null,bb}});
-  for(const r of qRows)if(baseOK&&r.n>=80&&r.bb!=null&&Math.abs(r.acc-r.bb)>=.08)add('watch','quality',`「${QT[r.q]}」的答對率${r.acc<r.bb?'下降':'上升'}`,`${P1(r.acc)}，${PR.baseLabel} ${P1(r.bb)}（${pt(r.acc-r.bb)}，${fmt(r.n)} 題）`,'單一題型突然變化，通常是題目內容、發音或介面改了，或這期剛好出了很多難字。',[['觀察','看下面「難字」是否集中在這個題型'],['觀察','如果剛換版本，比較新舊版本這個題型的答對率']],'analysis/s-matrix',r.n);
+  for(const r of qRows)if(baseOK&&r.n>=80&&r.bb!=null&&Math.abs(r.acc-r.bb)>=.08)add('watch','quality',`「${QT[r.q]}」的答對率${r.acc<r.bb?'下降':'上升'}`,`${P1(r.acc)}，${PR.baseLabel} ${P1(r.bb)}（${pt(r.acc-r.bb)}，${fmt(r.n)} 題）`,[],'analysis/s-matrix',r.n);
   // expected accuracy of each level x type from the current and baseline periods together
   const LT={};for(const s of [cur,...base])for(const x of s.ans){if(OP_EXAM.has(x.kind))continue;const k=x.l+'|'+x.q,m=LT[k]||(LT[k]={n:0,ok:0});m.n++;m.ok+=x.ok}
   for(const x of cur.ans){const m=LT[x.l+'|'+x.q];cur.words[x.w].exp+=m&&m.n?m.ok/m.n:.8}
   const hard=Object.entries(cur.words).filter(([,W])=>W.n>=minWord).map(([w,W])=>({w,n:W.n,acc:W.ok/W.n,exp:W.exp/W.n,l:W.l})).filter(x=>x.acc-x.exp<=-.25).sort((a,b)=>(a.acc-a.exp)-(b.acc-b.exp)).slice(0,6);
-  if(hard.length)add('watch','quality','比同程度難很多的字',hard.map(x=>`<b>${esc(x.w)}</b>（L${x.l}，${P1(x.acc)}，預期 ${P1(x.exp)}，${x.n} 次）`).join('、'),'這些字可能程度標錯、中文解釋不清楚、發音難辨，或干擾選項太像。',[['調整','到「單字難度」確認，再修改程度或解釋'],['觀察','下一期這些字的答對率是否改善']],'analysis/s-words',hard.length);
+  if(hard.length)add('watch','quality','比同程度難很多的字',hard.map(x=>`<b>${esc(x.w)}</b>（L${x.l}，${P1(x.acc)}，預期 ${P1(x.exp)}，${x.n} 次）`).join('、'),['到「單字難度」確認，再修改程度或解釋'],'analysis/s-words',hard.length);
   const wN=w=>(cur.words[w]||{n:0}).n,pairs=Object.entries(cur.pairs).filter(([k,n])=>n>=minPair&&n/wN(k.split('→')[0])>=.15).sort((a,b)=>b[1]-a[1]).slice(0,6);
-  if(pairs.length)add('info','quality','容易搞混的字',pairs.map(([k,n])=>`${esc(k)}（${n} 次）`).join('、'),'玩家把答案選成另一個字，代表這兩個字真的容易混淆。',[['調整','做成「易混淆字」知識卡或練習'],['觀察','如果兩個字意思其實都對，改干擾選項']],'analysis/s-confuse',0);
+  if(pairs.length)add('info','quality','容易搞混的字',pairs.map(([k,n])=>`${esc(k)}（${n} 次）`).join('、'),['做成「易混淆字」知識卡或練習'],'analysis/s-confuse',0);
 
   /* --- experience --- */
-  const dk=cur.kind.daily;if(dk&&dk.s>=10&&dk.done/dk.s<.7)add('watch','exp','每日單字有很多回合沒做完',`${dk.s} 個回合完成 ${dk.done} 個（${P1(dk.done/dk.s)}）`,'做到一半離開，可能是太長、太難，或被打斷（下課、手機通知）。',[['觀察','看下面「放棄點」集中在哪一步']],'analysis/s-drop',dk.s-dk.done);
-  for(const [k,D] of Object.entries(cur.drop)){const tot=Object.values(D).reduce((a,b)=>a+b,0),[top,n]=Object.entries(D).sort((a,b)=>b[1]-a[1])[0]||[];if(tot>=5&&n/tot>=.4&&top!=='result')add('watch','exp',`「${KIND[k]||k}」的放棄集中在同一步`,`${tot} 次沒做完，其中 ${n} 次停在「${opStop(top)}」（${P1(n/tot)}）`,'集中在同一步代表那裡有東西卡住：題目太難、畫面不清楚，或按鈕不好找。',[['觀察','實際玩一次這個入口，走到那一步看看'],['觀察','看問題回報有沒有相關描述']],'analysis/s-drop',n)}
+  const dk=cur.kind.daily;if(dk&&dk.s>=10&&dk.done/dk.s<.7)add('watch','exp','每日單字有很多回合沒做完',`${dk.s} 個回合完成 ${dk.done} 個（${P1(dk.done/dk.s)}）`,[],'analysis/s-drop',dk.s-dk.done);
+  for(const [k,D] of Object.entries(cur.drop)){const tot=Object.values(D).reduce((a,b)=>a+b,0),[top,n]=Object.entries(D).sort((a,b)=>b[1]-a[1])[0]||[];if(tot>=5&&n/tot>=.4&&top!=='result')add('watch','exp',`「${KIND[k]||k}」的放棄集中在同一步`,`${tot} 次沒做完，其中 ${n} 次停在「${opStop(top)}」（${P1(n/tot)}）`,[],'analysis/s-drop',n)}
 
   const exits=questionExitStats(cur.sess,questionExitTracking(S.raw));
   if(exits.countable)for(const [q,Q] of Object.entries(exits.byType)){
    const shown=Q.answered+Q.quit,rate=shown?Q.quit/shown:null;
    if(Q.quit>=5&&rate>=.1)add('watch','exp','這類題目的離開率偏高（'+QT[q]+'）',
     Q.quit+' 次未作答就離開，占 '+fmt(shown)+' 個可追蹤題次的 '+P1(rate)+'，涉及 '+Q.people.size+' 人。',
-    '離開集中在這種題型。可對照題目在回合中的位置及問題回報，找出原因。',
-    [['觀察','到「在哪裡放棄」比較各題型的可追蹤題次與離開率']],'analysis/s-drop',Q.quit);
+    [],'analysis/s-drop',Q.quit);
   }
-  const msB=bAvg(s=>s.ms);if(baseOK&&msB&&cur.ms&&(cur.ms-msB)/msB>=.3)add('watch','exp','每題作答變慢',`中位數 ${fmt(cur.ms/1000,1)} 秒，${PR.baseLabel} ${fmt(msB/1000,1)} 秒（${chg(cur.ms,msB)}）`,'變慢可能是題目變難、裝置變慢、音檔載入慢，或新版本的介面改變。',[['觀察','比較各版本的作答時間（下面「版本」）']],null,act);
+  const msB=bAvg(s=>s.ms);if(baseOK&&msB&&cur.ms&&(cur.ms-msB)/msB>=.3)add('watch','exp','每題作答變慢',`中位數 ${fmt(cur.ms/1000,1)} 秒，${PR.baseLabel} ${fmt(msB/1000,1)} 秒（${chg(cur.ms,msB)}）`,[],null,act);
   if(cur.chN>=100&&cur.fast>=.08){const who=Object.entries(cur.perP).filter(([,P])=>P.ch>=20&&P.fast/P.ch>=.3).sort((a,b)=>b[1].fast/b[1].ch-a[1].fast/a[1].ch).map(([p])=>p);
-   add('watch','exp','有人在亂按選項',`選擇題 0.7 秒內作答 ${P1(cur.fast)}`+(who.length?`；比例最高：${names(who,5)}`:''),'亂按會讓答對率和模型校正失真，也代表玩家只想拿獎勵。',[['觀察','這些玩家的答對率是不是特別低'],['調整','如果持續發生，考慮太快作答時不給獎勵']],null,who.length)}
+   add('watch','exp','有人在亂按選項',`選擇題 0.7 秒內作答 ${P1(cur.fast)}`+(who.length?`；比例最高：${names(who,5)}`:''),['如果持續發生，考慮太快作答時不給獎勵'],null,who.length)}
   // versions: one that first appeared in this period vs the versions before it
   const vs=Object.entries(cur.ver).filter(([v])=>v!=='?');const fresh=vs.filter(([,V])=>V.first>=PR.cur[0]&&V.first<=PR.cur[1]);
   for(const [v,V] of fresh){const old=vs.filter(([w])=>w!==v);const on=old.reduce((s,[,O])=>s+O.n,0),ook=old.reduce((s,[,O])=>s+O.ok,0),os=old.reduce((s,[,O])=>s+O.s,0),od=old.reduce((s,[,O])=>s+O.done,0),oms=median(old.flatMap(([,O])=>O.ms));
    const share=act?V.ppl.size/act:0,msgs=[],acc=V.n?V.ok/V.n:null;let lv='info';
    if(V.n>=30&&on>=30){if(acc-ook/on<=-.05){msgs.push(`答對率 ${P1(acc)}（舊版 ${P1(ook/on)}）`);lv='watch'}if(V.s>=5&&os>=5&&V.done/V.s-od/os<=-.1){msgs.push(`完成率 ${P1(V.done/V.s)}（舊版 ${P1(od/os)}）`);lv='watch'}const vm=median(V.ms);if(vm&&oms&&(vm-oms)/oms>=.3){msgs.push(`作答時間 ${fmt(vm/1000,1)} 秒（舊版 ${fmt(oms/1000,1)} 秒）`);lv='watch'}}
-   add(lv,'exp',`新版本 ${esc(v)} 開始使用`,`${kLabel(V.first)} 起，${V.ppl.size} 人（活躍的 ${P1(share)}）、${fmt(V.n)} 題`+(msgs.length?'；比舊版差：'+msgs.join('、'):''),msgs.length?'新版本的學習數字比舊版差，先確認是不是這版改到題目、出題或介面。':'新版本上線後前幾天最容易出問題，持續看問題回報和完成率。',[['觀察','到「問題回報」篩選這個版本'],['觀察',`${day?'明天':'下週'}再比較一次新舊版本`]],'reports',V.ppl.size)}
+   add(lv,'exp',`新版本 ${esc(v)} 開始使用`,`${kLabel(V.first)} 起，${V.ppl.size} 人（活躍的 ${P1(share)}）、${fmt(V.n)} 題`+(msgs.length?'；比舊版差：'+msgs.join('、'):''),[],'reports',V.ppl.size)}
 
   /* --- problem reports --- */
   const rpIn=RPA.rows.filter(r=>{const g=gday(r.at||r.t||0);return g>=PR.cur[0]&&g<=PR.cur[1]&&(OP.who==='all'||(OP.who==='test')===!!r.test)});
@@ -2398,10 +2352,10 @@ Object.assign(Admin,{
    const errs={};for(const r of rpIn)for(const e of r.errs||[]){const m=String(e).replace(/^\d\d:\d\d:\d\d\s*/,'').slice(0,80);(errs[m]||(errs[m]=new Set())).add(r.id)}
    const errTop=Object.entries(errs).filter(([,s])=>s.size>=2).sort((a,b)=>b[1].size-a[1].size);
    const items={};for(const r of rpIn)if(r.cat==='quiz'&&r.ans&&r.ans.item){const k=r.ans.item;(items[k]||(items[k]=[])).push(r)}const itemTop=Object.entries(items).filter(([,a])=>a.length>=2);
-   if((cat.stuck||0)>=3||errTop.length)add('alert','exp','有玩家卡住或遇到相同的錯誤',[(cat.stuck?`「卡住、當掉」${cat.stuck} 份`:''),...errTop.slice(0,3).map(([m,s])=>`${s.size} 份：<code>${esc(m)}</code>`)].filter(Boolean).join('；'),'同一個錯誤被不同玩家遇到，幾乎一定是程式問題，會直接讓人離開。',[['處理','到「問題回報」打開這幾份，把錯誤訊息和當時畫面交給工程'],['觀察','修正版上線後，這個錯誤是否消失']],'reports',(cat.stuck||0)+errTop.length*3);
-   if(itemTop.length)add('watch','quality','同一題被多人回報',itemTop.map(([w,a])=>`<b>${esc(w)}</b>（${a.length} 份）`).join('、'),'多人回報同一題，通常是答案真的有爭議（兩個都對、解釋不清楚）。',[['調整','修改這題的中文解釋或干擾選項'],['處理','在回報上寫備註並改成「已處理」，玩家會看到']],'reports',itemTop.length*2);
+   if((cat.stuck||0)>=3||errTop.length)add('alert','exp','有玩家卡住或遇到相同的錯誤',[(cat.stuck?`「卡住、當掉」${cat.stuck} 份`:''),...errTop.slice(0,3).map(([m,s])=>`${s.size} 份：<code>${esc(m)}</code>`)].filter(Boolean).join('；'),['到「問題回報」打開這幾份，把錯誤訊息和當時畫面交給工程'],'reports',(cat.stuck||0)+errTop.length*3);
+   if(itemTop.length)add('watch','quality','同一題被多人回報',itemTop.map(([w,a])=>`<b>${esc(w)}</b>（${a.length} 份）`).join('、'),['修改這題的中文解釋或干擾選項','在回報上寫備註並改成「已處理」，玩家會看到'],'reports',itemTop.length*2);
    const now=Date.now(),stale=RPA.rows.filter(r=>r.status==='new'&&now-(r.at||r.t||now)>3*864e5&&(OP.who==='all'||(OP.who==='test')===!!r.test));
-   if(stale.length)add('watch','exp','有回報超過 3 天沒有處理',`${stale.length} 份（最久 ${Math.floor((now-Math.min(...stale.map(r=>r.at||r.t)))/864e5)} 天）`,'玩家看得到處理狀態。改成「處理中」就能讓他知道有人在看。',[['處理','到「問題回報」篩選「新收到」，先改狀態']],'reports',stale.length);
+   if(stale.length)add('watch','exp','有回報超過 3 天沒有處理',`${stale.length} 份（最久 ${Math.floor((now-Math.min(...stale.map(r=>r.at||r.t)))/864e5)} 天）`,['到「問題回報」篩選「新收到」，先改狀態'],'reports',stale.length);
    OP.rp={rpIn,cat,errTop,items:itemTop}}else OP.rp=null;
 
   /* --- behaviour --- */
@@ -2409,21 +2363,21 @@ Object.assign(Admin,{
   if(B.loaded){const sel=r=>whoMatch(OP.who,r);
    const sum=([a,b])=>{const rows=B.raw.filter(r=>r.d>=a&&r.d<=b&&sel(r));if(!rows.length)return null;const t=this.bhSum(rows),tot=Object.values(t.act).reduce((x,y)=>x+y,0);return {t,rows,tot,learn:tot?(t.act.learn||0)/tot:null,visMed:median([...t.personDays.values()].map(d=>d.vis)),users:t.users}};
    bh=sum(PR.cur);const bb=PR.base.map(sum).filter(Boolean),visB=bb.length>=2?this.opBase(bb,x=>x.visMed):null;
-   if(bh){if(bh.tot>=60&&bh.learn<.15)add('watch','learn','玩的時候很少在學英文',`主動時間裡「學英文」占 ${P1(bh.learn)}`,'玩家來了，但大部分時間在別的地方。房間、小遊戲是吸引人來的，學習入口要在這些地方被看見。',[['觀察','到「使用行為」看時間主要花在哪裡'],['調整','在玩家最常待的地方（例如小遊戲結束時）加一個學習入口']],'behavior',bh.users.size);
-    if(visB&&bh.visMed!=null&&(bh.visMed-visB)/visB<=-.3)add('watch','learn','每人在線時間變短',`每人每天 ${fmt(bh.visMed,1)} 分，${PR.baseLabel} ${fmt(visB,1)} 分（${chg(bh.visMed,visB)}）`,'在線時間變短，常常比人數變少更早出現。',[['觀察','下一期是否持續']],'behavior',bh.users.size);
-    const miss=[...cur.ppl].filter(p=>!bh.users.has(p));if(act>=5&&miss.length/act>=.3)add('info','exp','部分學習玩家沒有使用行為紀錄',`${miss.length} 人有學習紀錄、沒有行為摘要`,'可能是舊版本、上傳失敗，或行為摘要比學習紀錄晚上傳（最多 15 分鐘）。',[['觀察','隔天再看一次；持續很多就檢查上傳']],'behavior',0)}}
+   if(bh){if(bh.tot>=60&&bh.learn<.15)add('watch','learn','玩的時候很少在學英文',`主動時間裡「學英文」占 ${P1(bh.learn)}`,['在玩家最常待的地方（例如小遊戲結束時）加一個學習入口'],'behavior',bh.users.size);
+    if(visB&&bh.visMed!=null&&(bh.visMed-visB)/visB<=-.3)add('watch','learn','每人在線時間變短',`每人每天 ${fmt(bh.visMed,1)} 分，${PR.baseLabel} ${fmt(visB,1)} 分（${chg(bh.visMed,visB)}）`,[],'behavior',bh.users.size);
+    const miss=[...cur.ppl].filter(p=>!bh.users.has(p));if(act>=5&&miss.length/act>=.3)add('info','exp','部分學習玩家沒有使用行為紀錄',`${miss.length} 人有學習紀錄、沒有行為摘要`,[],'behavior',0)}}
 
   /* --- class use: 6+ players start within 50 minutes on a school day --- */
   const cls=[];{const byD={};for(const r of cur.sess){const d=new Date(r.t0),wd=d.getDay(),h=d.getHours();if(wd===0||wd===6||h<7||h>=17)continue;const k=dayKey(r.t0);(byD[k]||(byD[k]=[])).push(r)}
    for(const [k,list] of Object.entries(byD)){const firsts={};for(const r of list)if(!firsts[r.pk]||r.t0<firsts[r.pk])firsts[r.pk]=r.t0;const ts=Object.entries(firsts).sort((a,b)=>a[1]-b[1]);
     let i=0,best=null;for(let j=0;j<ts.length;j++){while(ts[j][1]-ts[i][1]>50*6e4)i++;const n=j-i+1;if(n>=6&&(!best||n>best.n))best={n,a:ts[i][1],b:ts[j][1],p:ts.slice(i,j+1).map(x=>x[0])}}
     if(best){const nw=best.p.filter(p=>I.first[p]===gday(best.a)).length,hm=t=>new Date(t).toTimeString().slice(0,5);cls.push({k,...best,nw,txt:`${kLabel(k)} ${hm(best.a)}–${hm(best.b)}：${best.n} 人${nw?`（其中 ${nw} 位第一次）`:''}`})}}}
-  if(cls.length)add('info','people','疑似課堂使用',cls.map(c=>c.txt).join('；'),'短時間內很多人一起開始，通常是老師在課堂上帶。這是最好的推廣時機，也最容易遇到同時載入的問題（GitHub 429）。',[['觀察','這些玩家隔天、下週有沒有自己回來'],['觀察','同一時段有沒有「卡住、載入」的問題回報']],null,cls.reduce((s,c)=>s+c.n,0));
+  if(cls.length)add('info','people','疑似課堂使用',cls.map(c=>c.txt).join('；'),[],null,cls.reduce((s,c)=>s+c.n,0));
 
   /* --- contest (weekly) --- */
   let ct=null;if(!day){const wk='w'+PR.cur[0],key=wk+'|'+(OP.who==='real'?'rows':OP.who==='test'?'test':'all');if(key in OP.ct)ct=OP.ct[key];else this.opContest(wk);
    if(ct&&ct.length){const reach=[1,2,3,4,5,6].map(l=>ct.filter(r=>r.l>=l).length),drops=reach.map((x,i)=>(i?reach[i-1]:ct.length)-x),worst=drops.indexOf(Math.max(...drops)),rate=act?ct.length/act:0;
-    add(rate<.15&&act>=10?'watch':'info','people','程度挑戰賽',`參加 ${ct.length} 人（本週活躍的 ${P1(rate)}）；登頂 ${reach[5]} 人；最多人卡在 L${worst+1}（${drops[worst]} 人）`,rate<.15?'參加的人少，可能是不知道有這個活動，或覺得太難。':'看最多人卡住的那一階，那一階的題目可能太難。',[['觀察','到「程度挑戰賽」看分布'],['調整','如果大家都卡在同一階，檢查那一階 15 題裡的難字']],'contest',ct.length)}}
+    add(rate<.15&&act>=10?'watch':'info','people','程度挑戰賽',`參加 ${ct.length} 人（本週活躍的 ${P1(rate)}）；登頂 ${reach[5]} 人；最多人卡在 L${worst+1}（${drops[worst]} 人）`,['如果大家都卡在同一階，檢查那一階 15 題裡的難字'],'contest',ct.length)}}
 
   /* ---------- assemble ---------- */
   F.sort((a,b)=>OP_LV[b.lv].w-OP_LV[a.lv].w||b.w-a.w);
@@ -2435,7 +2389,7 @@ Object.assign(Admin,{
   const head=`${day?PR.label:PR.label+' 這週'}共有 <b>${act}</b> 人學習`+(baseOK&&actB?`（${PR.baseLabel} ${fmt(actB,1)} 人，${chg(act,actB)||'持平'}）`:'')+`，作答 <b>${fmt(cur.n)}</b> 題`+(cur.acc!=null?`、練習答對率 <b>${P1(cur.acc)}</b>`:'')+(cur.newP.length?`，新玩家 <b>${cur.newP.length}</b> 人`:'')+'。'
    +(nA||nW?` 有 <b>${nA}</b> 件要處理、<b>${nW}</b> 件要注意`:' 沒有需要處理的異常')+(nG?`；做得好的有 <b>${nG}</b> 件`:'')+'。'+(F[0]&&F[0].lv!=='good'&&F[0].lv!=='info'?` 最優先：${F[0].title}。`:'');
   const goBtn=g=>g?`<button data-go="${g}">前往${(()=>{const [p,s]=g.split('/'),P=PAGES.find(x=>x.id===p);return P?'「'+(s?P.subs.find(x=>x[0]===s)[1]:P.n)+'」':''})()}</button>`:'';
-  const fHtml=F.map(f=>`<div class="op-f op-${f.lv}"><div class="op-fh"><span class="tag op-t" style="background:${OP_LV[f.lv].c}">${OP_LV[f.lv].n}</span><span class="tag">${OP_AREA[f.area]}</span><b>${f.title}</b></div><div class="op-ev">${f.ev}</div><p class="op-why">${f.why}</p>${f.next.length?`<ul class="op-next">${f.next.map(([t,x])=>`<li><span class="tag">${t}</span>${x}</li>`).join('')}</ul>`:''}${goBtn(f.go)}</div>`).join('')||'<p class="muted">這期沒有觸發任何判讀規則。</p>';
+  const fHtml=F.map(f=>`<div class="op-f op-${f.lv}"><div class="op-fh"><span class="tag op-t" style="background:${OP_LV[f.lv].c}">${OP_LV[f.lv].n}</span><span class="tag">${OP_AREA[f.area]}</span><b>${f.title}</b></div><div class="op-ev">${f.ev}</div>${f.next.length?`<ul class="op-next">${f.next.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${goBtn(f.go)}</div>`).join('')||'<p class="muted">沒有異常。</p>';
 
   // key numbers: this period / previous / baseline
   const row=(name,c,p,bv,f,good)=>{const rate=f===P1||name.includes('偏差');if(rate){const d=c!=null&&bv!=null?c-bv:null,col=d==null||Math.abs(d)<.03||!good?'':((d>0)===(good==='up')?'var(--good)':'var(--acc2)');return `<tr><td>${name}</td><td class="n"><b>${f(c)}</b></td><td class="n">${f(p)}</td><td class="n">${f(bv)}</td><td class="n" style="color:${col}">${d==null?'–':pt(d)}</td></tr>`}
@@ -2452,41 +2406,37 @@ Object.assign(Admin,{
   // players to know about
   const ppl=[...cur.ppl].map(p=>({p,...cur.perP[p],acc:cur.perP[p].n?cur.perP[p].ok/cur.perP[p].n:null}));
   const lowAcc=ppl.filter(x=>x.n>=30&&x.acc<.55).sort((a,b)=>a.acc-b.acc),highAcc=ppl.filter(x=>x.n>=50&&x.acc>.95),top=[...ppl].sort((a,b)=>b.n-a.n).slice(0,5);
-  const plist=(t,arr,f,hint)=>arr.length?`<tr><td>${t}</td><td style="white-space:normal">${arr.slice(0,10).map(x=>nm(x.p||x)+(f?`（${f(x)}）`:'')).join('、')}${arr.length>10?` 等 ${arr.length} 人`:''}</td><td class="muted" style="white-space:normal">${hint}</td></tr>`:'';
-  const pT=[plist('新玩家',cur.newP.map(p=>({p,...cur.perP[p]})),x=>`${x.n} 題`,'看他們明天有沒有回來'),plist(day?'這一天沒來、前一天還在連續學習':'上週常來、本週沒來',lost,null,'可以請老師或家長關心'),plist('隔一週以上又回來',returned,null,'回來後在做什麼'),plist('答對率很低',lowAcc,x=>P1(x.acc),'程度可能勾太高'),plist('答對率很高',highAcc,x=>P1(x.acc),'程度可能勾太低'),plist('學最多',top,x=>`${x.n} 題`,'可以當成玩家訪談對象')].join('');
+  const plist=(t,arr,f)=>arr.length?`<tr><td>${t}</td><td style="white-space:normal">${arr.slice(0,10).map(x=>nm(x.p||x)+(f?`（${f(x)}）`:'')).join('、')}${arr.length>10?` 等 ${arr.length} 人`:''}</td></tr>`:'';
+  const pT=[plist('新玩家',cur.newP.map(p=>({p,...cur.perP[p]})),x=>`${x.n} 題`),plist(day?'這一天沒來、前一天還在連續學習':'上週常來、本週沒來',lost),plist('隔一週以上又回來',returned),plist('答對率很低',lowAcc,x=>P1(x.acc)),plist('答對率很高',highAcc,x=>P1(x.acc)),plist('學最多',top,x=>`${x.n} 題`)].join('');
   // behaviour block
   const bhHtml=bh?(()=>{const t=bh.t,acts=Object.entries(t.act).sort((a,b)=>b[1]-a[1]).slice(0,6),mini=Object.entries(t.mini).sort((a,b)=>b[1]-a[1]).slice(0,5);
    return `<div class="kpis">${[['不重複玩家',fmt(bh.users.size)],['每人每天在線（中位數）',fmt(bh.visMed,1)+' 分'],['開番茄鐘的人',fmt(t.focusU.size)],['聽音樂的人',fmt(t.musU.size)]].map(([a,b])=>`<div class="kpi"><b>${b}</b><span>${a}</span></div>`).join('')}</div>
-   <p class="why" style="margin-top:10px">主動時間花在哪裡：${acts.map(([k,m])=>`${(BACT[k]||k).replace(/（.*）/,'')} ${P1(bh.tot?m/bh.tot:0)}`).join('、')}${mini.length?`<br>最多人玩的小遊戲：${mini.map(([k,n])=>`${BMINI[k]||k} ${n} 次`).join('、')}`:''}</p>`})():`<p class="why">${this.me.offline?'離線模式：到「使用行為」按「示範資料」或開啟資料後，這裡會一起分析。':'讀取中，或還沒有讀取使用行為。'}</p>`;
-  const rp=OP.rp,rpHtml=rp?`<p class="why">本期新回報 <b>${rp.rpIn.length}</b> 份${rp.rpIn.length?'：'+Object.entries(rp.cat).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`${(RP_L['c.'+c]||c)} ${n}`).join('、'):''}。目前「新收到」還沒處理的共 <b>${RPA.rows.filter(r=>r.status==='new'&&(OP.who==='all'||(OP.who==='test')===!!r.test)).length}</b> 份。</p>${rp.rpIn.length?`<div class="tbl"><table><thead><tr><th>時間</th><th>類型</th><th>內容</th><th>版本</th><th>狀態</th></tr></thead><tbody>${rp.rpIn.slice(0,12).map(r=>`<tr><td>${new Date(r.at||r.t).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})}</td><td>${esc(RP_L['c.'+r.cat]||r.cat)}</td><td style="white-space:normal">${esc(this.rpSum(r))}</td><td>${esc(r.ver||'')}</td><td>${esc(r.status)}</td></tr>`).join('')}</tbody></table></div>`:''}`:`<p class="why">${this.me.offline?'離線模式：到「問題回報」按「示範資料」後，這裡會一起分析。':'讀取中，或還沒有讀取問題回報。'}</p>`;
+   <p class="why" style="margin-top:10px">主動時間花在哪裡：${acts.map(([k,m])=>`${(BACT[k]||k).replace(/（.*）/,'')} ${P1(bh.tot?m/bh.tot:0)}`).join('、')}${mini.length?`<br>最多人玩的小遊戲：${mini.map(([k,n])=>`${BMINI[k]||k} ${n} 次`).join('、')}`:''}</p>`})():`<p class="why">${this.me.offline?'沒有資料。':'讀取中…'}</p>`;
+  const rp=OP.rp,rpHtml=rp?`<p class="why">本期新回報 <b>${rp.rpIn.length}</b> 份${rp.rpIn.length?'：'+Object.entries(rp.cat).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`${(RP_L['c.'+c]||c)} ${n}`).join('、'):''}。目前「新收到」還沒處理的共 <b>${RPA.rows.filter(r=>r.status==='new'&&(OP.who==='all'||(OP.who==='test')===!!r.test)).length}</b> 份。</p>${rp.rpIn.length?`<div class="tbl"><table><thead><tr><th>時間</th><th>類型</th><th>內容</th><th>版本</th><th>狀態</th></tr></thead><tbody>${rp.rpIn.slice(0,12).map(r=>`<tr><td>${new Date(r.at||r.t).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})}</td><td>${esc(RP_L['c.'+r.cat]||r.cat)}</td><td style="white-space:normal">${esc(this.rpSum(r))}</td><td>${esc(r.ver||'')}</td><td>${esc(r.status)}</td></tr>`).join('')}</tbody></table></div>`:''}`:`<p class="why">${this.me.offline?'沒有資料。':'讀取中…'}</p>`;
   // daily bars for a week, hours for a day
   let chartCfg;if(day){const H=Array(24).fill(0).map(()=>new Set());for(const r of cur.sess)H[new Date(r.t0).getHours()].add(r.pk);chartCfg={type:'bar',data:{labels:H.map((_,i)=>i+'時'),datasets:[{label:'開始學習的人',data:H.map(s=>s.size),backgroundColor:'#8c5aa8cc'}]},options:{plugins:{legend:{display:false}},scales:{y:{title:{display:true,text:'人數'}}}}}}
   else{const ks=[0,1,2,3,4,5,6].map(i=>kAdd(PR.cur[0],i)),per=ks.map(k=>this.opStats(k,k));chartCfg={type:'bar',data:{labels:ks.map(kLabel),datasets:[{type:'line',label:'學習人數',data:per.map(s=>s.ppl.size),yAxisID:'y',borderColor:'#8c5aa8',backgroundColor:'#8c5aa8'},{type:'bar',label:'作答題數',data:per.map(s=>s.n),yAxisID:'y2',backgroundColor:'#d9566f99'}]},options:{scales:{y:{position:'left',title:{display:true,text:'人數'}},y2:{position:'right',grid:{display:false},title:{display:true,text:'題數'}}}}}}
-  const steps=F.flatMap(f=>f.next.map(([t,x])=>({t,x,f:f.title,lv:f.lv})));
-  const stepHtml=['處理','調整','觀察'].map(t=>{const s=steps.filter(x=>x.t===t);return s.length?`<h3>${t==='處理'?'馬上處理':t==='調整'?'可以考慮的調整':(day?'明天要看的':'下週要看的')}</h3><ul class="op-next">${s.map(x=>`<li>${x.x} <span class="muted">← ${x.f}</span></li>`).join('')}</ul>`:''}).join('')||'<p class="muted">沒有需要追蹤的事。</p>';
-  const rulesHtml=`<details><summary><b>判讀規則一覽</b>（${OP_RULES.length} 條）</summary><div class="tbl" style="max-height:none;margin-top:8px"><table><thead><tr><th>面向</th><th>規則</th><th>怎麼算</th><th>門檻</th></tr></thead><tbody>${OP_RULES.map(r=>`<tr><td>${OP_AREA[r[0]]}</td><td><b>${r[1]}</b></td><td style="white-space:normal">${r[2]}</td><td style="white-space:normal">${r[3]}</td></tr>`).join('')}</tbody></table></div></details>`;
-  const whoN={real:'真實玩家',test:'測試帳號（30 位模擬學生和其他測試帳號）',all:'全部（真人與測試帳號）'}[OP.who];
-  const warn=[partial?`這${day?'一天':'週'}還沒過完，數字會繼續增加；「和平常比」的判讀等過完再做。`:'',!baseOK?'基準資料不足（需要前幾期也有資料），「和平常比」的判讀先不做。':'',OP.who==='real'&&I.sess.length===0&&S.raw.some(isTestRec)?'目前還沒有真實玩家的紀錄；上面「對象」可以改成「全部」或「測試帳號」。':''].filter(Boolean).map(x=>`<p class="note">${x}</p>`).join('');
+  const whoN={real:'真實玩家',test:'測試帳號',all:'全部'}[OP.who];
+  const warn=[partial?`這${day?'一天':'週'}還沒過完。`:'',!baseOK?'前幾期資料不足，不和平常比。':'',OP.who==='real'&&I.sess.length===0&&S.raw.some(isTestRec)?'還沒有真實玩家的紀錄，可以把「對象」改成「測試帳號」。':''].filter(Boolean).map(x=>`<p class="note">${x}</p>`).join('');
   const html=`${warn}
 <section><h2>${day?'每日':'每週'}營運報告：${PR.label}</h2><p class="why">對象：${whoN}</p><p class="op-head">${head}</p><div class="op-lights">${areas}</div></section>
-<section><h2>重點與下一步</h2>${fHtml}</section>
+<section><h2>重點</h2>${fHtml}</section>
 <section><h2>關鍵數字<span class="tip" tabindex="0" data-tip="綠＝變好、紅＝變差；答對率、偏差不上色">i</span></h2>${kt}<div class="chart" style="margin-top:12px"><canvas id="c-op"></canvas></div></section>
 <section><h2>學習入口與題型</h2><div class="grid2"><div class="tbl" style="max-height:none"><table><thead><tr><th>入口</th><th class="n">人數</th><th class="n">回合</th><th class="n">完成率</th><th class="n">題數</th><th class="n">答對率</th></tr></thead><tbody>${kRows||'<tr><td colspan="6" class="muted">沒有資料</td></tr>'}</tbody></table></div><div class="tbl" style="max-height:none"><table><thead><tr><th>題型（練習）</th><th class="n">題數</th><th class="n">答對率</th><th class="n">${PR.baseLabel}</th></tr></thead><tbody>${qT||'<tr><td colspan="4" class="muted">沒有資料</td></tr>'}</tbody></table></div></div></section>
-<section><h2>個別玩家</h2><div class="tbl" style="max-height:none"><table><thead><tr><th>名單</th><th>玩家</th><th>可以做什麼</th></tr></thead><tbody>${pT||'<tr><td colspan="3" class="muted">沒有符合的玩家</td></tr>'}</tbody></table></div></section>
+<section><h2>個別玩家</h2><div class="tbl" style="max-height:none"><table><thead><tr><th>名單</th><th>玩家</th></tr></thead><tbody>${pT||'<tr><td colspan="2" class="muted">沒有符合的玩家</td></tr>'}</tbody></table></div></section>
 <section><h2>放棄點與版本</h2><p class="why">${questionExitNote(exits)}</p><div class="grid2"><div class="tbl" style="max-height:none"><table><thead><tr><th>入口</th><th>停在</th><th class="n">次數</th></tr></thead><tbody>${dropT||'<tr><td colspan="3" class="muted">所有回合都做完了</td></tr>'}</tbody></table></div><div class="tbl" style="max-height:none"><table><thead><tr><th>版本</th><th class="n">人數</th><th class="n">題數</th><th class="n">答對率</th><th class="n">完成率</th><th class="n">每題時間</th></tr></thead><tbody>${verT||''}</tbody></table></div></div></section>
 <section><h2>使用行為</h2>${bhHtml}</section>
 <section><h2>問題回報</h2>${rpHtml}</section>
-<section><h2>下一步清單</h2>${stepHtml}</section>
-<section>${rulesHtml}</section>`;
+`;
   const srcChip=(ok,t)=>`<span class="tag ${ok?'easy':''}">${ok?'✓':'…'} ${t}</span>`;
   const src=[srcChip(true,`學習紀錄 ${fmt(S.raw.length)} 個回合`),srcChip(B.loaded,B.loaded?`使用行為 ${fmt(B.raw.length)} 份`:'使用行為'),srcChip(RPA.rows.length>0,RPA.rows.length?`問題回報 ${RPA.rows.length} 份`:'問題回報'),...(day?[]:[srcChip(!!ct,ct?`挑戰賽 ${ct.length} 人`:'挑戰賽')])].join(' ');
-  return {html,src,chart:chartCfg,F,cur,PR,head,stepHtml,questionExitCoverage:questionExitNote(exits)}},
+  return {html,src,chart:chartCfg,F,cur,PR,head,questionExitCoverage:questionExitNote(exits)}},
 
  // plain text for chat / e-mail
  opText(){const R=OP.last;if(!R)return '';const strip=h=>String(h).replace(/<br>/g,'\n').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/&quot;/g,'"');
-  const L=[`呼嚕小窩${OP.mode==='day'?'每日':'每週'}營運報告：${R.PR.label}`,'',strip(R.head),R.questionExitCoverage,'','【重點與下一步】'];
-  R.F.forEach((f,i)=>{L.push(`${i+1}. [${OP_LV[f.lv].n}｜${OP_AREA[f.area]}] ${strip(f.title)}`,`   數據：${strip(f.ev)}`,`   判讀：${strip(f.why)}`);for(const [t,x] of f.next)L.push(`   - ${t}：${strip(x)}`)});
-  if(!R.F.length)L.push('沒有觸發任何判讀規則。');return L.join('\n')},
+  const L=[`呼嚕小窩${OP.mode==='day'?'每日':'每週'}營運報告：${R.PR.label}`,'',strip(R.head),R.questionExitCoverage,'','【重點】'];
+  R.F.forEach((f,i)=>{L.push(`${i+1}. [${OP_LV[f.lv].n}｜${OP_AREA[f.area]}] ${strip(f.title)}`,`   數據：${strip(f.ev)}`,...f.next.map(x=>`   - ${strip(x)}`))});
+  if(!R.F.length)L.push('沒有異常。');return L.join('\n')},
  async opCopy(){const t=this.opText();try{await navigator.clipboard.writeText(t);$('op-msg').textContent='已複製'}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.append(ta);ta.select();document.execCommand('copy');ta.remove();$('op-msg').textContent='已複製'}setTimeout(()=>$('op-msg').textContent='',2500);this.log('export','oprep',OP.mode+' '+OP.day)},
  opDownload(){const t=this.opText(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));a.download=`purrcozy-${OP.mode==='day'?'daily':'weekly'}-${OP.mode==='day'?OP.day:kMon(OP.day)}.txt`;a.click();this.log('export','oprep',OP.mode+' '+OP.day)},
 });
@@ -2504,8 +2454,8 @@ const Theme={key:'purr-admin.theme',mq:window.matchMedia?matchMedia('(prefers-co
 document.querySelectorAll('.btn-theme').forEach(b=>b.onclick=()=>Theme.toggle());Theme.label();
 if(Theme.mq){const f=()=>{const t=document.documentElement.dataset.theme;if(t!=='light'&&t!=='dark'){Theme.label();Theme.redraw()}};Theme.mq.addEventListener?Theme.mq.addEventListener('change',f):Theme.mq.addListener&&Theme.mq.addListener(f)}
 </script>
-<script src="admin-data.js?v=061"></script>
-<script src="admin-data2.js?v=061"></script>
+<script src="admin-data.js?v=070"></script>
+<script src="admin-data2.js?v=070"></script>
 <script>
 /* ================= 0.5.27 壓力測試（tools/stress/ 的 bot；資料在壓測區 env/load/，和正式、UAT 都分開） =================
    stress/{runId}：這次壓測的設定（cfg）、開始時間 t0、stop（後台按停止）

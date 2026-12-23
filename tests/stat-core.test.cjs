@@ -31,7 +31,7 @@ test('舊資料回補：摘要和學習紀錄合成一列；測試帳號不算�
 });
 test('訪客漏斗走到最遠的一步', () => {
   const t = T(D, 9), a = doc('', [E('page_open', t), E('load_step', t + 1e3, { p: 60 })], { vid: 'v1' }), b = doc('', [E('page_open', t), E('load_step', t + 5e3, { p: 100, ms: 5000 }), E('gate_view', t + 6e3)], { vid: 'v2' }), c = doc('n', [E('auth_result', t + 9e3, { ok: true, new: true }), E('room_ready', t + 2e4)], { vid: 'v2' });
-  const V = J(C.build(D, { evts: [a, b, c] }).vis), g = Object.fromEntries(V.map(v => [v.v, v])); assert.equal(g.v1.st, 0); assert.equal(g.v1.lp, 60); assert.equal(g.v2.st, 4); assert.equal(g.v2.nw, 1); assert.equal(g.v2.ms, 5000);
+  const V = J(C.build(D, { evts: [a, b, c] }).vis), g = Object.fromEntries(V.map(v => [v.v, v])); assert.equal(g.v1.st, 0); assert.equal(g.v1.lp, 60); assert.equal(g.v2.st, 5); assert.equal(g.v2.nw, 1); assert.equal(g.v2.ms, 5000);
 });
 test('留存分母只算滿 N 天的人；DWAU＝14 天不重複；玩家狀態', () => {
   const days = new Map(), users = new Map(), R = (...u) => ({ rows: u.map(x => ({ u: x, e: [1, 1, 5, 5] })), vis: [], sum: {} });
@@ -45,4 +45,9 @@ test('留存分母只算滿 N 天的人；DWAU＝14 天不重複；玩家狀態'
 test('切份、合回來一樣；殘留的舊份不會混進來', () => {
   const B = { rows: Array.from({ length: 50 }, (_, i) => ({ u: 'u' + i, x: '貓'.repeat(20) })), vis: [{ v: 'v' }], sum: { dau: 50 } }, P = C.pack(D, B, 1000); assert.ok(P.length > 3); for (const p of P) assert.ok(Buffer.byteLength(p.doc.data) <= 1100);
   const U = C.unpack([...P.map(p => J(p.doc)), { day: D, i: 90, parts: 91, kind: 'r', data: '[{"u":"old"}]' }]).get(D); assert.equal(U.rows.length, 50); assert.equal(U.vis.length, 1); assert.equal(U.sum.dau, 50);
+});
+test('打開遊戲的紀錄：每次打開算一個，走到最遠的一步', () => {
+  const O = (o, st, x = {}) => Object.assign({ v: 1, o, st, day: D, who: 'new', p: 100, ms: 5000, sec: 3, src: 'fb', dev: 'phone', os: 'ios', br: 'safari' }, x);
+  const V = J(C.build(D, { evts: [], opens: [O('a', 'open'), O('a', 'load'), O('a', 'gate'), O('b', 'open'), O('c', 'open', { who: 'known' }), O('c', 'room')] }).vis); assert.equal(V.length, 3);
+  assert.deepEqual(V.map(v => v.st).sort(), [0, 2, 5]);
 });
