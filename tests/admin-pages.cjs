@@ -10,7 +10,7 @@ export const Timestamp=TS;const val=x=>x&&x.toMillis?x.toMillis():x;const fix=o=
 const snap=(p,d)=>({id:p.split('/').pop(),ref:{path:p},exists:()=>!!d,data:()=>d&&Object.assign({},d),get:k=>d&&d[k]});
 export const getFirestore=()=>({});export const connectFirestoreEmulator=()=>{};export const serverTimestamp=()=>({__now:1});export const increment=n=>n;export const deleteField=()=>null;
 export const collection=(a,...p)=>({c:[a.path,...p].filter(x=>typeof x==='string').join('/')});export const collectionGroup=(db,g)=>({g});export const doc=(a,...p)=>({path:p.length||!a.c?[a.path,...p].filter(x=>typeof x==='string').join('/'):a.c+'/a'+Math.random().toString(36).slice(2)});
-export const where=(f,o,v)=>({w:[f,o,v]});export const orderBy=(f,d)=>({o:[f,d]});export const limit=n=>({l:n});export const startAfter=s=>({s});export const query=(b,...q)=>({b:b.b||b,q:[...(b.q||[]),...q]});
+export const where=(f,o,v)=>({w:[f,o,v]});export const orderBy=(f,d)=>({o:[f,d]});export const limit=n=>{if(n>10000)throw Error('Limit value in the structured query is over the maximum value of 10000.');return {l:n}};export const startAfter=s=>({s});export const query=(b,...q)=>({b:b.b||b,q:[...(b.q||[]),...q]});
 const run=x=>{const b=x.b||x,q=x.q||[];let R=[];if(window.__deny&&window.__deny(b.c||b.g))throw Object.assign(Error('denied'),{code:'permission-denied'});window.__reads=(window.__reads||0);
  for(const p in D()){const s=p.split('/');if(b.g?s[s.length-2]===b.g:s.slice(0,-1).join('/')===b.c)R.push(snap(p,D()[p]))}
  for(const z of q)if(z.w){const [f,o,v]=z.w;R=R.filter(d=>{const a=val(d.get(f)),c=val(v);return o==='=='?a===c:o==='>'?a>c:o==='>='?a>=c:o==='<'?a<c:o==='<='?a<=c:o==='in'?v.includes(a):true})}

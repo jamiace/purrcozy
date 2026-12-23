@@ -8,7 +8,7 @@
 <script>try{const t=localStorage.getItem('purr-admin.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="../js/firebase-config.js"></script>
-<script src="stat-core.js?v=070"></script>
+<script src="stat-core.js?v=071"></script>
 <style>
 :root{color-scheme:light;--hl:#fff3c4;--bg:#f6f2ee;--card:#fffdf9;--ink:#2f2433;--ink2:#6b5a6e;--line:#e6dcd2;--acc:#8c5aa8;--acc2:#d9566f;--good:#3f8a4f;--warn:#b86a12;--chip:#f1e7f6;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--blue:#2f6fc8;--on-acc:#ffffff}
 /* 0.5.12 theme: follows the system until the person picks 淺色／深色 (stored per browser, html[data-theme]) */
@@ -1111,8 +1111,9 @@ function md(src){const lines=esc(src).split('\n'),out=[];let list=null,tbl=null;
 
 
 /* ================= 後台：登入、角色、頁面切換、帳號管理、操作紀錄 ================= */
-const ADMIN_VERSION='0.7.0';
-const CHANGELOG=[['0.7.0','2026/12/23','宣傳漏斗加上登入前就離開的人；內容頁加上番茄鐘、待辦、日誌、音樂；拿掉客服、財務、家長與班級頁。'],
+const ADMIN_VERSION='0.7.1';
+const CHANGELOG=[['0.7.1','2026/12/23','修正數據頁讀取失敗。'],
+ ['0.7.0','2026/12/23','宣傳漏斗加上登入前就離開的人；內容頁加上番茄鐘、待辦、日誌、音樂；拿掉客服、財務、家長與班級頁。'],
  ['0.6.1','2026/12/22','舊的後台分頁開著時不再卡在讀取。'],
  ['0.6.0','2026/12/22','新增數據頁：總覽、留存、英文轉換、內容與金幣、宣傳、品質、大事記。'],
  ['0.5.32','2026/12/11','壓力測試頁的在線數字不再短暫變少。'],
@@ -2454,8 +2455,8 @@ const Theme={key:'purr-admin.theme',mq:window.matchMedia?matchMedia('(prefers-co
 document.querySelectorAll('.btn-theme').forEach(b=>b.onclick=()=>Theme.toggle());Theme.label();
 if(Theme.mq){const f=()=>{const t=document.documentElement.dataset.theme;if(t!=='light'&&t!=='dark'){Theme.label();Theme.redraw()}};Theme.mq.addEventListener?Theme.mq.addEventListener('change',f):Theme.mq.addListener&&Theme.mq.addListener(f)}
 </script>
-<script src="admin-data.js?v=070"></script>
-<script src="admin-data2.js?v=070"></script>
+<script src="admin-data.js?v=071"></script>
+<script src="admin-data2.js?v=071"></script>
 <script>
 /* ================= 0.5.27 壓力測試（tools/stress/ 的 bot；資料在壓測區 env/load/，和正式、UAT 都分開） =================
    stress/{runId}：這次壓測的設定（cfg）、開始時間 t0、stop（後台按停止）

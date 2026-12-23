@@ -34,9 +34,10 @@ const DT={users:new Map(),days:new Map(),loaded:false,busy:null,at:0,q:[],n:0,F:
  async manual(only){const {F,db}=await firebase();for(const c in this.PERM){if(only&&c!==only)continue;if(!Admin.canV(this.PERM[c])&&!(c==='milestones'&&Admin.canV('plan')))continue;try{const s=await F.getDocs(F.query(F.collection(db,c),F.limit(5000)));this.M[c]=s.docs.map(d=>Object.assign({id:d.id},d.data()))}catch(e){this.errs.push(c+' '+(e.code||e.message))}}},
  say(t){const e=$('dt-msg');if(e)e.textContent=t},
  // 某一天的事件；今天的只補讀新的
- async evts(day){const {F,db}=await firebase(),out=[];let last=null;for(;;){const p=[F.where('day','==',day)];if(last)p.push(F.startAfter(last));p.push(F.limit(500));const s=await F.getDocs(F.query(F.collection(db,'evt'),...p));s.forEach(d=>{const x=d.data();x.at=msOf(x.at);x._id=d.id;out.push(x)});if(s.size<500)break;last=s.docs[s.docs.length-1]}return out},
+ async byDay(coll,day,each){const {F,db}=await firebase(),out=[];let last=null;for(;;){const p=[F.where('day','==',day)];if(last)p.push(F.startAfter(last));p.push(F.limit(500));const s=await F.getDocs(F.query(F.collection(db,coll),...p));s.forEach(d=>out.push(each(d)));if(s.size<500)break;last=s.docs[s.docs.length-1]}return out},
+ async evts(day){return this.byDay('evt',day,d=>{const x=d.data();x.at=msOf(x.at);x._id=d.id;return x})},
  // 某一天每次打開遊戲走到哪一步（登入前就離開的也有）
- async opens(day){const {F,db}=await firebase(),s=await F.getDocs(F.query(F.collection(db,'opens'),F.where('day','==',day),F.limit(20000)));return s.docs.map(d=>d.data())},
+ async opens(day){return this.byDay('opens',day,d=>d.data())},
  async liveEvts(day){const L=this.live;if(L.day!==day){L.day=day;L.evts=new Map();L.max=0}
   let rows;if(!L.max)rows=await this.evts(day);else{const {F,db}=await firebase(),s=await F.getDocs(F.query(F.collection(db,'evt'),F.where('at','>',F.Timestamp.fromMillis(L.max-6e4)),F.limit(5000)));rows=s.docs.map(d=>{const x=d.data();x.at=msOf(x.at);x._id=d.id;return x}).filter(x=>x.day===day)}
   for(const x of rows){L.evts.set(x._id,x);L.max=Math.max(L.max,x.at)}return [...L.evts.values()]},
